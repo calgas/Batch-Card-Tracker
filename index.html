@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-<meta name="app-version" content="1.6.0">
+<meta name="app-version" content="1.6.1">
 <meta name="theme-color" content="#15181d">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1244,7 +1244,7 @@ var CalgasFiles = (function () {
    behind the figures already on screen.
    ========================================================================= */
 
-const APP_VERSION = '1.6.0';
+const APP_VERSION = '1.6.1';
 const BCT_API_URL = 'https://script.google.com/macros/s/AKfycbxdCU4dK92I_Q5mlzhp9cEw_efeX5bVfkfLfqbNf_5eDpyj1RljUh0WqO-Y5-t3RhNZ/exec';
 const STOCK_API_URL = 'https://script.google.com/macros/s/AKfycbzs_aW0G-NvVvs-_Yk41d4esq1lkKVBTzQEQTrbbIKe7kQfoYdXD3cuhd6Wt2UQ6MU0/exec';
 const APP_URL = 'https://calgas.github.io/Batch-Card-Tracker/';
@@ -3142,9 +3142,20 @@ function openBatchForm(batch, pre) {
   // fills the customer and what is still to be put into batches.
   const lines = (S.D.orders && S.D.orders.lines) || [];
   const fgOf = (p) => String(p.Stock_FG_Code || p.Part_Code || '').toUpperCase();
-  const inBatches = (id) => S.D.batches.filter(x => x.Order_Line === id && x.Status !== 'Void' && (!edit || x.Batch_No !== batch.Batch_No)).reduce((t, x) => t + num(x.Total_Qty), 0);
+  // What other batches give the line: received ones what Stores took in, the rest their good capacitors so far.
+  const inBatches = (id) => S.D.batches.filter(x => x.Order_Line === id && x.Status !== 'Void' && (!edit || x.Batch_No !== batch.Batch_No))
+    .reduce((t, x) => { const r = receiptOf(x.Batch_No); return t + num(r ? r.qty : blankV(x.Good_Qty) ? x.Total_Qty : x.Good_Qty); }, 0);
+  // In stores: Orders & Dispatch's receipt says which order it is for, and changes it there.
+  const rc = edit ? receiptOf(batch.Batch_No) : null;
   const fillOrders = () => {
     const p = findProd(), sel = $m('#bfOrder'), cur = sel.value || (edit ? batch.Order_Line : pre.line) || '';
+    if (rc) {
+      sel.innerHTML = `<option value="${esc(rc.lineId || '')}">${rc.orderNo ? esc(rc.orderNo) + (batch.Customer_Name ? ' · ' + esc(batch.Customer_Name) : '') : 'For stock (no order)'}</option>`;
+      sel.value = rc.lineId || ''; sel.disabled = true;
+      $m('#bfOrderHint').innerHTML = 'In stores since ' + esc(dt(rc.at)) + ' (' + esc(rc.id) + '). To change which order it is for, use <b>For…</b> on ' + esc(batch.Batch_No) +
+        ' in <a href="' + OD_URL + '#/receive?stores" target="_blank" rel="noopener">Orders &amp; Dispatch → Stores</a>.';
+      return;
+    }
     const mine = p ? lines.filter(l => [fgOf(p), String(p.Part_Code).toUpperCase()].indexOf(String(l.fgCode).toUpperCase()) > -1).sort((a, b) => azCmp(a.orderNo, b.orderNo)) : [];
     let opts = '<option value="">For stock (no order)</option>' + mine.map(l => `<option value="${esc(l.lineId)}">${esc(l.orderNo)} · ${esc(l.customer)} · ${fmtNum(l.qty)}${l.requiredBy ? ' by ' + dt(l.requiredBy).split(',')[0] : ''}${l.priority === 'Urgent' ? ' · URGENT' : ''}</option>`).join('');
     if (cur && !mine.some(l => l.lineId === cur) && edit && batch.Order_Line === cur) opts += `<option value="${esc(cur)}">${esc(batch.Order_No)} (closed)</option>`;
@@ -3153,10 +3164,11 @@ function openBatchForm(batch, pre) {
     $m('#bfOrderHint').textContent = !S.D.orders || !S.D.orders.linked ? 'Orders & Dispatch can’t be reached just now.' : p && !mine.length ? 'No open orders for this product.' : '';
   };
   const pickOrder = (fill) => {
+    if (rc) return;
     const l = lines.find(x => x.lineId === $m('#bfOrder').value);
     if (!l) return;
     const done = inBatches(l.lineId), left = Math.max(0, l.qty - done);
-    $m('#bfOrderHint').textContent = fmtNum(l.qty) + ' capacitors ordered · ' + fmtNum(done) + ' already in batches · ' + fmtNum(left) + ' to go.';
+    $m('#bfOrderHint').textContent = fmtNum(l.qty) + ' capacitors ordered · ' + fmtNum(done) + ' good in other batches · ' + fmtNum(left) + ' to go.';
     if (!fill) return;
     if (l.customer) { $m('#bfCust').value = l.customer; custAuto = false; $m('#bfCustTag').textContent = 'Order'; $m('#bfCustTag').classList.remove('hidden'); }
     if (!$m('#bfQty').value && left > 0) $m('#bfQty').value = left;
@@ -3164,6 +3176,7 @@ function openBatchForm(batch, pre) {
   };
   $m('#bfOrder').addEventListener('change', () => pickOrder(true));
   $m('#bfPart').addEventListener('input', () => { showProd(); fillOrders(); }); showProd(); fillOrders(); pickOrder(!edit && !!pre.line);
+  if (rc) $m('#bfPart').readOnly = true;   // its FG item is in stores
   setTimeout(() => $m('#bfPart').focus(), 40);
   const txn = uuid();
   $m('#bfSave').addEventListener('click', async (e) => {
@@ -3171,7 +3184,7 @@ function openBatchForm(batch, pre) {
     const qty = $m('#bfQty').value, perRaw = $m('#bfPer').value.trim();
     const p = { partCode: $m('#bfPart').value.trim(), customer: $m('#bfCust').value.trim(), remarks: $m('#bfRemarks').value, orderLine: $m('#bfOrder').value,
                 connection: $m('#bfConn').value.trim(), windingMfd: $m('#bfMfd').value.trim() };
-    if (edit && (p.orderLine || '') === (batch.Order_Line || '')) delete p.orderLine;
+    if (rc || (edit && (p.orderLine || '') === (batch.Order_Line || ''))) delete p.orderLine;
     const prod = findProd();
     if (!prod) { err.textContent = p.partCode ? p.partCode + ' isn’t in Products or the Stock FG list. Pick a part code from the list.' : 'Choose the part code.'; return; }
     p.partCode = prod.Part_Code;
