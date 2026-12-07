@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-<meta name="app-version" content="1.6.1">
+<meta name="app-version" content="1.6.2">
 <meta name="theme-color" content="#15181d">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -107,6 +107,11 @@
   .icon-btn:hover { background: var(--hover); color: var(--ink); }
   .icon { width: 18px; height: 18px; flex: 0 0 auto; }
   .spin { width: 16px; height: 16px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: spin .7s linear infinite; display: inline-block; }
+  /* A thin bar along the top while the latest orders come (1.6.2). */
+  .topload { position: fixed; left: 0; right: 0; top: 0; height: 3px; z-index: 300; overflow: hidden; pointer-events: none; }
+  .topload::before { content: ''; position: absolute; top: 0; bottom: 0; width: 40%; background: var(--copper); border-radius: 0 3px 3px 0; animation: topload 1.1s ease-in-out infinite; }
+  @keyframes topload { from { left: -40%; } to { left: 100%; } }
+  @media (prefers-reduced-motion: reduce) { .topload::before { animation: none; left: 0; width: 100%; opacity: .6; } }
   @keyframes spin { to { transform: rotate(360deg); } }
   .field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
   .field > label, .label { font-size: 11.5px; font-weight: 700; color: var(--ink-soft); text-transform: uppercase; letter-spacing: .05em; }
@@ -807,6 +812,7 @@ a.ca-card:focus-visible { outline: 2px solid var(--ca); outline-offset: 2px; }
 </div>
 
 <div id="modalRoot"></div>
+<div id="topLoad" class="topload hidden" role="progressbar" aria-label="Getting the latest orders"></div>
 <div id="toasts"></div>
 <input type="file" id="fileInput" accept="image/*" capture="environment" class="hidden">
 
@@ -1244,7 +1250,7 @@ var CalgasFiles = (function () {
    behind the figures already on screen.
    ========================================================================= */
 
-const APP_VERSION = '1.6.1';
+const APP_VERSION = '1.6.2';
 const BCT_API_URL = 'https://script.google.com/macros/s/AKfycbxdCU4dK92I_Q5mlzhp9cEw_efeX5bVfkfLfqbNf_5eDpyj1RljUh0WqO-Y5-t3RhNZ/exec';
 const STOCK_API_URL = 'https://script.google.com/macros/s/AKfycbzs_aW0G-NvVvs-_Yk41d4esq1lkKVBTzQEQTrbbIKe7kQfoYdXD3cuhd6Wt2UQ6MU0/exec';
 const APP_URL = 'https://calgas.github.io/Batch-Card-Tracker/';
@@ -1518,8 +1524,20 @@ function applyData(D, from) {
   S.cardsBy = {}; S.batchBy = {};
   D.batches.forEach(b => { S.batchBy[b.Batch_No] = b; S.cardsBy[b.Batch_No] = {}; });
   D.stages.forEach(st => (D.cards[st.key] || []).forEach(c => { (S.cardsBy[c.Batch_No] = S.cardsBy[c.Batch_No] || {})[st.key] = c; }));
-  if (from !== 'cache') { S.lastSync = Date.now(); store(cacheKey(), JSON.stringify({ at: S.lastSync, v: APP_VERSION, D })); }
+  if (from !== 'cache') { S.lastSync = Date.now(); S.ordersAt = S.lastSync; store(cacheKey(), JSON.stringify({ at: S.lastSync, v: APP_VERSION, D })); }
 }
+// The open orders from Orders & Dispatch, fetched on their own (1.6.2) so a
+// new batch can be made for an order entered a moment ago. force: even if
+// they came less than 20 s ago.
+async function freshOrders(force) {
+  if (!force && S.ordersAt && Date.now() - S.ordersAt < 20000) return false;
+  const d = await api('getOrders', {});
+  if (!d || !d.linked) return false;
+  S.D.orders = d; S.ordersAt = Date.now();
+  return true;
+}
+let loadDepth = 0;
+function topLoad(on) { loadDepth = Math.max(0, loadDepth + (on ? 1 : -1)); const t = document.getElementById('topLoad'); if (t) t.classList.toggle('hidden', !loadDepth); }
 async function refresh(quiet) {
   try {
     const D = await api('getBootstrap', {});
@@ -1930,9 +1948,19 @@ function render() {
     const prod = line ? S.D.products.find(p => String(p.Stock_FG_Code || '').toUpperCase() === want) || S.D.products.find(p => String(p.Part_Code).toUpperCase() === want) : null;
     history.replaceState(null, '', '#/batches');
     S.route = parseRoute();
-    setTimeout(() => {
+    setTimeout(async () => {
       if (!S.D.can.create) { toast('You don’t have access to create batches.', true); return; }
-      if (q.get('line') && !line) toast('That order line isn’t open any more.', true);
+      // An order made after this app last loaded isn't in its copy yet: ask
+      // Orders & Dispatch for the open orders first (1.6.2).
+      if (q.get('line') && !line) {
+        toast('Getting the latest orders…'); topLoad(true);
+        try { await freshOrders(true); } catch (e) {} finally { topLoad(false); }
+        const l2 = ((S.D.orders && S.D.orders.lines) || []).find(l => l.lineId === q.get('line'));
+        if (!l2) { toast('That order line isn’t open any more.', true); return openBatchForm(null, {}); }
+        const w2 = String(l2.fgCode).toUpperCase();
+        const p2 = S.D.products.find(p => String(p.Stock_FG_Code || '').toUpperCase() === w2) || S.D.products.find(p => String(p.Part_Code).toUpperCase() === w2);
+        return openBatchForm(null, { part: p2 ? p2.Part_Code : l2.fgCode, line: l2.lineId });
+      }
       // A product not in Products yet comes from the Stock FG list when the batch is saved.
       openBatchForm(null, { part: prod ? prod.Part_Code : line ? line.fgCode : '', line: line ? line.lineId : '' });
     }, 60);
@@ -3140,7 +3168,7 @@ function openBatchForm(batch, pre) {
   };
   // Open order lines for this product (from Orders & Dispatch). Picking one
   // fills the customer and what is still to be put into batches.
-  const lines = (S.D.orders && S.D.orders.lines) || [];
+  let lines = (S.D.orders && S.D.orders.lines) || [];
   const fgOf = (p) => String(p.Stock_FG_Code || p.Part_Code || '').toUpperCase();
   // What other batches give the line: received ones what Stores took in, the rest their good capacitors so far.
   const inBatches = (id) => S.D.batches.filter(x => x.Order_Line === id && x.Status !== 'Void' && (!edit || x.Batch_No !== batch.Batch_No))
@@ -3176,6 +3204,23 @@ function openBatchForm(batch, pre) {
   };
   $m('#bfOrder').addEventListener('change', () => pickOrder(true));
   $m('#bfPart').addEventListener('input', () => { showProd(); fillOrders(); }); showProd(); fillOrders(); pickOrder(!edit && !!pre.line);
+  // Orders entered since the app loaded (1.6.2): fetched when the form opens,
+  // and the order list refilled when they arrive, keeping what was picked.
+  if (!rc) {
+    let picked = false;
+    $m('#bfOrder').addEventListener('change', () => { picked = true; });
+    const hint = $m('#bfOrderHint'), was = hint.textContent;
+    if (findProd() && !$m('#bfOrder').value && !(hint.textContent || '').trim()) hint.textContent = 'Checking Orders & Dispatch for new orders…';
+    freshOrders(false).then(got => {
+      if (!document.body.contains(m.el)) return;
+      if (!got) { if (hint.textContent === 'Checking Orders & Dispatch for new orders…') hint.textContent = was; return; }
+      lines = (S.D.orders && S.D.orders.lines) || [];
+      const keep = $m('#bfOrder').value;
+      fillOrders();
+      if (keep && Array.from($m('#bfOrder').options).some(o => o.value === keep)) $m('#bfOrder').value = keep;
+      pickOrder(!picked && !edit && !!$m('#bfOrder').value && !$m('#bfQty').value);
+    }).catch(() => { if (document.body.contains(m.el) && hint.textContent === 'Checking Orders & Dispatch for new orders…') hint.textContent = was; });
+  }
   if (rc) $m('#bfPart').readOnly = true;   // its FG item is in stores
   setTimeout(() => $m('#bfPart').focus(), 40);
   const txn = uuid();
