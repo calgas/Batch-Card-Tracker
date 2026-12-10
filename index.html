@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-<meta name="app-version" content="1.6.4">
+<meta name="app-version" content="1.6.5">
 <meta name="theme-color" content="#15181d">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -713,6 +713,42 @@ a.ca-card:focus-visible { outline: 2px solid var(--ca); outline-offset: 2px; }
 .cf-x:hover { opacity: 1; background: color-mix(in srgb, currentColor 10%, transparent); }
 .cf-err { flex-basis: 100%; font-size: 12.5px; color: #c2410c; }
 .cf-err:empty { display: none; }
+
+/* CALGAS brand (10 Dec 2026): each app shows its own icon and name; the
+   company's TM logo and name sit quietly at the foot of the loading screen,
+   under the sign-in card and at the bottom of the sidebar. The logo comes in
+   two versions: white for dark surfaces (the sidebar is always dark) and
+   colour for light ones. Shared by Orders & Dispatch, Batch Card Tracker,
+   Product Library, Calgas Tasks and CALGAS Workforce (build.py); Stock
+   Management carries its own copy of the same rules. */
+.app-icon { display: block; flex: none; border-radius: 22.4%; box-shadow: 0 0 0 1px rgba(255,255,255,.12); }
+#splash .app-icon { width: 84px; height: 84px; box-shadow: 0 0 0 1px rgba(255,255,255,.12), 0 18px 48px rgba(0,0,0,.45); }
+#splash .splash-title { font-size: 22px; font-weight: 800; letter-spacing: 0; margin-top: 2px; }
+.login-head .app-icon { width: 54px; height: 54px; }
+[data-theme="light"] .login-head .app-icon { box-shadow: 0 6px 16px rgba(21,24,29,.18); }
+.login-head h1 { font-size: 20px; font-weight: 800; }
+.brand { padding: 20px 16px 16px; gap: 12px; }
+.brand .app-icon { width: 42px; height: 42px; }
+.brand b { font-size: 15.5px; font-weight: 800; color: #fff; line-height: 1.2; letter-spacing: 0; }
+.brand small { font-size: 11.5px; color: var(--rail-soft); letter-spacing: .01em; font-weight: 500; margin-top: 3px; line-height: 1.3; }
+
+/* The company: logo and legal name. */
+.co-logo { display: block; height: 30px; width: auto; }
+.co-name { display: block; font-size: 11px; line-height: 1.4; letter-spacing: .03em; color: var(--rail-soft); }
+.co-on-light { display: none; }
+[data-theme="light"] .login-co .co-on-light { display: block; }
+[data-theme="light"] .login-co .co-on-dark { display: none; }
+.splash-co { position: absolute; left: 0; right: 0; bottom: calc(30px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; align-items: center; gap: 7px; opacity: .92; }
+#loginView.center { flex-direction: column; gap: 26px; }
+.login-co { display: flex; flex-direction: column; align-items: center; gap: 7px; }
+.login-co .co-logo { height: 32px; }
+[data-theme="light"] .login-co .co-name { color: var(--ink-soft); }
+.rail-co { padding: 14px 18px 12px; border-top: 1px solid rgba(255,255,255,.06); }
+.rail-co .co-logo { height: 27px; opacity: .95; }
+.rail-co .co-name { margin-top: 7px; }
+@media (min-width: 781px) and (max-width: 1180px) { .rail-co { display: none; } }
+@media (max-width: 780px) { .rail-co { display: none !important; } }
+@media (max-height: 520px) { .splash-co { display: none; } }
 </style>
 </head>
 <body>
@@ -752,17 +788,17 @@ a.ca-card:focus-visible { outline: 2px solid var(--ca); outline-offset: 2px; }
 </svg>
 
 <div id="splash">
-  <div class="splash-logo"><svg class="icon" style="width:34px;height:34px;color:#fff"><use href="#i-batches"/></svg></div>
+  <img class="app-icon" src="icons/icon-192.png" alt="" width="84" height="84">
   <div class="splash-title">Batch Card Tracker</div>
-  <div class="splash-sub">CALGAS Capacitors</div>
   <div class="splash-bar"><span id="splashBar"></span></div>
   <div class="splash-meta"><span id="splashPct">0%</span><span id="splashMsg">Starting…</span></div>
+  <div class="splash-co"><img class="co-logo" src="icons/calgas-logo-white.png" alt="CALGAS Capacitors" width="126" height="30"><span class="co-name">CALGAS Mobility Pvt. Ltd.</span></div>
 </div>
 
 <div id="loginView" class="center hidden">
   <div class="login-card">
     <div class="login-head">
-      <div class="splash-logo"><svg class="icon" style="width:24px;height:24px;color:#fff"><use href="#i-batches"/></svg></div>
+      <img class="app-icon" src="icons/icon-192.png" alt="" width="54" height="54">
       <div><h1>Batch Card Tracker</h1><p>Sign in with your Stock Management account</p></div>
     </div>
     <form id="loginForm" autocomplete="on">
@@ -775,13 +811,15 @@ a.ca-card:focus-visible { outline: 2px solid var(--ca); outline-offset: 2px; }
     </form>
     <div class="login-foot">Forgot your password? Reset it in <a href="https://calgas.github.io/Stock-Management/" target="_blank" rel="noopener">Stock Management</a>.</div>
   </div>
+  <div class="login-co"><img class="co-logo co-on-dark" src="icons/calgas-logo-white.png" alt="CALGAS Capacitors" width="135" height="32"><img class="co-logo co-on-light" src="icons/calgas-logo.png" alt="CALGAS Capacitors" width="135" height="32"><span class="co-name">CALGAS Mobility Pvt. Ltd.</span></div>
 </div>
 
 <div id="appView" class="shell hidden">
   <aside class="rail">
-    <div class="brand"><div class="splash-logo"><svg class="icon" style="width:20px;height:20px;color:#fff"><use href="#i-batches"/></svg></div>
-      <div><b>Batch Card Tracker</b><small>CALGAS</small></div></div>
+    <div class="brand"><img class="app-icon" src="icons/icon-192.png" alt="" width="42" height="42">
+      <div><b>Batch Card Tracker</b><small>Production batch cards</small></div></div>
     <nav class="nav" id="nav"></nav>
+    <div class="rail-co"><img class="co-logo" src="icons/calgas-logo-white.png" alt="CALGAS Capacitors" width="114" height="27"><span class="co-name">CALGAS Mobility Pvt. Ltd.</span></div>
     <div class="rail-foot">
       <div class="avatar" id="meAvatar"></div>
       <div class="who"><b id="meName"></b><small id="meRole"></small></div>
@@ -1060,7 +1098,10 @@ const AppPrompts = (function () {
     watchFormErrors(cfg.errorSel || '.form-error, .modal-error');
     if (/[?&]u=\d+/.test(location.search)) { try { history.replaceState(history.state, '', location.pathname + location.hash); } catch (e) {} }
     build();
-    window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferred = e; scheduleInstall('prompt'); });
+    // The browser only offers to install an app that isn't installed, so an
+    // offer means it was uninstalled since we noted it (uninstalling keeps the
+    // site's storage): forget the note and show the card again (10 Dec 2026).
+    window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferred = e; if (!standalone()) store('installed'); scheduleInstall('prompt'); });
     window.addEventListener('appinstalled', () => { store('installed', '1'); hideInstall(); });
     if (isIOS() && !standalone()) scheduleInstall('ios');
     if (standalone()) store('installed', '1');
@@ -1255,7 +1296,7 @@ var CalgasFiles = (function () {
    behind the figures already on screen.
    ========================================================================= */
 
-const APP_VERSION = '1.6.4';
+const APP_VERSION = '1.6.5';
 const BCT_API_URL = 'https://script.google.com/macros/s/AKfycbxdCU4dK92I_Q5mlzhp9cEw_efeX5bVfkfLfqbNf_5eDpyj1RljUh0WqO-Y5-t3RhNZ/exec';
 const STOCK_API_URL = 'https://script.google.com/macros/s/AKfycbzs_aW0G-NvVvs-_Yk41d4esq1lkKVBTzQEQTrbbIKe7kQfoYdXD3cuhd6Wt2UQ6MU0/exec';
 const APP_URL = 'https://calgas.github.io/Batch-Card-Tracker/';
