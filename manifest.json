@@ -1,5 +1,5 @@
 {
-  "name": "Batch Card Tracker — CALGAS",
+  "name": "Batch Card Tracker",
   "short_name": "Batch Cards",
   "description": "CALGAS capacitor batch cards: eight stages, PQA sign-off, photos and signatures.",
   "start_url": "./",

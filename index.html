@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-<meta name="app-version" content="1.6.5">
+<meta name="app-version" content="1.7.0">
 <meta name="theme-color" content="#15181d">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<title>Batch Card Tracker · CALGAS</title>
+<title>Batch Card Tracker</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
@@ -374,6 +374,10 @@
   .weekchart .wk span { width: 100%; max-width: 34px; border-radius: 6px 6px 3px 3px; background: linear-gradient(180deg, var(--copper), #d9884d); min-height: 3px; }
   .weekchart .wk small { font-size: 10.5px; color: var(--ink-faint); font-family: var(--mono); }
   .weekchart .wk b { font-size: 11.5px; font-family: var(--mono); }
+  .weekchart.is-dense { gap: 4px; padding: 10px 12px 0; }
+  .weekchart.is-dense .wk small { font-size: 9.5px; writing-mode: vertical-rl; transform: rotate(180deg); }
+  .ov-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
+  @media (max-width: 760px) { .ov-actions { width: 100%; justify-content: stretch; } .ov-actions .range-seg { flex: 1; } .ov-actions .range-seg button { flex: 1; } }
 
   /* ---------- batch board / list ---------- */
   .board { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(250px, 1fr); gap: 12px; overflow-x: auto; padding-bottom: 12px; align-items: start; }
@@ -749,6 +753,109 @@ a.ca-card:focus-visible { outline: 2px solid var(--ca); outline-offset: 2px; }
 @media (min-width: 781px) and (max-width: 1180px) { .rail-co { display: none; } }
 @media (max-width: 780px) { .rail-co { display: none !important; } }
 @media (max-height: 520px) { .splash-co { display: none; } }
+
+/* CALGAS SHELL (Dec 2026) — folding sidebar sections, Collapse, the profile
+   button and menu, and the About block. Shared by every app (build.py;
+   Stock Management carries a copy between the CALGAS-SHELL markers). */
+
+/* Sidebar sections that fold. */
+.nav-fold { display: flex; align-items: center; gap: 8px; width: 100%; background: none; border: 0; cursor: pointer; text-align: left; font: inherit; border-radius: 8px; transition: color .15s; }
+.nav-fold.nav-sec { font-size: 10px; letter-spacing: .16em; text-transform: uppercase; font-weight: 700; color: #858d99; padding: 14px 11px 6px; }
+@media (hover: hover) { .nav-fold:hover { color: var(--rail-ink, #f3f0ea); } }
+.nav-fold .nav-chev { margin-left: auto; flex: none; transition: transform .2s ease; opacity: .8; }
+.nav-fold[aria-expanded="true"] .nav-chev { transform: rotate(90deg); }
+.nav-fold-n { font-style: normal; font-family: var(--mono, var(--font-mono, monospace)); font-size: 10px; letter-spacing: 0; font-weight: 700; padding: 0 6px; border-radius: 99px; background: var(--copper, #b5652e); color: #fff; line-height: 16px; }
+.nav-fold[aria-expanded="true"] .nav-fold-n { display: none; }
+.nav-grp { display: flex; flex-direction: column; gap: 2px; }
+.nav-grp.folded { display: none; }
+@media (max-width: 1180px) { .nav-grp, .nav-grp.folded { display: contents; } }
+
+/* Collapse (desktop only; tablets already have the narrow sidebar). */
+.rail-collapse { margin: 6px 14px 10px; display: flex; align-items: center; justify-content: center; gap: 7px; min-height: 36px; border-radius: 10px; border: 1px solid rgba(255,255,255,.08);
+  background: rgba(255,255,255,.03); color: var(--rail-soft, #9aa3ae); font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; transition: background .15s, color .15s; }
+.rail-collapse:hover { background: rgba(255,255,255,.07); color: #fff; }
+.rail-collapse svg { transition: transform .2s ease; }
+@media (max-width: 1180px) { .rail-collapse { display: none !important; } }
+@media (min-width: 1181px) {
+  .shell { transition: grid-template-columns .2s ease; }
+  .shell.rail-mini { grid-template-columns: 86px minmax(0, 1fr); }
+  .shell.rail-mini .brand { justify-content: center; padding: 16px 8px 12px; }
+  .shell.rail-mini .brand > div:last-child { display: none; }
+  .shell.rail-mini .nav { padding: 6px 8px; gap: 4px; }
+  .shell.rail-mini .nav-sec, .shell.rail-mini .nav-stage { display: none !important; }
+  .shell.rail-mini .nav-grp, .shell.rail-mini .nav-grp.folded { display: contents; }
+  .shell.rail-mini .nav-link { flex-direction: column; justify-content: center; gap: 4px; min-height: 58px; padding: 8px 3px; font-size: 10.5px; font-weight: 600; text-align: center; border-radius: 14px; line-height: 1.2; }
+  .shell.rail-mini .nav-link .icon { width: 22px; height: 22px; }
+  .shell.rail-mini .nav-link.on::before { left: -8px; top: 14px; bottom: 14px; }
+  .shell.rail-mini .nav-link .count { position: absolute; top: 4px; right: 8px; margin: 0; padding: 0 5px; font-size: 10px; }
+  .shell.rail-mini .rail-co { display: none; }
+  .shell.rail-mini .rail-foot { flex-direction: column; padding: 10px 6px 14px; gap: 6px; }
+  .shell.rail-mini .rail-foot .who { display: none; }
+  .shell.rail-mini .rail-collapse { margin: 6px 12px 10px; }
+  .shell.rail-mini .rail-collapse span { display: none; }
+  .shell.rail-mini .rail-collapse svg { transform: rotate(180deg); }
+}
+
+/* Avatars with a photo. */
+.avatar.has-photo, .me-av { overflow: hidden; }
+.avatar.has-photo { padding: 0; background: none; }
+.avatar.has-photo img, .me-av img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+/* The profile button. */
+.me-chip { display: inline-flex; align-items: center; gap: 9px; height: 40px; padding: 0 9px 0 4px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel); color: var(--ink);
+  font: inherit; cursor: pointer; max-width: 230px; flex: none; transition: border-color .15s, background .15s; }
+@media (hover: hover) { .me-chip:hover { background: var(--hover, var(--hover-surface)); } }
+.me-chip[aria-expanded="true"] { border-color: var(--copper, #b5652e); }
+.me-av { width: 32px; height: 32px; border-radius: 9px; flex: none; display: inline-flex; align-items: center; justify-content: center; font-weight: 700; font-size: 12.5px; color: #fff;
+  background: linear-gradient(135deg, var(--copper, #b5652e), var(--copper-deep, #8a4a20)); letter-spacing: .02em; }
+.me-txt { display: flex; flex-direction: column; min-width: 0; line-height: 1.2; text-align: left; }
+.me-txt b { font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.me-txt small { font-size: 11px; color: var(--ink-faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.me-caret { color: var(--ink-faint); flex: none; }
+@media (max-width: 1180px) { .me-chip .me-txt { display: none; } .me-chip { padding: 0 6px 0 4px; gap: 4px; } }
+@media (max-width: 780px) { .me-chip { height: 40px; width: 40px; padding: 0; border: 0; background: none; justify-content: center; } .me-chip .me-caret { display: none; } .me-chip .me-av { width: 34px; height: 34px; border-radius: 50%; } }
+
+/* Its menu. */
+.me-pop { position: fixed; z-index: 80; background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow-lift, 0 18px 50px rgba(0,0,0,.25)); padding: 8px;
+  animation: me-in .16s ease; }
+.me-pop.hidden { display: none; }
+@keyframes me-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+.me-pop-head { display: flex; gap: 13px; align-items: center; padding: 10px 10px 14px; border-bottom: 1px solid var(--line); margin-bottom: 6px; }
+.me-av.me-av-lg { width: 58px; height: 58px; border-radius: 16px; font-size: 19px; }
+.me-pop-who { min-width: 0; flex: 1; }
+.me-pop-who b { display: block; font-size: 15px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.me-pop-who small { display: block; font-size: 12px; color: var(--ink-faint); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.me-photo-acts { display: flex; gap: 6px; margin-top: 9px; }
+.me-photo-acts button { display: inline-flex; align-items: center; gap: 6px; font: inherit; font-size: 12px; font-weight: 600; padding: 5px 10px; border-radius: 8px; border: 1px solid var(--line);
+  background: var(--paper); color: var(--ink-soft); cursor: pointer; }
+.me-photo-acts button:hover { color: var(--ink); border-color: var(--copper, #b5652e); }
+.me-item { display: flex; align-items: center; gap: 11px; width: 100%; padding: 10px 12px; border-radius: 10px; font: inherit; font-size: 13.5px; color: var(--ink); background: none; border: 0;
+  text-align: left; cursor: pointer; text-decoration: none; }
+.me-item svg { color: var(--ink-soft); flex: none; }
+@media (hover: hover) { .me-item:hover { background: var(--hover, var(--hover-surface)); } }
+.me-item.me-out { color: var(--bad, var(--critical, #c0392b)); } .me-item.me-out svg { color: currentColor; }
+
+/* About: this device. */
+.cm-dev { display: flex; flex-direction: column; gap: 12px; }
+.cm-dev-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 13px; color: var(--ink-soft); line-height: 1.45; }
+.cm-dev-row > span { flex: 1; min-width: 200px; }
+.cm-dev-btn { display: inline-flex; align-items: center; gap: 8px; min-height: 38px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--line); background: var(--paper); color: var(--ink);
+  font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+.cm-dev-btn:hover { border-color: var(--copper, #b5652e); }
+.cm-dev-btn.cm-dev-main { background: var(--copper, #b5652e); border-color: transparent; color: #fff; }
+.cm-dev-ok { display: inline-flex; align-items: center; gap: 7px; font-weight: 700; color: var(--ok-ink, #2c8360); }
+
+/* Room for the page title on narrower desktops. */
+@media (min-width: 1181px) and (max-width: 1560px) {
+  .topbar .search { width: 220px; }
+  .topbar #syncText { display: none; }
+  .me-chip { max-width: 180px; }
+}
+
+/* The profile button at the top carries the person and Sign out, so the
+   sidebar's foot keeps just the company mark and Collapse (3.41.0). */
+body.has-me-chip .rail-foot { display: none; }
+body.has-me-chip .rail-collapse { margin-bottom: 16px; }
 </style>
 </head>
 <body>
@@ -1023,7 +1130,7 @@ const AppPrompts = (function () {
       deferred.prompt();
       const choice = await deferred.userChoice;
       deferred = null;
-      if (choice && choice.outcome === 'accepted') { store('installed', '1'); hideInstall(); }
+      if (choice && choice.outcome === 'accepted') { store('installed', '1'); hideInstall(); changed(); }
       else { swrite('install_later', '1'); hideInstall(); }
     } catch (e) { hideInstall(); }
     finally { b.disabled = false; }
@@ -1101,8 +1208,8 @@ const AppPrompts = (function () {
     // The browser only offers to install an app that isn't installed, so an
     // offer means it was uninstalled since we noted it (uninstalling keeps the
     // site's storage): forget the note and show the card again (10 Dec 2026).
-    window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferred = e; if (!standalone()) store('installed'); scheduleInstall('prompt'); });
-    window.addEventListener('appinstalled', () => { store('installed', '1'); hideInstall(); });
+    window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferred = e; if (!standalone()) store('installed'); scheduleInstall('prompt'); changed(); });
+    window.addEventListener('appinstalled', () => { store('installed', '1'); hideInstall(); deferred = null; changed(); });
     if (isIOS() && !standalone()) scheduleInstall('ios');
     if (standalone()) store('installed', '1');
 
@@ -1136,7 +1243,17 @@ const AppPrompts = (function () {
     setTimeout(check, 8000);
   }
 
-  return { init: init, check: check, _state: () => ({ updateFound, newVersion, waiting: !!waiting, deferred: !!deferred }) };
+  /* ---------------- for the About page (Dec 2026) ---------------- */
+  // installed: running as the installed app · ready: the browser can install
+  // it now · ios: Share → Add to Home Screen · manual: the browser's own menu.
+  function changed() { try { window.dispatchEvent(new Event('calgas-install-change')); } catch (e) {} }
+  function installState() { return standalone() ? 'installed' : deferred ? 'ready' : isIOS() ? 'ios' : 'manual'; }
+  function installNow() {
+    if (deferred) { goInstall(); return true; }
+    if (isIOS() && $id('apInstall')) { showInstall('ios'); return true; }
+    return false;
+  }
+  return { init: init, check: check, installState: installState, installNow: installNow, _state: () => ({ updateFound, newVersion, waiting: !!waiting, deferred: !!deferred }) };
 })();
 
 /* ---------- CALGAS Apps (4 Dec 2026) ----------
@@ -1287,6 +1404,342 @@ var CalgasFiles = (function () {
   return { mount: mount };
 })();
 
+/* =========================================================================
+   CALGAS SHELL — the parts every CALGAS app shares (source:
+   apps-backend/shared/calgas-shell.js; Stock Management carries a copy
+   between the CALGAS-SHELL markers, written by shared/sync_stock.py).
+
+   - Sidebar sections fold: each section (".nav-sec" and the links under it)
+     starts folded, except the one holding the open page; a folded section
+     shows the sum of its red counts. Your opening and folding is kept until
+     the app is closed.
+   - Collapse (desktop): the sidebar narrows to icons; remembered.
+   - Profile button at the right of the top bar: your photo (or initials),
+     name and role; its menu changes or removes the photo, switches the
+     theme, opens About and signs out. The photo is kept on the server
+     (C.photo.load / C.photo.save) and on this device for a quick start.
+   - About tools: install the app (when it isn't) and clear this app's data
+     on this device for a fresh start (its own keys, caches and service
+     worker only; the other CALGAS apps on this browser are left alone).
+   ========================================================================= */
+const CalgasShell = (function () {
+  let C = { key: 'app_', nav: '#nav', shell: '.shell', rail: '.rail' };
+  const $q = (s, r) => (r || document).querySelector(s);
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const lsGet = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+  const lsSet = (k, v) => { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} };
+  const ssGet = (k) => { try { return sessionStorage.getItem(C.key + k); } catch (e) { return null; } };
+  const ssSet = (k, v) => { try { sessionStorage.setItem(C.key + k, v); } catch (e) {} };
+  const toast = (m, bad) => { try { if (C.toast) C.toast(m, bad); } catch (e) {} };
+  const SVG = (d, w) => '<svg viewBox="0 0 24 24" width="' + (w || 18) + '" height="' + (w || 18) + '" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
+  const I = {
+    chev: '<path d="m9 6 6 6-6 6"/>',
+    left: '<path d="m15 6-6 6 6 6"/>',
+    cam: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
+    trash: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
+    sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+    moon: '<path d="M20 14.5A8 8 0 0 1 9.5 4 7 7 0 1 0 20 14.5z"/>',
+    info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
+    out: '<path d="M15 4h4v16h-4"/><path d="M10 8l-4 4 4 4"/><path d="M6 12h11"/>',
+    caret: '<path d="m7 10 5 5 5-5"/>',
+    down: '<path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/>',
+    fresh: '<path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/>',
+    tick: '<path d="m5 12 5 5L20 7"/>',
+    key: '<circle cx="8" cy="15" r="4"/><path d="m11 12 9-9M16 7l3 3"/>'
+  };
+
+  /* ---------------- sidebar sections that fold ---------------- */
+  function foldNav() {
+    const nav = $q(C.nav);
+    if (!nav) return;
+    const secs = Array.prototype.filter.call(nav.children, (el) => el.classList.contains('nav-sec') && !el.classList.contains('nav-fold'));
+    if (!secs.length) return;
+    secs.forEach((sec) => {
+      const name = sec.textContent.trim();
+      const items = [];
+      let n = sec.nextElementSibling;
+      while (n && !n.classList.contains('nav-sec')) { items.push(n); n = n.nextElementSibling; }
+      if (!items.length) { sec.remove(); return; }
+      const grp = document.createElement('div');
+      grp.className = 'nav-grp';
+      items.forEach((i) => grp.appendChild(i));
+      const active = !!grp.querySelector('.on');
+      const saved = ssGet('nav:' + name);
+      const open = active || saved === '1';
+      let hot = 0;
+      grp.querySelectorAll('.count.hot').forEach((c) => { hot += Number(String(c.textContent).replace(/[^\d]/g, '')) || 0; });
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'nav-sec nav-fold';
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      btn.innerHTML = '<span>' + esc(name) + '</span>' + (hot ? '<em class="nav-fold-n">' + hot + '</em>' : '') + SVG(I.chev, 14).replace('<svg ', '<svg class="nav-chev" ');
+      if (!open) grp.classList.add('folded');
+      btn.addEventListener('click', () => {
+        const now = grp.classList.toggle('folded');
+        btn.setAttribute('aria-expanded', now ? 'false' : 'true');
+        ssSet('nav:' + name, now ? '0' : '1');
+      });
+      sec.replaceWith(btn);
+      btn.after(grp);
+    });
+  }
+  function watchNav() {
+    const nav = $q(C.nav);
+    if (!nav || nav._cmWatch) return;
+    nav._cmWatch = new MutationObserver(() => foldNav());
+    nav._cmWatch.observe(nav, { childList: true });
+    foldNav();
+  }
+
+  /* ---------------- Collapse (desktop) ---------------- */
+  function setMini(on) {
+    const sh = $q(C.shell);
+    if (!sh) return;
+    sh.classList.toggle('rail-mini', !!on);
+    lsSet(C.key + 'rail_mini', on ? '1' : null);
+    const b = $q('#railCollapse');
+    if (b) { b.title = on ? 'Expand the sidebar' : 'Collapse the sidebar'; b.setAttribute('aria-label', b.title); b.querySelector('span').textContent = on ? 'Expand' : 'Collapse'; }
+  }
+  function setupCollapse() {
+    const rail = $q(C.rail);
+    if (!rail || $q('#railCollapse')) return;
+    const b = document.createElement('button');
+    b.type = 'button'; b.id = 'railCollapse'; b.className = 'rail-collapse';
+    b.innerHTML = SVG(I.left, 16) + '<span>Collapse</span>';
+    b.addEventListener('click', () => setMini(!$q(C.shell).classList.contains('rail-mini')));
+    const foot = rail.querySelector('.rail-foot');
+    rail.insertBefore(b, foot || null);
+    setMini(lsGet(C.key + 'rail_mini') === '1');
+  }
+
+  /* ---------------- profile button, menu and photo ---------------- */
+  let P = null;           // profile settings for this app
+  let photo = '';         // data: URL of the photo, or ''
+  let pop = null;
+  function user() { try { return (P && P.user && P.user()) || {}; } catch (e) { return {}; } }
+  function initials(name) { return String(name || '?').split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join('') || '?'; }
+  function photoKey() { const u = user(); return (P.photoKey || C.key + 'photo:') + String(u.username || '').toLowerCase(); }
+  function avHtml(cls) {
+    const u = user();
+    return '<span class="me-av ' + (cls || '') + '">' + (photo ? '<img src="' + esc(photo) + '" alt="">' : esc(initials(u.name || u.username))) + '</span>';
+  }
+  function paint() {
+    if (!P) return;
+    const u = user();
+    const chip = $q('#meChip');
+    if (chip) {
+      chip.innerHTML = avHtml() + '<span class="me-txt"><b>' + esc(u.name || u.username || '') + '</b><small>' + esc(u.role || '') + '</small></span>' + SVG(I.caret, 16).replace('<svg ', '<svg class="me-caret" ');
+      chip.title = (u.name || u.username || 'You') + ' — your profile';
+    }
+    (P.avatarEls || []).forEach((sel) => {
+      document.querySelectorAll(sel).forEach((el) => {
+        if (photo) { el.innerHTML = '<img src="' + esc(photo) + '" alt="">'; el.classList.add('has-photo'); }
+        else { el.textContent = initials(u.name || u.username); el.classList.remove('has-photo'); }
+      });
+    });
+    if (pop && !pop.classList.contains('hidden')) renderPop();
+  }
+  function renderPop() {
+    const u = user();
+    const dark = document.documentElement.getAttribute('data-theme') === 'dark';
+    pop.innerHTML =
+      '<div class="me-pop-head">' + avHtml('me-av-lg') +
+        '<div class="me-pop-who"><b>' + esc(u.name || u.username || '') + '</b><small>' + esc([u.role, u.username].filter(Boolean).join(' · ')) + '</small>' +
+        (P.photo ? '<div class="me-photo-acts"><button type="button" data-me="photo">' + SVG(I.cam, 15) + (photo ? 'Change photo' : 'Add a photo') + '</button>' +
+          (photo ? '<button type="button" data-me="nophoto" title="Remove photo" aria-label="Remove photo">' + SVG(I.trash, 15) + '</button>' : '') + '</div>' : '') +
+        '</div></div>' +
+      (P.items || []).map((it, i) => (it.when && !it.when()) ? '' : '<button type="button" class="me-item" data-me-i="' + i + '">' + SVG(I[it.icon] || I.info) + esc(it.label) + '</button>').join('') +
+      (P.theme ? '<button type="button" class="me-item" data-me="theme">' + SVG(dark ? I.sun : I.moon) + (dark ? 'Light theme' : 'Dark theme') + '</button>' : '') +
+      (P.about ? (typeof P.about === 'function' ? '<button type="button" class="me-item" data-me="about">' + SVG(I.info) + 'About this app</button>'
+        : '<a class="me-item" data-me="about" href="' + esc(P.about) + '">' + SVG(I.info) + 'About this app</a>') : '') +
+      (P.signOut ? '<button type="button" class="me-item me-out" data-me="out">' + SVG(I.out) + 'Sign out</button>' : '');
+  }
+  function placePop() {
+    const chip = $q('#meChip');
+    if (!chip || !pop) return;
+    const r = chip.getBoundingClientRect();
+    const w = Math.min(300, window.innerWidth - 16);
+    pop.style.width = w + 'px';
+    pop.style.top = Math.round(r.bottom + 8) + 'px';
+    pop.style.left = Math.round(Math.max(8, Math.min(window.innerWidth - w - 8, r.right - w))) + 'px';
+  }
+  function openPop(open) {
+    if (!pop) return;
+    if (open === undefined) open = pop.classList.contains('hidden');
+    if (open) { renderPop(); pop.classList.remove('hidden'); placePop(); }
+    else pop.classList.add('hidden');
+    const chip = $q('#meChip');
+    if (chip) chip.setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+  // A square, centred crop at 192 px, as a JPEG data: URL (about 10–20 KB).
+  function shrink(file) {
+    return new Promise((resolve, reject) => {
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        const s = Math.min(img.naturalWidth, img.naturalHeight);
+        if (!s) { URL.revokeObjectURL(url); reject(new Error('That picture couldn’t be read.')); return; }
+        const cv = document.createElement('canvas'); cv.width = cv.height = 192;
+        const g = cv.getContext('2d');
+        g.fillStyle = '#fff'; g.fillRect(0, 0, 192, 192);
+        g.drawImage(img, (img.naturalWidth - s) / 2, (img.naturalHeight - s) / 2, s, s, 0, 0, 192, 192);
+        URL.revokeObjectURL(url);
+        resolve(cv.toDataURL('image/jpeg', 0.82));
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('That file isn’t a picture this browser can read.')); };
+      img.src = url;
+    });
+  }
+  function pickPhoto() {
+    const inp = document.createElement('input');
+    inp.type = 'file'; inp.accept = 'image/*';
+    inp.addEventListener('change', async () => {
+      const f = inp.files && inp.files[0];
+      if (!f) return;
+      try {
+        const d = await shrink(f);
+        const before = photo;
+        photo = d; lsSet(photoKey(), d); paint();
+        try { await P.photo.save(d); toast('Photo saved.'); }
+        catch (e) { photo = before; lsSet(photoKey(), before || null); paint(); toast((e && e.message) || 'The photo couldn’t be saved.', true); }
+      } catch (e) { toast(e.message, true); }
+    });
+    inp.click();
+  }
+  async function removePhoto() {
+    const before = photo;
+    photo = ''; lsSet(photoKey(), null); paint();
+    try { await P.photo.save(''); toast('Photo removed.'); }
+    catch (e) { photo = before; lsSet(photoKey(), before || null); paint(); toast((e && e.message) || 'The photo couldn’t be removed.', true); }
+  }
+  // After sign-in (and on each start): the photo kept on this device at once,
+  // then the server's copy once a session.
+  function profile(cfg) {
+    P = Object.assign({ avatarEls: [] }, cfg || {});
+    const host = P.host && $q(P.host);
+    if (host && !$q('#meChip')) {
+      const chip = document.createElement('button');
+      chip.type = 'button'; chip.id = 'meChip'; chip.className = 'me-chip';
+      chip.setAttribute('aria-haspopup', 'menu'); chip.setAttribute('aria-expanded', 'false');
+      host.appendChild(chip);
+      chip.addEventListener('click', (e) => { e.stopPropagation(); openPop(); });
+      // The person, their photo and Sign out live here now: the sidebar's
+      // own name-and-sign-out block at the foot steps aside (3.41.0).
+      document.body.classList.add('has-me-chip');
+    }
+    if (!pop) {
+      pop = document.createElement('div');
+      pop.className = 'me-pop hidden'; pop.setAttribute('role', 'menu');
+      document.body.appendChild(pop);
+      pop.addEventListener('click', (e) => {
+        // The menu redraws itself (theme), so the page's own "click outside"
+        // check would no longer find the button inside it.
+        e.stopPropagation();
+        const bi = e.target.closest('[data-me-i]');
+        if (bi) { openPop(false); const it = (P.items || [])[Number(bi.dataset.meI)]; if (it && it.run) it.run(); return; }
+        const b = e.target.closest('[data-me]');
+        if (!b) return;
+        const k = b.dataset.me;
+        if (k === 'photo') { pickPhoto(); return; }
+        if (k === 'nophoto') { removePhoto(); return; }
+        if (k === 'theme') { const d = document.documentElement.getAttribute('data-theme') === 'dark'; P.theme(d ? 'light' : 'dark'); renderPop(); return; }
+        openPop(false);
+        if (k === 'out') P.signOut();
+        if (k === 'about' && typeof P.about === 'function') P.about();
+      });
+      document.addEventListener('click', (e) => { if (pop && !pop.classList.contains('hidden') && !pop.contains(e.target) && !e.target.closest('#meChip')) openPop(false); });
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && pop && !pop.classList.contains('hidden')) openPop(false); });
+      window.addEventListener('resize', () => { if (pop && !pop.classList.contains('hidden')) placePop(); });
+      window.addEventListener('hashchange', () => openPop(false));
+    }
+    photo = lsGet(photoKey()) || '';
+    paint();
+    if (P.photo && P.photo.load && ssGet('photo_checked') !== String(user().username || '')) {
+      Promise.resolve().then(() => P.photo.load()).then((d) => {
+        ssSet('photo_checked', String(user().username || ''));
+        const p = typeof d === 'string' ? d : (d && d.photo) || '';
+        if (p !== photo) { photo = p; lsSet(photoKey(), p || null); paint(); }
+      }).catch(() => {});
+    }
+  }
+
+  /* ---------------- About: install, clear data ---------------- */
+  function standalone() { return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true; }
+  function installState() {
+    if (standalone()) return 'installed';
+    try { if (typeof AppPrompts !== 'undefined' && AppPrompts.installState) return AppPrompts.installState(); } catch (e) {}
+    return 'manual';
+  }
+  function aboutHtml() {
+    const st = installState();
+    const ins = st === 'installed'
+      ? '<div class="cm-dev-row"><span class="cm-dev-ok">' + SVG(I.tick, 15) + 'Installed on this device</span></div>'
+      : st === 'ready'
+        ? '<div class="cm-dev-row"><button type="button" class="cm-dev-btn cm-dev-main" data-cm="install">' + SVG(I.down, 16) + 'Install this app</button><span>Keep it on this device and open it in one tap.</span></div>'
+        : st === 'ios'
+          ? '<div class="cm-dev-row"><button type="button" class="cm-dev-btn cm-dev-main" data-cm="install">' + SVG(I.down, 16) + 'How to install</button><span>On iPhone and iPad: Share → Add to Home Screen.</span></div>'
+          : '<div class="cm-dev-row"><span>To install: open the browser menu (⋮) and choose <b>Install app</b> or <b>Add to Home screen</b>.</span></div>';
+    return '<div class="cm-dev">' + ins +
+      '<div class="cm-dev-row"><button type="button" class="cm-dev-btn" data-cm="fresh">' + SVG(I.fresh, 16) + 'Clear app data on this device</button>' +
+      '<span>For a fresh start: signs you out here, clears what this app keeps on this device and loads it new. Nothing on the server changes.</span></div></div>';
+  }
+  function confirmBox(title, text, okLabel) {
+    return new Promise((resolve) => {
+      const o = document.createElement('div');
+      o.className = 'ap-overlay';
+      o.innerHTML = '<div class="ap-card" role="alertdialog" aria-modal="true"><h2>' + esc(title) + '</h2><p class="ap-lead">' + text + '</p>' +
+        '<button type="button" class="ap-btn" data-ok="1">' + esc(okLabel) + '</button><button type="button" class="ap-later" data-ok="0">Cancel</button></div>';
+      document.body.appendChild(o);
+      o.addEventListener('click', (e) => { const b = e.target.closest('[data-ok]'); if (!b) return; o.remove(); resolve(b.dataset.ok === '1'); });
+    });
+  }
+  async function clearData() {
+    const pend = (() => { try { return C.pending ? Number(C.pending()) || 0 : 0; } catch (e) { return 0; } })();
+    if (pend) { toast(pend + ' change' + (pend === 1 ? ' is' : 's are') + ' still waiting to be sent from this device. Let them go first (stay online a moment), then try again.', true); return; }
+    const ok = await confirmBox('Clear app data on this device?', 'This signs you out of <b>' + esc(C.name || 'this app') + '</b> here, clears what it keeps on this device (saved lists, settings, the offline copy) and loads it fresh. Your data on the server isn’t touched, and the other CALGAS apps stay as they are.', 'Clear and reload');
+    if (!ok) return;
+    const pre = C.storeKeys || [C.key];
+    try { Object.keys(localStorage).forEach((k) => { if (pre.some((p) => k.indexOf(p) === 0)) localStorage.removeItem(k); }); } catch (e) {}
+    try { Object.keys(sessionStorage).forEach((k) => { if (pre.some((p) => k.indexOf(p) === 0)) sessionStorage.removeItem(k); }); } catch (e) {}
+    try { if (window.caches) { const ks = await caches.keys(); await Promise.all(ks.filter((k) => (C.caches || []).some((p) => k.indexOf(p) === 0)).map((k) => caches.delete(k))); } } catch (e) {}
+    try { (C.idb || []).forEach((n) => indexedDB.deleteDatabase(n)); } catch (e) {}
+    try {
+      if (navigator.serviceWorker) {
+        const scope = new URL('./', location.href).href;
+        const regs = await navigator.serviceWorker.getRegistrations();
+        await Promise.all(regs.filter((r) => r.scope === scope).map((r) => r.unregister()));
+      }
+    } catch (e) {}
+    location.replace(location.pathname + '?fresh=' + Date.now());
+  }
+  function bindAbout(root) {
+    root = root || document;
+    root.querySelectorAll('[data-cm]').forEach((b) => {
+      if (b._cm) return; b._cm = 1;
+      b.addEventListener('click', () => {
+        if (b.dataset.cm === 'fresh') { clearData(); return; }
+        if (b.dataset.cm === 'install') {
+          try { if (typeof AppPrompts !== 'undefined' && AppPrompts.installNow) AppPrompts.installNow(); } catch (e) {}
+        }
+      });
+    });
+  }
+  // The About block repaints itself when the browser's install offer arrives or the app is installed.
+  window.addEventListener('calgas-install-change', () => {
+    document.querySelectorAll('.cm-dev').forEach((el) => { const w = document.createElement('div'); w.innerHTML = aboutHtml(); el.replaceWith(w.firstChild); });
+    bindAbout();
+  });
+
+  function init(cfg) {
+    C = Object.assign(C, cfg || {});
+    // ?fresh=… after a clear: take it off the address.
+    if (/[?&]fresh=/.test(location.search)) { try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) {} }
+    if (C.foldNav !== false) watchNav();
+    if (C.collapse !== false) setupCollapse();
+  }
+  return { init: init, foldNav: foldNav, profile: profile, paintProfile: paint, aboutHtml: aboutHtml, bindAbout: bindAbout, clearData: clearData, setMini: setMini, closeMenu: () => openPop(false) };
+})();
+
 'use strict';
 /* =========================================================================
    BATCH CARD TRACKER — web app
@@ -1296,7 +1749,7 @@ var CalgasFiles = (function () {
    behind the figures already on screen.
    ========================================================================= */
 
-const APP_VERSION = '1.6.5';
+const APP_VERSION = '1.7.0';
 const BCT_API_URL = 'https://script.google.com/macros/s/AKfycbxdCU4dK92I_Q5mlzhp9cEw_efeX5bVfkfLfqbNf_5eDpyj1RljUh0WqO-Y5-t3RhNZ/exec';
 const STOCK_API_URL = 'https://script.google.com/macros/s/AKfycbzs_aW0G-NvVvs-_Yk41d4esq1lkKVBTzQEQTrbbIKe7kQfoYdXD3cuhd6Wt2UQ6MU0/exec';
 const APP_URL = 'https://calgas.github.io/Batch-Card-Tracker/';
@@ -2034,6 +2487,8 @@ function render() {
   if (afterRender[r.page]) afterRender[r.page](r);
 }
 const afterRender = {};
+// About: install the app, or clear its data on this device (shared/calgas-shell.js).
+afterRender.about = () => CalgasShell.bindAbout($('#content'));
 
 /* ---------- search ---------- */
 function searchMatches(q) {
@@ -2088,6 +2543,9 @@ function enterApp() {
   $('#meName').textContent = me.name || me.username;
   $('#meRole').textContent = [me.role, me.department].filter(Boolean).join(' · ');
   $('#meAvatar').textContent = initials(me.name || me.username);
+  // The profile button at the right of the top bar, with the photo (shared/calgas-shell.js).
+  CalgasShell.profile({ host: '.topbar', user: () => { const m = S.D.me || {}; return { name: m.name || m.username, username: m.username, role: [m.role, m.department].filter(Boolean).join(' · ') }; },
+    photo: { load: () => stockApi('getMyPhoto', {}), save: (p) => stockApi('setMyPhoto', { photo: p }) }, photoKey: 'calgas_photo:', avatarEls: ['#meAvatar'], theme: setTheme, about: '#/about', signOut: () => signOut() });
   render();
   hideSplash();
   syncIdle();
@@ -2327,7 +2785,7 @@ function sugPick(i) {
    server for the newest notification with the device's own push address, so
    it shows with the app closed. Signing out stops them on that device.
    ========================================================================= */
-const NOTIF = { items: [], unread: 0, loadedAt: 0, loading: null, timer: null };
+const NOTIF = { items: [], unread: 0, loadedAt: 0, loading: null, timer: null, gone: {}, readIds: {} };
 const PUSH = { on: false, checked: false, saved: false };
 const PUSH_CACHE = 'calgas-bct-push';
 function pushSessionUrl() { return new URL('__push_session', location.href.split('#')[0]).href; }
@@ -2339,11 +2797,26 @@ function loadNotifications(quiet) {
   if (!S.session) return Promise.resolve();
   if (NOTIF.loading) return NOTIF.loading;
   NOTIF.loading = api('getNotifications', { limit: 40 }).then(d => {
-    NOTIF.items = d.items || []; NOTIF.unread = d.unread || 0; NOTIF.loadedAt = Date.now();
+    const f = notifFresh(d.items || [], d.unread || 0, NOTIF);
+    NOTIF.items = f.items; NOTIF.unread = f.unread; NOTIF.loadedAt = Date.now();
     syncNotifBadge();
     if (notifOpen()) renderNotifPanel();
   }).catch(e => { if (!quiet && e.code !== 'SESSION') toast(e.message, true); }).finally(() => { NOTIF.loading = null; });
   return NOTIF.loading;
+}
+// A refresh already on its way when ✕, Clear all or Mark all read was pressed
+// would bring the old list back (Dec 2026): for two minutes, what was just
+// cleared stays gone and what was just read stays read.
+function notifFresh(items, unread, st) {
+  const now = Date.now();
+  [st.gone, st.readIds].forEach(function (m) { Object.keys(m).forEach(function (k) { if (now - m[k] > 120000) delete m[k]; }); });
+  const out = [];
+  items.forEach(function (n) {
+    if (st.gone[n.ID]) { if (!n.Read_At) unread--; return; }
+    if (!n.Read_At && st.readIds[n.ID]) { n.Read_At = st.readIds[n.ID]; unread--; }
+    out.push(n);
+  });
+  return { items: out, unread: Math.max(0, unread) };
 }
 function syncNotifBadge() {
   const c = $('#notifCount'), b = $('#notifBtn');
@@ -2397,6 +2870,9 @@ function renderNotifPanel() {
 // The ✕ on one (ids) or Clear all (null): gone from the list at once, and from the server behind it.
 function dismissNotifs(ids) {
   const gone = NOTIF.items.filter(x => !ids || ids.indexOf(x.ID) > -1);
+  const now = Date.now();
+  gone.forEach(x => { NOTIF.gone[x.ID] = now; });
+  (ids || []).forEach(id => { NOTIF.gone[id] = now; });
   NOTIF.items = ids ? NOTIF.items.filter(x => ids.indexOf(x.ID) === -1) : [];
   NOTIF.unread = Math.max(0, NOTIF.unread - gone.filter(x => !x.Read_At).length);
   syncNotifBadge();
@@ -2407,7 +2883,7 @@ function dismissNotifs(ids) {
 }
 function markNotifRead(ids) {
   let n = 0;
-  NOTIF.items.forEach(x => { if (!x.Read_At && (!ids || ids.indexOf(x.ID) > -1)) { x.Read_At = Date.now(); n++; } });
+  NOTIF.items.forEach(x => { if (!x.Read_At && (!ids || ids.indexOf(x.ID) > -1)) { x.Read_At = Date.now(); NOTIF.readIds[x.ID] = x.Read_At; n++; } });
   NOTIF.unread = ids ? Math.max(0, NOTIF.unread - n) : 0;
   syncNotifBadge();
   if (notifOpen()) renderNotifPanel();
@@ -2597,9 +3073,10 @@ function renderOverview() {
   const pqa = open.filter(b => info(b).waitingPqa);
   const hold = open.filter(b => info(b).hold);
   const stuck = open.filter(b => info(b).stuck);
-  const now = new Date(), monthStart = new Date(now.getFullYear(), now.getMonth(), 1).getTime();
-  const doneMonth = B.filter(b => info(b).done && b.Done_At && b.Done_At >= monthStart);
-  const done30 = B.filter(b => info(b).done && b.Done_At && b.Done_At >= Date.now() - 30 * DAY);
+  const now = new Date();
+  // The period the figures cover (1.7.0): 7, 30 or 90 days, as in Stock Management.
+  const R = overviewRange(), from = Date.now() - R * DAY;
+  const done30 = B.filter(b => info(b).done && b.Done_At && b.Done_At >= from);
   const y30 = done30.reduce((s, b) => { const x = yieldParts(b); return [s[0] + x[0], s[1] + x[1]]; }, [0, 0]), good30 = done30.reduce((s, b) => s + num(b.Good_Qty), 0);
   const wip = open.reduce((s, b) => s + num(b.Good_Qty), 0);
   const oldestPqa = pqa.slice().sort((a, b) => (a.Last_Activity || 0) - (b.Last_Activity || 0))[0];
@@ -2609,8 +3086,8 @@ function renderOverview() {
     kpi('Waiting for PQA', fmtNum(pqa.length), oldestPqa ? 'oldest ' + ago(oldestPqa.Last_Activity) : 'none waiting', 'pqa', pqa.length ? 'warn' : '', '#/pqa', 'var(--warn-soft)') +
     kpi('On PQA hold', fmtNum(hold.length), hold.length ? hold.slice(0, 2).map(b => b.Batch_No).join(', ') : 'none held', 'hold', hold.length ? 'alert' : '', '#/pqa', 'var(--bad-soft)') +
     kpi('No movement ' + S.D.settings.stuckHours + ' h+', fmtNum(stuck.length), stuck.length ? 'needs a push' : 'all moving', 'clock', stuck.length ? 'alert' : '', '#/batches?stuck', 'var(--bad-soft)') +
-    kpi('Completed this month', fmtNum(doneMonth.length), fmtNum(doneMonth.reduce((s, b) => s + num(b.Good_Qty), 0)) + ' good capacitors', 'check', '', '#/batches', 'var(--ok-soft)') +
-    kpi('Yield, last 30 days', done30.length ? yieldOf(y30[0], y30[1]) : '—', done30.length ? fmtNum(good30) + ' good capacitors · counted in elements' : 'no batch completed', 'box', '', '#/batches', 'var(--azure-soft)') +
+    kpi('Completed, last ' + R + ' days', fmtNum(done30.length), fmtNum(good30) + ' good capacitors', 'check', '', '#/batches', 'var(--ok-soft)') +
+    kpi('Yield, last ' + R + ' days', done30.length ? yieldOf(y30[0], y30[1]) : '—', done30.length ? 'counted in elements' : 'no batch completed', 'box', '', '#/batches', 'var(--azure-soft)') +
     '</div>';
 
   const pipe = stages().map((st, i) => {
@@ -2632,8 +3109,8 @@ function renderOverview() {
       <div class="r-side">${ago(a.at)}</div></a>`).join('') + (att.length > 8 ? `<a class="row" href="#/pqa" style="justify-content:center;color:var(--copper);font-weight:600;text-decoration:none">${att.length - 8} more →</a>` : '')
     : '<div class="empty"><div class="big">✓</div>Nothing waiting. Every batch is moving.</div>';
 
-  // Rejects in the last 30 days, by stage and by reason.
-  const since = Date.now() - 30 * DAY;
+  // Rejects in the period, by stage and by reason.
+  const since = from;
   const rc = allCards().filter(x => x.c.Recorded_At >= since && num(x.c.Reject_Qty) > 0);
   const byStage = stages().map((st, i) => ({ label: st.short, v: rc.filter(x => x.i === i).reduce((s, x) => s + num(x.c.Reject_Qty), 0), color: STAGE_COLORS[i] }));
   const reasons = {};
@@ -2642,13 +3119,15 @@ function renderOverview() {
   const bars = (list) => { const m = Math.max(1, ...list.map(x => x.v)); return list.map(x => `<div class="hbar"><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(x.label)}</span><div class="track"><span style="width:${x.v / m * 100}%;${x.color ? 'background:' + x.color : ''}"></span></div><b>${fmtNum(x.v)}</b></div>`).join(''); };
   const totalRej = byStage.reduce((s, x) => s + x.v, 0);
 
-  // Completed per week, last 8 weeks.
-  const weeks = [];
+  // Completed: per day over 7 days, per week over 30 (5 weeks) and 90 (13 weeks).
+  const weeks = [], perDay = R === 7;
   const monday = (d) => { const x = new Date(d); const day = (x.getDay() + 6) % 7; x.setHours(0, 0, 0, 0); x.setDate(x.getDate() - day); return x.getTime(); };
-  const w0 = monday(Date.now());
-  for (let k = 7; k >= 0; k--) { const s = w0 - k * 7 * DAY; weeks.push({ s, n: B.filter(b => b.Done_At && b.Done_At >= s && b.Done_At < s + 7 * DAY).length }); }
+  const startOfDay = (d) => { const x = new Date(d); x.setHours(0, 0, 0, 0); return x.getTime(); };
+  const step = perDay ? DAY : 7 * DAY, n0 = perDay ? 6 : R === 30 ? 4 : 12, t0 = perDay ? startOfDay(Date.now()) : monday(Date.now());
+  for (let k = n0; k >= 0; k--) { const s = t0 - k * step; weeks.push({ s, n: B.filter(b => b.Done_At && b.Done_At >= s && b.Done_At < s + step).length }); }
   const wm = Math.max(1, ...weeks.map(w => w.n));
-  const weekHtml = '<div class="weekchart">' + weeks.map(w => `<div class="wk"><b>${w.n || ''}</b><span style="height:${Math.max(2, w.n / wm * 100)}%"></span><small>${new Date(w.s).toLocaleDateString('en-GB', { day: '2-digit', month: 'short' })}</small></div>`).join('') + '</div>';
+  const weekHtml = '<div class="weekchart' + (weeks.length > 9 ? ' is-dense' : '') + '">' + weeks.map(w => `<div class="wk"><b>${w.n || ''}</b><span style="height:${Math.max(2, w.n / wm * 100)}%"></span><small>${new Date(w.s).toLocaleDateString('en-GB', perDay ? { weekday: 'short' } : { day: '2-digit', month: 'short' })}</small></div>`).join('') + '</div>';
+  const rangeSeg = `<div class="seg range-seg" role="group" aria-label="Period">${[7, 30, 90].map(d => `<button class="${R === d ? 'on' : ''}" data-act="orange" data-v="${d}" aria-pressed="${R === d}">${d} days</button>`).join('')}</div>`;
 
   // Recent activity.
   const ev = [];
@@ -2663,20 +3142,24 @@ function renderOverview() {
 
   return `<div class="page-head"><div><h1 style="margin:0;font-size:24px">Good ${now.getHours() < 12 ? 'morning' : now.getHours() < 17 ? 'afternoon' : 'evening'}, ${esc((S.D.me.name || '').split(' ')[0])}</h1>
       <p>${fmtNum(open.length)} batches on the floor · ${fmtNum(pqa.length)} waiting for PQA · ${dt(Date.now(), false)}</p></div>
-      ${S.D.can.create ? `<button class="btn btn-primary" data-act="new-batch">${ico('plus')}New batch</button>` : ''}</div>
+      <div class="ov-actions">${rangeSeg}${S.D.can.create ? `<button class="btn btn-primary" data-act="new-batch">${ico('plus')}New batch</button>` : ''}</div></div>
     ${kpis}
     <div class="card" style="margin-top:16px"><div class="card-head"><div><h3>Where the batches are</h3><p>Open batches at each stage — tap a stage to work on it</p></div></div><div class="pipeline">${pipe}</div></div>
     <div class="grid g-3" style="margin-top:16px">
       <div class="card"><div class="card-head"><div><h3>Needs attention</h3><p>Holds, sign-offs waiting, batches not moving</p></div><a class="btn btn-ghost btn-sm" href="#/pqa">PQA queue</a></div><div class="rows" style="margin-top:10px">${attHtml}</div></div>
-      <div class="card"><div class="card-head"><div><h3>Completed per week</h3><p>Batches through Final Audit, last 8 weeks</p></div></div>${weekHtml}<div style="height:14px"></div></div>
+      <div class="card"><div class="card-head"><div><h3>Completed per ${perDay ? 'day' : 'week'}</h3><p>Batches through Final Audit, last ${perDay ? '7 days' : R === 30 ? '5 weeks' : '13 weeks'}</p></div></div>${weekHtml}<div style="height:14px"></div></div>
     </div>
     <div class="grid g-3" style="margin-top:16px">
       <div class="card"><div class="card-head"><div><h3>Recent activity</h3><p>Cards recorded and signed</p></div></div><div class="rows" style="margin-top:10px">${evHtml}</div></div>
-      <div class="card"><div class="card-head"><div><h3>Rejects, last 30 days</h3><p>${fmtNum(totalRej)} · elements up to Short Clearing, capacitors after · by stage, then by reason</p></div></div>
-        <div style="padding:10px 0 4px">${totalRej ? bars(byStage.filter(x => x.v)) : '<div class="empty">No rejects in 30 days.</div>'}</div>
+      <div class="card"><div class="card-head"><div><h3>Rejects, last ${R} days</h3><p>${fmtNum(totalRej)} · elements up to Short Clearing, capacitors after · by stage, then by reason</p></div></div>
+        <div style="padding:10px 0 4px">${totalRej ? bars(byStage.filter(x => x.v)) : '<div class="empty">No rejects in ' + R + ' days.</div>'}</div>
         ${byReason.length ? '<div style="border-top:1px solid var(--line-soft);padding:8px 0 12px">' + bars(byReason) + '</div>' : ''}</div>
     </div>`;
 }
+
+// 7, 30 or 90 days, kept on this device.
+function overviewRange() { const v = Number(load('bct_range') || 30); return [7, 30, 90].indexOf(v) > -1 ? v : 30; }
+ACT.orange = (el) => { store('bct_range', String(el.dataset.v)); render(); };
 
 /* =========================================================================
    BATCHES
@@ -3000,6 +3483,7 @@ function renderAbout() {
       <div class="row" style="cursor:default;padding:8px 0"><div class="r-main">Delete cards and batches</div>${yes(can.del)}</div>
       <div class="row" style="cursor:default;padding:8px 0"><div class="r-main">Manage dropdowns</div>${yes(can.lists)}</div></div>
       <p class="hint">Access is set in Stock Management → Team &amp; Access.</p></div></div>
+    <div class="card card-pad" style="margin-top:16px"><h3 style="margin-top:0">This device</h3>${CalgasShell.aboutHtml()}</div>
     <div style="text-align:center;margin-top:28px" class="faint">Designed &amp; developed by <b style="color:var(--ink-soft)">Vanga Prasanna Kumar</b> · CALGAS CAPACITORS · © ${new Date().getFullYear()}</div>`;
 }
 function renderFeedback() {
@@ -4111,6 +4595,8 @@ ACT.ddedit = async (el, e) => {
   setTheme(document.documentElement.getAttribute('data-theme') || 'light');
   setZoom(currentZoom());
   wire();
+  // Sidebar sections that fold, Collapse, and About's install / clear-data (shared/calgas-shell.js).
+  CalgasShell.init({ key: 'bct_', name: 'Batch Card Tracker', toast: (m, bad) => toast(m, bad ? true : 'ok'), storeKeys: ['bct_'], caches: ['bct-shell-', 'calgas-bct-push'] });
   // Install and update prompts (shared/app-prompts.js); they register the service worker too.
   AppPrompts.init({
     name: 'Batch Card Tracker', key: 'bct_ap_', version: APP_VERSION,
