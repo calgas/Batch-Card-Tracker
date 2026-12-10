@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-<meta name="app-version" content="1.8.0">
+<meta name="app-version" content="1.8.1">
 <meta name="theme-color" content="#15181d">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -405,7 +405,7 @@
   .tbl-wrap { overflow: auto; max-height: calc(var(--vh) / var(--app-zoom) - 240px); border-radius: var(--radius); }
 
   /* ---------- batch page ---------- */
-  .bhead { padding: 20px 22px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px; }
+  .bhead { padding: 20px 22px; display: grid; grid-template-columns: minmax(0, 1fr) fit-content(55%); gap: 16px; }
   .bhead .b-no { font-family: var(--mono); font-size: 26px; font-weight: 700; letter-spacing: -.01em; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
   .bhead .b-prod { font-size: 15px; font-weight: 600; margin-top: 2px; }
   .bhead .b-meta { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 8px; font-size: 12.5px; color: var(--ink-soft); }
@@ -1765,7 +1765,7 @@ const CalgasShell = (function () {
    behind the figures already on screen.
    ========================================================================= */
 
-const APP_VERSION = '1.8.0';
+const APP_VERSION = '1.8.1';
 const BCT_API_URL = 'https://script.google.com/macros/s/AKfycbxdCU4dK92I_Q5mlzhp9cEw_efeX5bVfkfLfqbNf_5eDpyj1RljUh0WqO-Y5-t3RhNZ/exec';
 const STOCK_API_URL = 'https://script.google.com/macros/s/AKfycbzs_aW0G-NvVvs-_Yk41d4esq1lkKVBTzQEQTrbbIKe7kQfoYdXD3cuhd6Wt2UQ6MU0/exec';
 const APP_URL = 'https://calgas.github.io/Batch-Card-Tracker/';
@@ -4836,7 +4836,7 @@ function openDayForm(batchNo, stageKey, rowId) {
       esc(b.Product_Name || b.Part_Code) + ' · ' + (st.no === 1 ? fmtNum(f.inflow) + ' ' + U + ' to wind' : fmtNum(f.inflow) + ' ' + U + ' signed at ' + esc(prevSt.name) + ' so far')) +
     `<div class="modal-body">${draft ? '<div class="note">Your unsaved entry was kept on this phone and is filled in below.</div>' : ''}
       <div class="qty-note">${others ? fmtNum(others) + ' ' + esc(U) + ' entered on ' + plural(f.days.length - (existing ? 1 : 0), existing ? 'other day' : 'day') + '; ' : ''}<b>${fmtNum(room)}</b> ${esc(U)} ${st.no === 1 ? 'left to wind' : 'ready'}${existing ? ' for this day' : ''}.</div>
-      <div class="field" style="max-width:260px"><label for="dfDate">Day of the work <span class="req">*</span></label><input id="dfDate" type="date" value="${esc(date)}" max="${todayYmd()}" ${opened ? `min="${esc(opened)}"` : ''}><div class="hint" id="dfDateHint"></div></div>
+      <div class="field" style="max-width:260px"><label for="dfDate">Day of the work <span class="req">*</span></label><input id="dfDate" type="date" value="${esc(date)}" max="${todayYmd()}" min="${esc(ymdOf(Date.now() - 45 * 864e5))}"><div class="hint" id="dfDateHint"></div></div>
       <div class="qty-row"><div class="field"><label for="dfDone">Done that day <span class="req">*</span></label><input id="dfDone" type="number" inputmode="numeric" min="1" max="${room}" step="1" value="${esc(existing ? existing.Done_Qty : draft && draft.doneQty || '')}" placeholder="${fmtNum(room)} ready"></div>
         ${st.rejects ? `<div class="field"><label for="dfReject">Rejected</label><input id="dfReject" type="number" inputmode="numeric" min="0" step="1" value="${esc(existing ? existing.Reject_Qty : draft && draft.rejectQty || 0)}"></div>` : ''}
         <div class="field"><label>Good</label><div class="good-box" id="dfGood">0</div></div></div>
@@ -4864,7 +4864,7 @@ function openDayForm(batchNo, stageKey, rowId) {
   ['#dfDone', '#dfReject', '#dfSerial'].forEach(x => { const i = $(x, el); if (i) i.addEventListener('input', paintGood); });
   // The day in words (Mon 07 Dec), and a note when the same day is already there.
   const paintDate = () => { const v = $('#dfDate', el).value, same = v && f.days.some(d => d.Work_Date === v && (!existing || d.Row_ID !== existing.Row_ID));
-    $('#dfDateHint', el).textContent = v ? dayText(v, true) + (same ? ' — this day has an entry already; this adds another (a second shift).' : '') : ''; };
+    $('#dfDateHint', el).textContent = v ? dayText(v, true) + (opened && v < opened ? ' — before the batch was opened in the app (' + dayText(opened) + '); fine if the work started first.' : '') + (same ? ' — this day has an entry already; this adds another (a second shift).' : '') : ''; };
   $('#dfDate', el).addEventListener('input', paintDate); $('#dfDate', el).addEventListener('change', paintDate); paintDate();
   paintGood();
   $$('#dfReasons .chip', el).forEach(c => c.addEventListener('click', () => c.classList.toggle('on')));
@@ -4919,7 +4919,7 @@ function openDayForm(batchNo, stageKey, rowId) {
     const c = collect();
     if (!c.workDate) { err.textContent = 'Pick the day.'; return; }
     if (c.workDate > todayYmd()) { err.textContent = 'The day can’t be after today.'; return; }
-    if (opened && c.workDate < opened) { err.textContent = b.Batch_No + ' was opened on ' + dayText(opened) + '.'; return; }
+    if (c.workDate < ymdOf(Date.now() - 45 * 864e5)) { err.textContent = 'Days more than 45 days back can’t be entered.'; return; }
     if (!(num(c.doneQty) > 0) || Math.round(num(c.doneQty)) !== num(c.doneQty)) { err.textContent = 'How many ' + U + ' were done that day?'; return; }
     if (num(c.doneQty) > room) { err.textContent = 'At most ' + fmtNum(room) + ' ' + U + ' can be entered.'; return; }
     if (st.rejects && num(c.rejectQty) > num(c.doneQty)) { err.textContent = 'Rejected can’t be more than done.'; return; }
