@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-<meta name="app-version" content="1.8.1">
+<meta name="app-version" content="1.9.0">
 <meta name="theme-color" content="#15181d">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -500,6 +500,8 @@
   .cap:hover { border-color: var(--copper); color: var(--copper); }
   .cap img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   .cap .cap-state { position: absolute; left: 6px; bottom: 6px; z-index: 1; }
+  /* The photo's name stays on its tile once taken (1.9.0). */
+  .cap .cap-tag { position: absolute; left: 6px; top: 6px; right: 40px; z-index: 1; font-size: 11px; font-weight: 600; line-height: 1.25; color: #fff; background: rgba(0,0,0,.55); padding: 3px 7px; border-radius: 6px; width: fit-content; max-width: calc(100% - 46px); text-align: left; }
   .cap .cap-x { position: absolute; right: 6px; top: 6px; z-index: 1; width: 28px; height: 28px; border-radius: 8px; background: rgba(0,0,0,.55); color: #fff; display: flex; align-items: center; justify-content: center; }
   .cap input { display: none; }
   .sigpad { border: 1px solid var(--line); border-radius: 12px; background: #fff; position: relative; touch-action: none; }
@@ -1765,7 +1767,7 @@ const CalgasShell = (function () {
    behind the figures already on screen.
    ========================================================================= */
 
-const APP_VERSION = '1.8.1';
+const APP_VERSION = '1.9.0';
 const BCT_API_URL = 'https://script.google.com/macros/s/AKfycbxdCU4dK92I_Q5mlzhp9cEw_efeX5bVfkfLfqbNf_5eDpyj1RljUh0WqO-Y5-t3RhNZ/exec';
 const STOCK_API_URL = 'https://script.google.com/macros/s/AKfycbzs_aW0G-NvVvs-_Yk41d4esq1lkKVBTzQEQTrbbIKe7kQfoYdXD3cuhd6Wt2UQ6MU0/exec';
 const APP_URL = 'https://calgas.github.io/Batch-Card-Tracker/';
@@ -3362,7 +3364,7 @@ function renderBatch(r) {
     : i.done ? `<div class="note" style="margin:0 20px 16px">${ico('box')} Passed Final Audit — waiting for Stores to receive it in <a href="${OD_URL}#/receive" target="_blank" rel="noopener">Orders &amp; Dispatch</a>.</div>` : '';
   return `<div class="card"><div class="bhead"><div><div class="b-no">${esc(b.Batch_No)} ${statusBadge(b)}</div><div class="b-prod">${esc(b.Product_Name || b.Part_Code)}</div>
       <div class="b-meta"><span>Part <b class="mono">${esc(b.Part_Code)}</b></span><span>Customer <b>${esc(b.Customer_Name || '—')}</b></span>${b.Order_No ? `<span>Order <b class="mono">${esc(b.Order_No)}</b></span>` : ''}${b.Rating ? `<span>Rating <b>${esc(b.Rating)}</b></span>` : ''}${b.Voltage ? `<span>Voltage <b>${esc(b.Voltage)}</b></span>` : ''}
-      ${hasPerCap(b) ? `<span>Plan <b>${fmtNum(b.Total_Qty)} caps × ${perCap(b)} el. = ${fmtNum(elementsToWind(b))} elements</b>${b.Connection ? ' · <b>' + esc(b.Connection) + '</b>' : ''}</span>` : ''}${b.Winding_MFD ? `<span>Winding MFD <b>${esc(b.Winding_MFD)}</b></span>` : ''}
+      ${hasPerCap(b) ? `<span>Plan <b>${fmtNum(b.Total_Qty)} caps × ${perCap(b)} el. = ${fmtNum(elementsToWind(b))} elements</b>${b.Connection ? ' · <b>' + esc(b.Connection) + '</b>' : ''}</span>` : ''}${b.Winding_MFD ? `<span>Winding MFD <b>${esc(b.Winding_MFD)}</b></span>` : ''}${b.Can_Size ? `<span>Can <b>${esc(b.Can_Size)}</b>${b.RM_Can_Size ? ' · RM can <b>' + esc(b.RM_Can_Size) + '</b>' : ''}</span>` : ''}
       <span>Started <b>${dt(b.Created_At)}</b> by ${esc(nameOf(b.Created_By))}</span></div>${b.Remarks ? `<div class="note">${esc(b.Remarks)}</div>` : ''}</div>
       <div class="bactions">${acts.join('')}</div></div>
     <div class="bstats"><div><small>${hasPerCap(b) ? 'Capacitors planned' : 'Total'}</small><b>${fmtNum(b.Total_Qty)}</b></div><div><small>${hasPerCap(b) ? 'Good capacitors now' : 'Good now'}</small><b style="color:var(--ok-ink)">${fmtNum(b.Good_Qty)}${hasPerCap(b) && !blankV(b.Good_Elements) ? ` <span style="font-size:12px;font-weight:500;color:var(--ink-soft)">from ${fmtNum(b.Good_Elements)} el.</span>` : ''}</b></div><div><small>Rejected</small><b style="color:${num(b.Reject_Qty) ? 'var(--bad)' : 'inherit'}">${esc(rejectText(b))}</b></div>
@@ -3697,6 +3699,8 @@ function openBatchForm(batch, pre) {
       <div class="field"><label for="bfMfd">Winding element MFD<span class="af hidden" id="bfMfdTag">Product</span></label><input id="bfMfd" list="bfMfdL" data-new="Winding MFD" maxlength="40" value="${esc(edit ? batch.Winding_MFD || '' : '')}" placeholder="Select or type">${dl('bfMfdL', S.D.lists['Winding MFD'] || [])}</div>
       <div class="field"><label for="bfPer">Elements per capacitor${legacy ? '' : ' <span class="req">*</span>'}<span class="af hidden" id="bfPerTag">Product</span></label><input id="bfPer" type="number" inputmode="numeric" min="1" max="999" step="1" value="${esc(edit && hasPerCap(batch) ? perCap(batch) : '')}" placeholder="${legacy ? 'Not set for this batch' : 'e.g. 3'}"></div>
       <div class="field"><label for="bfConn">Connection<span class="af hidden" id="bfConnTag">Product</span></label><input id="bfConn" list="bfConnL" data-new="Connections" maxlength="60" value="${esc(edit ? batch.Connection || '' : '')}" placeholder="Select connection">${dl('bfConnL', S.D.lists.Connections || [])}</div>
+      <div class="field"><label for="bfCan">Final can size <span class="req">*</span><span class="af hidden" id="bfCanTag">Product</span></label><input id="bfCan" list="bfCanL" data-new="Can Sizes" maxlength="60" value="${esc(edit ? batch.Can_Size || '' : '')}" placeholder="Select or type, e.g. 85X278">${dl('bfCanL', S.D.lists['Can Sizes'] || [])}<div class="hint">The can the capacitor goes into.</div></div>
+      <div class="field"><label for="bfRmCan">RM can size</label><input id="bfRmCan" list="bfCanL" data-new="Can Sizes" maxlength="60" value="${esc(edit ? batch.RM_Can_Size || '' : '')}" placeholder="Same as the final can"><div class="hint">The can as bought, only when it isn’t the same size.</div></div>
       <div class="field full"><div class="plan-line" id="bfPlan"></div></div>
       ${can.backdate ? `<div class="field"><label>Batch date</label><input id="bfDate" type="datetime-local"><div class="hint">Leave empty for now. Only for paperwork entered late.</div></div>` : ''}
       <div class="field full"><label>Remarks</label><textarea id="bfRemarks" maxlength="1000">${esc(edit ? batch.Remarks : '')}</textarea></div>
@@ -3737,7 +3741,7 @@ function openBatchForm(batch, pre) {
   let custAuto = !edit;
   $m('#bfCust').addEventListener('input', () => { custAuto = false; $m('#bfCustTag').classList.add('hidden'); });
   // Winding MFD, elements per capacitor and connection come from the product until changed by hand.
-  const fromProd = { bfMfd: ['Winding_MFD', !edit], bfPer: ['Elements_Per_Cap', !edit], bfConn: ['Connection', !edit] };
+  const fromProd = { bfMfd: ['Winding_MFD', !edit], bfPer: ['Elements_Per_Cap', !edit], bfConn: ['Connection', !edit], bfCan: ['Can_Size', !edit || !batch.Can_Size] };
   Object.keys(fromProd).forEach(id => $m('#' + id).addEventListener('input', () => { fromProd[id][1] = false; $m('#' + id + 'Tag').classList.add('hidden'); plan(); }));
   const fillFromProd = (p) => Object.keys(fromProd).forEach(id => {
     if (!fromProd[id][1]) return;
@@ -3837,11 +3841,16 @@ function openBatchForm(batch, pre) {
     const err = $m('#bfErr'); err.textContent = '';
     const qty = $m('#bfQty').value, perRaw = $m('#bfPer').value.trim();
     const p = { partCode: $m('#bfPart').value.trim(), customer: $m('#bfCust').value.trim(), remarks: $m('#bfRemarks').value, orderLine: $m('#bfOrder').value,
-                connection: $m('#bfConn').value.trim(), windingMfd: $m('#bfMfd').value.trim() };
+                connection: $m('#bfConn').value.trim(), windingMfd: $m('#bfMfd').value.trim(),
+                canSize: $m('#bfCan').value.trim(), rmCanSize: $m('#bfRmCan').value.trim() };
     if (rc || (edit && (p.orderLine || '') === (batch.Order_Line || ''))) delete p.orderLine;
     const prod = findProd();
     if (!prod) { err.textContent = p.partCode ? p.partCode + ' isn’t in Products or the Stock FG list. Pick a part code from the list.' : 'Choose the part code.'; return; }
     p.partCode = prod.Part_Code;
+    // Required for a new batch; a batch from before can sizes may stay without one.
+    if (!p.canSize && !(edit && !batch.Can_Size)) { err.textContent = 'Choose the final can size.'; $m('#bfCan').focus(); return; }
+    if (!p.canSize) { delete p.canSize; if (!p.rmCanSize) delete p.rmCanSize; }
+    if (p.rmCanSize && p.rmCanSize.replace(/\s+/g, '').toUpperCase() === p.canSize.replace(/\s+/g, '').toUpperCase()) p.rmCanSize = '';
     if (!(num(qty) > 0) || Math.round(num(qty)) !== num(qty)) { err.textContent = legacy ? 'Total quantity must be a whole number above 0.' : 'Quantity must be a whole number of capacitors above 0.'; return; }
     if (legacy && !perRaw) { p.totalQty = qty; delete p.connection; delete p.windingMfd; }
     else {
@@ -3958,6 +3967,7 @@ async function openCardForm(batchNo, stageKey, editing, opts) {
   const fillOf = (f) => {
     if (existing) return { v: existing[f.key] };
     if (draft && draft.fields && draft.fields[f.key] !== undefined) return { v: draft.fields[f.key] };
+    if (f.key === 'Can_Size' && !blankV(b.Can_Size)) return { v: b.Can_Size, src: 'Batch' };
     if (f.from === 'product' && !blankV(product[f.key])) return { v: product[f.key], src: 'Product' };
     if (f.from === 'winding' && !blankV(win[f.key])) return { v: win[f.key], src: 'Winding' };
     if (f.fill === 'device' && mine.fields && !blankV(mine.fields[f.key])) return { v: mine.fields[f.key], src: 'Your last' };
@@ -4023,7 +4033,7 @@ async function openCardForm(batchNo, stageKey, editing, opts) {
           <input id="cfOperator" class="${opSrc ? 'af-on' : ''}" ${fd ? 'readonly title="From the days"' : ''} list="cfOperator_l" data-new="${esc(st.operatorList)}" value="${esc(operator)}" maxlength="80" placeholder="Select or type the name"><datalist id="cfOperator_l">${mergeOptions(opList, operator ? [operator] : []).map(o => `<option value="${esc(o)}">`).join('')}</datalist></div></div>
       <div class="fsec">Photos</div>
       ${finishing ? '<div class="hint" style="margin-bottom:8px">Optional: without new photos, the card keeps the last day’s photos.</div>' : ''}
-      <div class="capture">${st.photos.map(p => `<div class="cap" data-photo="${p.key}" tabindex="0">${ico('cam')}<span>${esc(p.label)}</span></div>`).join('')}</div>
+      <div class="capture">${st.photos.map(p => `<div class="cap" data-photo="${p.key}" tabindex="0">${ico('cam')}<span>${esc(p.label)}${p.required ? ' <span class="req">*</span>' : ''}</span></div>`).join('')}</div>
       <div class="fsec">Production Supervisor</div>
       ${existing && existing.Sup_Signature ? `<div class="note">Signed${existing.Sup_Signed_By ? ' by ' + esc(existing.Sup_Signed_By) : ''}. <button type="button" class="btn btn-ghost btn-sm" id="cfResign">Sign again</button></div>` : ''}
       <div id="cfSigWrap" class="${existing && existing.Sup_Signature ? 'hidden' : ''}"><div class="field" style="margin-bottom:10px"><label for="cfSupName">Supervisor’s name${supSrc ? `<span class="af">${esc(supSrc)}</span>` : ''}</label><input id="cfSupName" class="${supSrc ? 'af-on' : ''}" value="${esc(supName)}" maxlength="80" list="cfSupNames" autocomplete="off"><datalist id="cfSupNames">${supNames.map(o => `<option value="${esc(o)}">`).join('')}</datalist></div>${sigPadHtml('cfSig', 'Production Supervisor signs here')}</div>
@@ -4121,11 +4131,11 @@ async function openCardForm(batchNo, stageKey, editing, opts) {
   function paintCap(key) {
     const cap = $(`[data-photo="${key}"]`, el), p = st.photos.find(x => x.key === key);
     const id = cur[key];
-    let inner = `${ico('cam')}<span>${esc(p.label)}</span>`;
+    let inner = `${ico('cam')}<span>${esc(p.label)}${p.required ? ' <span class="req">*</span>' : ''}</span>`;
     if (cap._preview || (id && String(id).indexOf('missing:') !== 0)) {
       const src = cap._preview || mediaSrc(id, 400);
       inner = `<img ${src ? `src="${esc(src)}"` : ''} ${!cap._preview && id ? `data-mid="${esc(id)}" data-w="400"` : ''} alt=""><button type="button" class="cap-x" data-x="${key}" aria-label="Remove">${ico('x')}</button>` +
-        `<span class="cap-state">${cap._state === 'up' ? '<span class="badge b-warn"><span class="spin" style="width:10px;height:10px"></span> uploading</span>' : cap._state === 'fail' ? '<span class="badge b-bad">upload failed — tap to retry</span>' : '<span class="badge b-ok">' + ico('check') + ' saved</span>'}</span>`;
+        `<span class="cap-tag">${esc(p.label)}</span><span class="cap-state">${cap._state === 'up' ? '<span class="badge b-warn"><span class="spin" style="width:10px;height:10px"></span> uploading</span>' : cap._state === 'fail' ? '<span class="badge b-bad">upload failed — tap to retry</span>' : '<span class="badge b-ok">' + ico('check') + ' saved</span>'}</span>`;
     }
     cap.innerHTML = inner;
     hydrateProxyImages(cap);
@@ -4181,6 +4191,9 @@ async function openCardForm(batchNo, stageKey, editing, opts) {
     const missing = st.fields.filter(f => f.required && f.type !== 'auto' && !c.fields[f.key]).map(f => f.label);
     if (missing.length) { err.textContent = 'Fill in: ' + missing.join(', ') + '.'; return; }
     if (!c.operator && !fd) { err.textContent = 'Enter the operator.'; return; }
+    // Photos a stage must have (Final Audit, 1.9.0) on a new card recorded at once.
+    const needPh = !editing && !finishing ? st.photos.find(p => p.required && !cur[p.key] && !uploads[p.key]) : null;
+    if (needPh) { err.textContent = 'Take the photo: ' + needPh.label.toLowerCase() + '.'; return; }
     if (!fd && st.rejects && num(c.rejectQty) > 0 && !c.rejectReason) { err.textContent = 'Choose the reject reason.'; return; }
     const needSig = !(existing && existing.Sup_Signature && $('#cfSigWrap', el).classList.contains('hidden'));
     if (needSig && pad.isEmpty()) { err.textContent = 'The Production Supervisor must sign.'; return; }
@@ -4581,7 +4594,7 @@ ACT.export = async (el) => {
     const list = filteredBatches();
     const nos = new Set(list.map(b => b.Batch_No));
     const sheets = [{ name: 'Batches', columns: [['Batch_No', 'Batch'], ['Part_Code', 'Part code'], ['Product_Name', 'Product'], ['Customer_Name', 'Customer'], ['Rating', 'Rating'], ['Voltage', 'Voltage'], ['Status', 'Status'], ['Where', 'Where'],
-        ['Total_Qty', 'Quantity (capacitors)'], ['Winding_MFD', 'Winding element MFD'], ['Elements_Per_Cap', 'Elements per capacitor'], ['Connection', 'Connection'], ['Element_Qty', 'Elements to wind'],
+        ['Total_Qty', 'Quantity (capacitors)'], ['Winding_MFD', 'Winding element MFD'], ['Elements_Per_Cap', 'Elements per capacitor'], ['Connection', 'Connection'], ['Can_Size', 'Final can'], ['RM_Can_Size', 'RM can'], ['Element_Qty', 'Elements to wind'],
         ['Good_Qty', 'Good (capacitors)'], ['Reject_Elements', 'Rejected elements'], ['Reject_Caps', 'Rejected capacitors'], ['Yield', 'Yield %'], ['Created', 'Started'], ['Done', 'Completed'], ['FG_TxnID', 'FG entry']].map(c => ({ key: c[0], label: c[1] })),
       rows: list.map(b => Object.assign({}, b, { Where: info(b).label, Yield: yieldFrac(b) === '' ? '' : Math.round(yieldFrac(b) * 1000) / 10, Created: dt(b.Created_At), Done: dt(b.Done_At) })) }];
     stages().forEach(st => {
@@ -4766,7 +4779,12 @@ function waitingDays(stageKey) {
   return S.D.days.filter(d => d.Status !== 'Void' && !signed(d) && (!stageKey || d.Stage === stageKey) && S.batchBy[d.Batch_No] && info(S.batchBy[d.Batch_No]).open && !info(S.batchBy[d.Batch_No]).hold)
     .sort((a, b) => String(a.Work_Date).localeCompare(String(b.Work_Date)) || num(a.Recorded_At) - num(b.Recorded_At));
 }
-function dayPhotoKeys() { return [['Photo_Register', 'Register'], ['Photo_Work', 'Work']]; }
+// The photos of a day: [key, short label, label on the form]. Final Audit
+// (1.9.0): the finished capacitor and its label / marking as well.
+function dayPhotoKeys(st) {
+  if (st && st.key === 'FAU') return [['Photo_Register', 'Register', 'Photo of the register'], ['Photo_Work', 'Finished capacitor', 'Photo of the finished capacitor'], ['Photo_Label', 'Label / marking', 'Photo of the label / marking details']];
+  return [['Photo_Register', 'Register', 'Photo of the register'], ['Photo_Work', 'Work', st && st.unit === 'elements' ? 'Photo of the day’s elements' : 'Photo of the day’s work']];
+}
 
 /* ---------- a stage's days, on the batch page ---------- */
 function progressBar(done, of, signedGood) {
@@ -4779,7 +4797,7 @@ function dayRowsHtml(b0, st, days, compact, withBatch) {
   return `<div class="tbl-wrap"><table class="tbl dtbl"><thead><tr><th>Day</th>${withBatch ? '<th>Batch</th>' : ''}<th class="num">Done</th>${st.rejects ? '<th class="num">Rej.</th>' : ''}<th class="num">Good</th><th>Operator</th>${st.key === 'TPK' ? '<th>Serials</th>' : ''}<th>Photos</th><th>PQA</th><th></th></tr></thead><tbody>` +
     days.map(d => {
       const b = b0 || S.batchBy[d.Batch_No] || { Batch_No: d.Batch_No }, hold = b.Status ? info(b).hold : false;
-      const pics = dayPhotoKeys().map(p => d[p[0]] && String(d[p[0]]).indexOf('missing:') !== 0 ? `<span class="dpic" data-act="lightbox" data-mid="${esc(d[p[0]])}" data-cap="${esc(b.Batch_No + ' · ' + st.name + ' · ' + d.Work_Date + ' · ' + p[1])}" title="${esc(p[1])}">${img(d[p[0]], 160, '', p[1])}</span>` : '').join('');
+      const pics = dayPhotoKeys(st).map(p => d[p[0]] && String(d[p[0]]).indexOf('missing:') !== 0 ? `<span class="dpic" data-act="lightbox" data-mid="${esc(d[p[0]])}" data-cap="${esc(b.Batch_No + ' · ' + st.name + ' · ' + d.Work_Date + ' · ' + p[1])}" title="${esc(p[1])}">${img(d[p[0]], 160, '', p[1])}</span>` : '').join('');
       const acts = [];
       if (!signed(d) && can.pqa && !hold) acts.push(`<button class="btn btn-ok btn-sm" data-act="day-sign" data-ids="${esc(d.Row_ID)}">${ico('pqa')}Sign</button>`);
       if (canEditDay(d) && !compact) acts.push(`<button class="btn btn-ghost btn-sm" data-act="day-edit" data-id="${esc(d.Row_ID)}" title="Change">${ico('edit')}</button>`);
@@ -4829,8 +4847,8 @@ function openDayForm(batchNo, stageKey, rowId) {
   const serialStart = existing ? existing.Serial_From : prevSerial ? serialAt(prevSerial.Serial_To, 1) : (nextSerial(batchNo).v || '');
   const opened = ymdOf(b.Created_At);
   const date = existing ? existing.Work_Date : draft && draft.workDate || todayYmd();
-  const media = Object.assign({}, existing ? { Photo_Register: existing.Photo_Register, Photo_Work: existing.Photo_Work } : {}, draft && draft.media || {});
-  const workLabel = st.unit === 'elements' ? 'Photo of the day’s elements' : 'Photo of the day’s work';
+  const PH = dayPhotoKeys(st);
+  const media = Object.assign({}, existing ? PH.reduce((o, p) => (o[p[0]] = existing[p[0]] || '', o), {}) : {}, draft && draft.media || {});
   const prevSt = stages()[st.no - 2];
   const m = openModal(modalHead((existing ? 'Change a day' : 'A day’s work') + ' · Stage ' + st.no, st.name + ' — ' + b.Batch_No,
       esc(b.Product_Name || b.Part_Code) + ' · ' + (st.no === 1 ? fmtNum(f.inflow) + ' ' + U + ' to wind' : fmtNum(f.inflow) + ' ' + U + ' signed at ' + esc(prevSt.name) + ' so far')) +
@@ -4846,14 +4864,14 @@ function openDayForm(batchNo, stageKey, rowId) {
           <input id="dfOperator" list="dfOperator_l" data-new="${esc(st.operatorList)}" value="${esc(operator)}" maxlength="80" placeholder="Select or type the name"><datalist id="dfOperator_l">${mergeOptions(opList, operator ? [operator] : []).map(o => `<option value="${esc(o)}">`).join('')}</datalist></div>
         ${st.key === 'TPK' ? `<div class="field"><label for="dfSerial">Serial no. from</label><input id="dfSerial" class="mono" value="${esc(serialStart)}" ${prevSerial || existing ? 'readonly' : ''} placeholder="e.g. L0001"><div class="hint" id="dfSerialHint">${prevSerial ? 'Runs on from the last day.' : ''}</div></div>` : ''}</div>
       <div class="fsec">Photos</div>
-      <div class="capture"><div class="cap" data-photo="Photo_Register" tabindex="0">${ico('cam')}<span>Photo of the register</span></div><div class="cap" data-photo="Photo_Work" tabindex="0">${ico('cam')}<span>${esc(workLabel)}</span></div></div>
+      <div class="capture">${PH.map(p => `<div class="cap" data-photo="${p[0]}" tabindex="0">${ico('cam')}<span>${esc(p[2])}</span></div>`).join('')}</div>
       <div class="field"><label for="dfRemarks">Remarks</label><textarea id="dfRemarks" maxlength="1000">${esc(existing ? existing.Remarks : draft && draft.remarks || '')}</textarea></div>
       ${existing && signed(existing) ? '<div class="field"><label for="dfWhy">Why change a PQA-signed day <span class="req">*</span></label><input id="dfWhy" maxlength="300"></div>' : ''}
       <div class="form-error" id="dfErr"></div></div>
     <div class="modal-foot"><span class="hint grow" id="dfUploads"></span><button class="btn btn-ghost" data-close>Cancel</button><button class="btn btn-primary btn-lg" id="dfSave">${existing ? 'Save changes' : 'Save the day'}</button></div>`,
     { wide: true, sticky: true });
   const el = m.el, cur = Object.assign({}, media), uploads = {};
-  const labels = { Photo_Register: 'Photo of the register', Photo_Work: workLabel };
+  const labels = PH.reduce((o, p) => (o[p[0]] = p[2], o), {}), shortL = PH.reduce((o, p) => (o[p[0]] = p[1], o), {});
   const goodNow = () => Math.max(0, num($('#dfDone', el).value) - (st.rejects ? num($('#dfReject', el).value) : 0));
   const paintGood = () => {
     $('#dfGood', el).textContent = fmtNum(goodNow());
@@ -4875,7 +4893,7 @@ function openDayForm(batchNo, stageKey, rowId) {
     if (cap._preview || (id && String(id).indexOf('missing:') !== 0)) {
       const src = cap._preview || mediaSrc(id, 400);
       inner = `<img ${src ? `src="${esc(src)}"` : ''} ${!cap._preview && id ? `data-mid="${esc(id)}" data-w="400"` : ''} alt=""><button type="button" class="cap-x" data-x="${key}" aria-label="Remove">${ico('x')}</button>` +
-        `<span class="cap-state">${cap._state === 'up' ? '<span class="badge b-warn"><span class="spin" style="width:10px;height:10px"></span> uploading</span>' : cap._state === 'fail' ? '<span class="badge b-bad">upload failed — tap to retry</span>' : '<span class="badge b-ok">' + ico('check') + ' saved</span>'}</span>`;
+        `<span class="cap-tag">${esc(shortL[key])}</span><span class="cap-state">${cap._state === 'up' ? '<span class="badge b-warn"><span class="spin" style="width:10px;height:10px"></span> uploading</span>' : cap._state === 'fail' ? '<span class="badge b-bad">upload failed — tap to retry</span>' : '<span class="badge b-ok">' + ico('check') + ' saved</span>'}</span>`;
     }
     cap.innerHTML = inner;
     hydrateProxyImages(cap);
@@ -4926,13 +4944,13 @@ function openDayForm(batchNo, stageKey, rowId) {
     if (st.rejects && num(c.rejectQty) > 0 && !c.rejectReason) { err.textContent = 'Choose the reject reason.'; return; }
     if (!c.operator) { err.textContent = 'Enter the operator.'; return; }
     const pending = Object.keys(uploads).length;
-    if (!cur.Photo_Register && !uploads.Photo_Register) { err.textContent = 'Take the photo of the register.'; return; }
-    if (!cur.Photo_Work && !uploads.Photo_Work) { err.textContent = 'Take the ' + workLabel.toLowerCase() + '.'; return; }
+    const missing = PH.find(p => !cur[p[0]] && !uploads[p[0]]);
+    if (missing) { err.textContent = 'Take the ' + missing[2].charAt(0).toLowerCase() + missing[2].slice(1) + '.'; return; }
     if (existing && signed(existing) && !$('#dfWhy', el).value.trim()) { err.textContent = 'Say why a signed day is being changed.'; return; }
     const done = btnBusy(e.currentTarget, pending ? 'Finishing uploads…' : 'Saving…');
     try {
       await Promise.all(Object.values(uploads));
-      const params = Object.assign({ batchNo, stage: stageKey, media: { Photo_Register: cur.Photo_Register || '', Photo_Work: cur.Photo_Work || '' }, clientTxnId: existing ? undefined : txn }, c);
+      const params = Object.assign({ batchNo, stage: stageKey, media: PH.reduce((o, p) => (o[p[0]] = cur[p[0]] || '', o), {}), clientTxnId: existing ? undefined : txn }, c);
       if (existing) { params.rowId = existing.Row_ID; if (signed(existing)) params.reason = $('#dfWhy', el).value.trim(); }
       const d = await api('saveDay', params);
       store(dayDraftKey(batchNo, stageKey));
@@ -4953,11 +4971,11 @@ function openDaySign(ids) {
   if (!days.length) return;
   const rows = days.map(d => {
     const b = S.batchBy[d.Batch_No] || {}, st = stageByKey(d.Stage);
-    const pics = dayPhotoKeys().map(p => d[p[0]] && String(d[p[0]]).indexOf('missing:') !== 0 ? `<div class="photo" data-act="lightbox" data-mid="${esc(d[p[0]])}" data-cap="${esc(d.Batch_No + ' · ' + st.name + ' · ' + p[1])}">${img(d[p[0]], 360)}<span>${esc(p[1])}</span></div>` : '').join('');
+    const pics = dayPhotoKeys(st).map(p => d[p[0]] && String(d[p[0]]).indexOf('missing:') !== 0 ? `<div class="photo" data-act="lightbox" data-mid="${esc(d[p[0]])}" data-cap="${esc(d.Batch_No + ' · ' + st.name + ' · ' + p[1])}">${img(d[p[0]], 360)}<span>${esc(p[1])}</span></div>` : '').join('');
     return `<div class="dsign-item"><div class="dsign-head"><b class="mono">${esc(d.Batch_No)}</b> <span class="badge b-info">${esc(st.name)}</span> <b>${dayText(d.Work_Date, true)}</b>
         <span class="muted">· ${esc(b.Product_Name || b.Part_Code || '')}</span></div>
       <div class="readings">${reading('Done', fmtNum(d.Done_Qty), 'q')}${st.rejects ? reading('Rejected', fmtNum(d.Reject_Qty || 0), 'q ' + (num(d.Reject_Qty) ? 'bad' : '')) : ''}${reading('Good', fmtNum(d.Good_Qty), 'q good')}${reading('Operator', d.Operator)}${d.Reject_Reason ? reading('Reject reason', d.Reject_Reason) : ''}${d.Serial_From ? reading('Serials', d.Serial_From + '–' + d.Serial_To) : ''}</div>
-      ${d.Remarks ? `<div class="note">${esc(d.Remarks)}</div>` : ''}<div class="photos" style="grid-template-columns:repeat(2,1fr)">${pics}</div>
+      ${d.Remarks ? `<div class="note">${esc(d.Remarks)}</div>` : ''}<div class="photos" style="grid-template-columns:repeat(${dayPhotoKeys(st).length},1fr)">${pics}</div>
       <small class="faint">Entered by ${esc(nameOf(d.Recorded_By))} · ${ago(d.Recorded_At)}</small></div>`;
   }).join('');
   const m = openModal(modalHead('PQA sign-off', days.length === 1 ? 'One day’s work' : plural(days.length, 'day') + '’ work', 'What you sign moves on to the next stage.') +
