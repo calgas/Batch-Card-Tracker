@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-<meta name="app-version" content="1.9.0">
+<meta name="app-version" content="1.10.0">
 <meta name="theme-color" content="#15181d">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -355,6 +355,36 @@
   .pipe .p-bar { height: 4px; border-radius: 99px; background: var(--line-soft); margin-top: 10px; overflow: hidden; }
   .pipe .p-bar span { display: block; height: 100%; border-radius: 99px; }
 
+  /* ---------- today (1.10.0) ---------- */
+  .today-grid { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); border-top: 1px solid var(--line-soft); margin-top: 14px; }
+  .today-st { display: flex; flex-direction: column; gap: 3px; padding: 12px 14px 14px; border-left: 1px solid var(--line-soft); text-decoration: none; color: inherit; min-width: 0; }
+  .today-st:first-child { border-left: 0; }
+  .today-st:hover { background: var(--hover); }
+  .today-st > b { font-size: 12px; display: flex; align-items: center; gap: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .today-st .dot { width: 8px; height: 8px; border-radius: 3px; flex: 0 0 8px; display: inline-block; }
+  .today-st > b .dot { margin-right: 0; }
+  .today-n { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.15; }
+  .today-st small { color: var(--ink-soft); font-size: 11.5px; line-height: 1.35; }
+  .today-st .tbad { color: var(--bad-ink); font-weight: 600; }
+  .today-st .badge { align-self: flex-start; margin-top: 3px; }
+  .today-st.is-quiet .today-n { color: var(--ink-faint); }
+  .ev-admin { display: flex; flex-direction: column; gap: 14px; padding: 14px; border: 1px solid var(--line-soft); border-radius: 12px; background: var(--panel-2); }
+  .ev-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .ev-on { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; font-size: 13.5px; cursor: pointer; }
+  .ev-on input { width: 18px; height: 18px; accent-color: var(--copper); }
+  .ev-at { display: inline-flex; align-items: center; gap: 8px; font-size: 13.5px; color: var(--ink-soft); }
+  .ev-at input { width: 130px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); color: var(--ink); font: inherit; }
+  .ev-gap { flex: 1; }
+  .rej-note { display: block; font-size: 11.5px; color: var(--ink-faint); margin-top: 1px; }
+  .ev-people { border-top: 1px solid var(--line-soft); padding-top: 12px; }
+  .ev-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .ev-preview { border: 1px solid var(--line-soft); border-radius: 12px; padding: 16px; background: #fff; color: #1f2a37; overflow-x: auto; }
+  /* ---------- rejects (1.10.0) ---------- */
+  .rej-grid { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 16px; margin-top: 16px; }
+  .rej-pareto .hbar { grid-template-columns: minmax(110px, 200px) 1fr 52px 46px; }
+  .rej-pareto .hbar i { font-style: normal; font-family: var(--mono); font-size: 11px; color: var(--ink-faint); text-align: right; }
+  .rej-filters { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+
   /* ---------- lists ---------- */
   .rows { display: flex; flex-direction: column; }
   .row { display: flex; align-items: center; gap: 12px; padding: 11px 20px; border-top: 1px solid var(--line-soft); cursor: pointer; text-align: left; width: 100%; }
@@ -544,6 +574,9 @@
   @media (max-width: 1100px) {
     .g-kpi { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .pipeline { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .today-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .today-st:nth-child(5) { border-left: 0; } .today-st:nth-child(n+5) { border-top: 1px solid var(--line-soft); }
+    .rej-grid { grid-template-columns: minmax(0, 1fr); }
     .scard-body { grid-template-columns: 1fr; }
     .search { width: 220px; }
     #sync { display: none !important; }
@@ -601,6 +634,9 @@
     .g-2, .g-3 { grid-template-columns: minmax(0, 1fr); }
     .kpi .k-val { font-size: 25px; }
     .pipeline { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 12px; }
+    .today-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .today-st:nth-child(odd) { border-left: 0; } .today-st:nth-child(n+3) { border-top: 1px solid var(--line-soft); }
+    .rej-pareto .hbar { grid-template-columns: minmax(90px, 1fr) 1fr 44px 40px; padding: 6px 12px; }
     .bhead { grid-template-columns: 1fr; padding: 16px; }
     .bactions { justify-content: flex-start; }
     .bstats { grid-template-columns: repeat(3, 1fr); } .bstats div:nth-child(4) { border-left: 0; }
@@ -887,6 +923,8 @@ body.has-me-chip .rail-collapse { margin-bottom: 16px; }
   <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
   <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></symbol>
   <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/></symbol>
   <symbol id="i-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></symbol>
   <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></symbol>
   <symbol id="i-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.9-3M4 4v4h4M4 13a8 8 0 0 0 14.9 3M20 20v-4h-4"/></symbol>
@@ -1767,7 +1805,7 @@ const CalgasShell = (function () {
    behind the figures already on screen.
    ========================================================================= */
 
-const APP_VERSION = '1.9.0';
+const APP_VERSION = '1.10.0';
 const BCT_API_URL = 'https://script.google.com/macros/s/AKfycbxdCU4dK92I_Q5mlzhp9cEw_efeX5bVfkfLfqbNf_5eDpyj1RljUh0WqO-Y5-t3RhNZ/exec';
 const STOCK_API_URL = 'https://script.google.com/macros/s/AKfycbzs_aW0G-NvVvs-_Yk41d4esq1lkKVBTzQEQTrbbIKe7kQfoYdXD3cuhd6Wt2UQ6MU0/exec';
 const APP_URL = 'https://calgas.github.io/Batch-Card-Tracker/';
@@ -2436,7 +2474,7 @@ function parseRoute() {
   if (page === 'batch' && arg) return { page: 'batch', batchNo: arg, card: extra };
   if (page === 'stage' && arg) return { page: 'stage', key: arg };
   if (page === 'new') return { page: 'new' };
-  const known = ['overview', 'batches', 'pqa', 'stages', 'dropdowns', 'more', 'apps', 'about', 'feedback'];
+  const known = ['overview', 'batches', 'pqa', 'stages', 'rejects', 'dropdowns', 'more', 'apps', 'about', 'feedback'];
   return { page: known.indexOf(page) > -1 ? page : 'overview' };
 }
 function navCounts() {
@@ -2459,6 +2497,7 @@ function renderNav() {
     link('#/batches', 'batches', 'Batches', r.page === 'batches' || r.page === 'batch') +
     link('#/pqa', 'pqa', 'PQA', r.page === 'pqa', c.pqa + c.hold, c.pqa + c.hold > 0) +
     link('#/stages', 'stages', 'Stages', r.page === 'stages' || r.page === 'stage', '', false, 'phone-only') +
+    link('#/rejects', 'chart', 'Rejects', r.page === 'rejects', '', false, 'desk') +
     '<div class="nav-sec">Stages</div>' +
     stages().map((st, i) => `<a class="nav-link nav-stage ${r.page === 'stage' && r.key === st.key ? 'on' : ''}" href="#/stage/${st.key}"><span class="dot" style="background:${STAGE_COLORS[i]}"></span><span>${esc(st.name)}</span>${c.stage[st.key] ? `<span class="count">${c.stage[st.key]}</span>` : ''}</a>`).join('') +
     '<div class="nav-sec">Manage</div>' +
@@ -2466,7 +2505,7 @@ function renderNav() {
     link('#/apps', 'more', 'Apps', r.page === 'apps', '', false, 'desk') +
     link('#/feedback', 'pen', 'Feedback', r.page === 'feedback', '', false, 'desk') +
     link('#/about', 'alert', 'About', r.page === 'about', '', false, 'desk') +
-    link('#/more', 'more', 'More', ['more', 'apps', 'about', 'feedback', 'dropdowns'].indexOf(r.page) > -1, '', false, 'phone-only');
+    link('#/more', 'more', 'More', ['more', 'apps', 'about', 'feedback', 'dropdowns', 'rejects'].indexOf(r.page) > -1, '', false, 'phone-only');
   $('#nav').innerHTML = html;
 }
 function setTitle(crumb, title) {
@@ -2506,7 +2545,7 @@ function render() {
   $('#backBtn').classList.toggle('hidden', r.page !== 'batch');
   $('#newBatchBtn').classList.toggle('hidden', !S.D.can.create);
   const pages = { overview: renderOverview, batches: renderBatches, pqa: renderPqa, stages: renderStagesIndex, stage: renderStage, batch: renderBatch,
-                  dropdowns: renderDropdowns, more: renderMore, apps: renderApps, about: renderAbout, feedback: renderFeedback };
+                  dropdowns: renderDropdowns, rejects: renderRejects, more: renderMore, apps: renderApps, about: renderAbout, feedback: renderFeedback };
   const keepScroll = r.page === S._lastPage && r.batchNo === S._lastBatch;
   const top = c.scrollTop;
   // Each page keeps its place: coming back to a list returns to where you were.
@@ -3176,10 +3215,12 @@ function renderOverview() {
   const evHtml = ev.slice(0, 10).map(e => `<a class="row" href="#/batch/${esc(e.b)}" style="text-decoration:none;color:inherit"><span style="width:9px;height:9px;border-radius:3px;background:${e.color};flex:0 0 9px"></span>
       <div class="r-main"><b>${esc(nameOf(e.who) || 'Someone')}</b> <span class="muted">${esc(e.text)}</span> <span class="mono" style="font-weight:600">${esc(e.b)}</span></div><div class="r-side">${ago(e.at)}</div></a>`).join('') || '<div class="empty">No activity yet.</div>';
 
+  const todayCard = todayHtml();
   return `<div class="page-head"><div><h1 style="margin:0;font-size:24px">Good ${now.getHours() < 12 ? 'morning' : now.getHours() < 17 ? 'afternoon' : 'evening'}, ${esc((S.D.me.name || '').split(' ')[0])}</h1>
       <p>${fmtNum(open.length)} batches on the floor · ${fmtNum(pqa.length)} waiting for PQA · ${dt(Date.now(), false)}</p></div>
       <div class="ov-actions">${rangeSeg}${S.D.can.create ? `<button class="btn btn-primary" data-act="new-batch">${ico('plus')}New batch</button>` : ''}</div></div>
     ${kpis}
+    ${todayCard}
     <div class="card" style="margin-top:16px"><div class="card-head"><div><h3>Where the batches are</h3><p>Open batches at each stage — tap a stage to work on it</p></div></div><div class="pipeline">${pipe}</div></div>
     <div class="grid g-3" style="margin-top:16px">
       <div class="card"><div class="card-head"><div><h3>Needs attention</h3><p>Holds, sign-offs waiting, batches not moving</p></div><a class="btn btn-ghost btn-sm" href="#/pqa">PQA queue</a></div><div class="rows" style="margin-top:10px">${attHtml}</div></div>
@@ -3192,6 +3233,77 @@ function renderOverview() {
         ${byReason.length ? '<div style="border-top:1px solid var(--line-soft);padding:8px 0 12px">' + bars(byReason) + '</div>' : ''}</div>
     </div>`;
 }
+
+/* ---------- Today (1.10.0): what each stage did today and what waits for PQA,
+   the same figures as the end-of-day summary that goes out at closing time. */
+function todayFigures() {
+  const t = todayYmd(), open = {};
+  S.D.batches.forEach(b => { if (b.Status !== 'Void' && info(b).open) open[b.Batch_No] = b; });
+  const isToday = (v) => v && ymdOf(v) === t;
+  return stages().map((st, i) => {
+    const x = { st, i, done: 0, rej: 0, batches: new Set(), wait: 0, finished: 0 };
+    (S.D.days || []).forEach(d => {
+      if (d.Status === 'Void' || d.Stage !== st.key) return;
+      if (d.Work_Date === t) { x.done += num(d.Done_Qty); x.rej += num(d.Reject_Qty); x.batches.add(d.Batch_No); }
+      if (!signed(d) && open[d.Batch_No] && !info(open[d.Batch_No]).hold) x.wait++;
+    });
+    (S.D.cards[st.key] || []).forEach(c => {
+      if (c.Status === 'Void') return;
+      const fd = num(c.From_Days) > 0;
+      if (isToday(c.Recorded_At)) { if (fd) x.finished++; else { x.done += num(c.Total_Qty); x.rej += num(c.Reject_Qty); x.batches.add(c.Batch_No); } }
+      if (!fd && !signed(c) && open[c.Batch_No] && !info(open[c.Batch_No]).hold) x.wait++;
+    });
+    return x;
+  });
+}
+function todayHtml() {
+  const f = todayFigures(), last = f[f.length - 1], passed = last.done - last.rej;
+  const any = f.some(x => x.done || x.finished), wait = f.reduce((t, x) => t + x.wait, 0);
+  const can = S.D.can, at = S.D.settings.eveningAt || '18:30', on = S.D.settings.eveningOn !== false;
+  const cells = f.map(x => `<a class="today-st${x.done || x.wait ? '' : ' is-quiet'}" href="#/stage/${x.st.key}"><span class="dot" style="background:${STAGE_COLORS[x.i]}"></span><b>${esc(x.st.short || x.st.name)}</b>
+      <span class="today-n">${x.done ? fmtNum(x.done) : '—'}</span><small>${x.done ? (x.rej ? `<span class="tbad">${fmtNum(x.rej)} rejected</span>` : 'no rejects') + ' · ' + plural(x.batches.size, 'batch', 'batches') : x.finished ? plural(x.finished, 'batch', 'batches') + ' finished' : 'nothing today'}</small>
+      ${x.wait ? `<span class="badge b-warn">${x.wait} PQA</span>` : ''}</a>`).join('');
+  return `<div class="card" style="margin-top:16px"><div class="card-head"><div><h3>Today</h3><p>${any ? fmtNum(passed) + ' passed Final Audit · ' + fmtNum(wait) + ' waiting for PQA' : 'Nothing entered yet today'}${can.admin || can.evening ? ' · ' + (on ? 'the summary goes out at ' + esc(at) : 'the end-of-day summary is off') : ''}</p></div>
+      ${can.admin || can.evening ? `<button class="btn btn-ghost btn-sm" data-act="evening">${ico('mail')}${can.admin ? 'End-of-day summary' : 'End-of-day email'}</button>` : ''}</div>
+    <div class="today-grid">${cells}</div></div>`;
+}
+ACT.evening = async () => {
+  const admin = S.D.can.admin;
+  const m = openModal(modalHead('End-of-day summary', 'Today’s production', admin ? 'Sent at closing time by email and as an app notification. You choose when, and who gets it.' : 'What goes out at closing time.') +
+    `<div class="modal-body"><div class="empty">Loading…</div></div><div class="modal-foot"><button class="btn btn-ghost" data-close>Close</button></div>`, { wide: true });
+  const paint = (r) => {
+    const people = r.people || [];
+    const stockUrl = 'https://calgas.github.io/Stock-Management/';
+    $('.modal-body', m.el).innerHTML = (admin ? `<div class="ev-admin">
+        <div class="ev-row">
+          <label class="ev-on"><input type="checkbox" id="evOn" ${r.on ? 'checked' : ''}><span>Send it every working day</span></label>
+          <label class="ev-at"><span>at</span><input id="evAt" type="time" value="${esc(r.at)}" aria-label="Closing time"></label>
+          <button class="btn btn-ghost btn-sm" data-ev="save">Save</button>
+          <span class="ev-gap"></span>
+          <button class="btn btn-ghost btn-sm" data-ev="send" ${people.length ? '' : 'disabled'}>${ico('mail')}Send it now</button></div>
+        <div class="ev-people"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><b style="flex:1">${people.length ? plural(people.length, 'person gets it', 'people get it') : 'Nobody gets it yet'}</b>
+          <a class="btn btn-ghost btn-sm" href="${esc(stockUrl)}#access=bct" target="_blank" rel="noopener">${ico('pen')}Give access in Team &amp; Access</a></div>
+          <div class="ev-chips">${people.map(p => `<span class="badge ${p.email ? 'b-muted' : 'b-warn'}" title="${p.email ? '' : 'No email on the account: app notification only'}">${esc(p.name)}${p.email ? '' : ' · no email'}</span>`).join('') || '<span class="faint" style="font-size:12.5px">In Stock Management → Team &amp; Access, open a person, pick Batch Card Tracker and tick “End-of-day production summary”. Admins tick it on their own account too.</span>'}</div></div></div>`
+      : `<div class="notice info" style="margin-bottom:12px">${ico('mail')}<div>${r.on ? 'Sent every working day at <b>' + esc(r.at) + '</b> by email and as an app notification.' : 'The end-of-day summary is off at the moment.'} A day with nothing entered and nothing waiting sends nothing.</div></div>`) +
+      `<div class="eyebrow" style="margin:14px 0 8px">How it looks now</div><div class="ev-preview"></div>`;
+    $('.ev-preview', m.el).innerHTML = r.html;
+    $$('[data-ev]', m.el).forEach(b => b.addEventListener('click', async () => {
+      const done = btnBusy(b, b.dataset.ev === 'save' ? 'Saving…' : 'Sending…');
+      try {
+        if (b.dataset.ev === 'save') {
+          const x = await api('setEvening', { at: $('#evAt', m.el).value, on: $('#evOn', m.el).checked });
+          S.D.settings.eveningAt = x.eveningAt; S.D.settings.eveningOn = x.eveningOn; r.at = x.eveningAt; r.on = x.eveningOn;
+          toast(x.eveningOn ? 'The summary goes out at ' + x.eveningAt + ' every working day.' : 'The end-of-day summary is off.', 'ok'); render();
+        } else {
+          if (!await confirmBox('Send today’s summary now to ' + plural(people.length, 'person', 'people') + '? It still goes out at closing time.', { title: 'Send it now', ok: 'Send' })) return;
+          const x = await api('eveningSummary', { send: true }); toast('Sent: ' + plural(x.mailed, 'email') + ', ' + plural(x.told, 'notification') + '.', 'ok');
+        }
+      } catch (e) { toast(e.message, true); } finally { done(); }
+    }));
+  };
+  try { paint(await api('eveningSummary', {})); }
+  catch (e) { $('.modal-body', m.el).innerHTML = `<div class="notice bad">${ico('alert')}<div>${esc(e.message)}</div></div>`; }
+};
 
 // 7, 30 or 90 days, kept on this device.
 function overviewRange() { const v = Number(load('bct_range') || 30); return [7, 30, 90].indexOf(v) > -1 ? v : 30; }
@@ -3364,7 +3476,7 @@ function renderBatch(r) {
     : i.done ? `<div class="note" style="margin:0 20px 16px">${ico('box')} Passed Final Audit — waiting for Stores to receive it in <a href="${OD_URL}#/receive" target="_blank" rel="noopener">Orders &amp; Dispatch</a>.</div>` : '';
   return `<div class="card"><div class="bhead"><div><div class="b-no">${esc(b.Batch_No)} ${statusBadge(b)}</div><div class="b-prod">${esc(b.Product_Name || b.Part_Code)}</div>
       <div class="b-meta"><span>Part <b class="mono">${esc(b.Part_Code)}</b></span><span>Customer <b>${esc(b.Customer_Name || '—')}</b></span>${b.Order_No ? `<span>Order <b class="mono">${esc(b.Order_No)}</b></span>` : ''}${b.Rating ? `<span>Rating <b>${esc(b.Rating)}</b></span>` : ''}${b.Voltage ? `<span>Voltage <b>${esc(b.Voltage)}</b></span>` : ''}
-      ${hasPerCap(b) ? `<span>Plan <b>${fmtNum(b.Total_Qty)} caps × ${perCap(b)} el. = ${fmtNum(elementsToWind(b))} elements</b>${b.Connection ? ' · <b>' + esc(b.Connection) + '</b>' : ''}</span>` : ''}${b.Winding_MFD ? `<span>Winding MFD <b>${esc(b.Winding_MFD)}</b></span>` : ''}${b.Can_Size ? `<span>Can <b>${esc(b.Can_Size)}</b>${b.RM_Can_Size ? ' · RM can <b>' + esc(b.RM_Can_Size) + '</b>' : ''}</span>` : ''}
+      ${hasPerCap(b) ? `<span>Plan <b>${fmtNum(b.Total_Qty)} caps × ${perCap(b)} el. = ${fmtNum(elementsToWind(b))} elements</b>${b.Connection ? ' · <b>' + esc(b.Connection) + '</b>' : ''}</span>` : ''}${b.Winding_MFD ? `<span>Winding MFD <b>${esc(b.Winding_MFD)}</b></span>` : ''}${b.Can_Size || b.RM_Can_Code ? `<span>Can <b>${esc(b.Can_Size || '—')}</b>${b.RM_Can_Size ? ' · RM can <b>' + esc(b.RM_Can_Size) + '</b>' : ''}${b.RM_Can_Code ? ' · <b class="mono" title="RM can code in Stock Management">' + esc(b.RM_Can_Code) + '</b>' : ''}</span>` : ''}
       <span>Started <b>${dt(b.Created_At)}</b> by ${esc(nameOf(b.Created_By))}</span></div>${b.Remarks ? `<div class="note">${esc(b.Remarks)}</div>` : ''}</div>
       <div class="bactions">${acts.join('')}</div></div>
     <div class="bstats"><div><small>${hasPerCap(b) ? 'Capacitors planned' : 'Total'}</small><b>${fmtNum(b.Total_Qty)}</b></div><div><small>${hasPerCap(b) ? 'Good capacitors now' : 'Good now'}</small><b style="color:var(--ok-ink)">${fmtNum(b.Good_Qty)}${hasPerCap(b) && !blankV(b.Good_Elements) ? ` <span style="font-size:12px;font-weight:500;color:var(--ink-soft)">from ${fmtNum(b.Good_Elements)} el.</span>` : ''}</b></div><div><small>Rejected</small><b style="color:${num(b.Reject_Qty) ? 'var(--bad)' : 'inherit'}">${esc(rejectText(b))}</b></div>
@@ -3532,7 +3644,7 @@ function renderMore() {
   setTitle('More', 'More');
   const can = S.D.can;
   const tile = (hash, icon, title, sub) => `<a class="card app-tile" href="${hash}"><div class="ai" style="background:var(--copper-soft);color:var(--copper)">${ico(icon)}</div><div><b>${esc(title)}</b><small>${esc(sub)}</small></div></a>`;
-  return `<div class="apps">${can.lists ? tile('#/dropdowns', 'list', 'Dropdowns', 'Lists, films and products') : ''}${tile('#/apps', 'more', 'Apps', 'Other CALGAS apps')}${tile('#/feedback', 'pen', 'Feedback', 'Ideas, or report a bug')}${tile('#/about', 'alert', 'About', 'Version and your account')}</div>
+  return `<div class="apps">${tile('#/rejects', 'chart', 'Rejects', 'Reasons, stages and operators')}${can.lists ? tile('#/dropdowns', 'list', 'Dropdowns', 'Lists, films and products') : ''}${tile('#/apps', 'more', 'Apps', 'Other CALGAS apps')}${tile('#/feedback', 'pen', 'Feedback', 'Ideas, or report a bug')}${tile('#/about', 'alert', 'About', 'Version and your account')}</div>
     <div class="card card-pad" style="margin-top:16px;display:flex;flex-direction:column;gap:14px">
       <div style="display:flex;align-items:center;gap:10px"><b style="flex:1">Zoom</b><div class="zoom-ctl" role="group"><button data-zoom="-1">−</button><button data-zoom="0" class="zl">${Math.round(currentZoom() * 100)}%</button><button data-zoom="1">+</button></div></div>
       <div style="display:flex;align-items:center;gap:10px"><b style="flex:1">Refresh the figures</b><button class="btn btn-ghost btn-sm" data-act="refresh">${ico('refresh')}Refresh</button></div>
@@ -3701,6 +3813,7 @@ function openBatchForm(batch, pre) {
       <div class="field"><label for="bfConn">Connection<span class="af hidden" id="bfConnTag">Product</span></label><input id="bfConn" list="bfConnL" data-new="Connections" maxlength="60" value="${esc(edit ? batch.Connection || '' : '')}" placeholder="Select connection">${dl('bfConnL', S.D.lists.Connections || [])}</div>
       <div class="field"><label for="bfCan">Final can size <span class="req">*</span><span class="af hidden" id="bfCanTag">Product</span></label><input id="bfCan" list="bfCanL" data-new="Can Sizes" maxlength="60" value="${esc(edit ? batch.Can_Size || '' : '')}" placeholder="Select or type, e.g. 85X278">${dl('bfCanL', S.D.lists['Can Sizes'] || [])}<div class="hint">The can the capacitor goes into.</div></div>
       <div class="field"><label for="bfRmCan">RM can size</label><input id="bfRmCan" list="bfCanL" data-new="Can Sizes" maxlength="60" value="${esc(edit ? batch.RM_Can_Size || '' : '')}" placeholder="Same as the final can"><div class="hint">The can as bought, only when it isn’t the same size.</div></div>
+      <div class="field full"><label for="bfCanItem">Can from stock<span class="af hidden" id="bfCanItemTag">Matches the can size</span></label><select id="bfCanItem"><option value="">${edit && batch.RM_Can_Code ? esc(batch.RM_Can_Code) : 'Loading the cans in stock…'}</option></select><div class="hint" id="bfCanStock">The RM can code in Stock Management, so Stores can see what the batch needs.</div></div>
       <div class="field full"><div class="plan-line" id="bfPlan"></div></div>
       ${can.backdate ? `<div class="field"><label>Batch date</label><input id="bfDate" type="datetime-local"><div class="hint">Leave empty for now. Only for paperwork entered late.</div></div>` : ''}
       <div class="field full"><label>Remarks</label><textarea id="bfRemarks" maxlength="1000">${esc(edit ? batch.Remarks : '')}</textarea></div>
@@ -3751,6 +3864,43 @@ function openBatchForm(batch, pre) {
     $m('#' + id + 'Tag').textContent = p && !blankV(p[fromProd[id][0]]) ? 'Product' : '';
     $m('#' + id + 'Tag').classList.toggle('hidden', !(p && !blankV(p[fromProd[id][0]])));
   });
+  // The can from stock (1.10.0): picked by size until chosen by hand; its
+  // balance is shown against the capacitors planned (one can each).
+  let cans = S.canStock && Date.now() - S.canStock.at < 5 * 60000 ? S.canStock.items : null, canAuto = !(edit && batch.RM_Can_Code);
+  const sizeKey = (v) => String(v || '').toUpperCase().replace(/[×*]/g, 'X').replace(/\s+/g, '');
+  const canByCode = (c) => (cans || []).find(x => x.code.toUpperCase() === String(c || '').toUpperCase());
+  const wantSize = () => sizeKey($m('#bfRmCan').value) || sizeKey($m('#bfCan').value);
+  const paintCans = () => {
+    const sel = $m('#bfCanItem'); if (!cans) return;
+    const want = wantSize(), keep = canAuto ? '' : sel.value || (edit ? batch.RM_Can_Code || '' : '');
+    const match = cans.filter(x => want && sizeKey(x.size) === want);
+    const rest = cans.filter(x => match.indexOf(x) < 0);
+    const opt = (x) => `<option value="${esc(x.code)}">${esc(x.code)} · ${esc(x.name)} · ${fmtNum(x.balance)} in stock</option>`;
+    sel.innerHTML = '<option value="">Not linked</option>' + (match.length ? `<optgroup label="${esc(want)}">${match.map(opt).join('')}</optgroup>` : '') + (rest.length ? `<optgroup label="${match.length ? 'Other cans' : 'Cans in stock'}">${rest.map(opt).join('')}</optgroup>` : '');
+    if (keep && !canByCode(keep)) sel.insertAdjacentHTML('beforeend', `<option value="${esc(keep)}">${esc(keep)} · not in Stock’s can list now</option>`);
+    sel.value = canAuto ? (match.length === 1 ? match[0].code : '') : keep;
+    $m('#bfCanItemTag').classList.toggle('hidden', !(canAuto && sel.value));
+    canLine();
+  };
+  const canLine = () => {
+    const box = $m('#bfCanStock'), it = canByCode($m('#bfCanItem').value), q = num($m('#bfQty').value);
+    box.classList.remove('warn');
+    if (!cans) return;
+    if (!it) { box.textContent = cans.length ? (wantSize() && !cans.some(x => sizeKey(x.size) === wantSize()) ? 'No can of size ' + wantSize() + ' in Stock’s RM items. Pick another, or leave it not linked.' : 'The RM can code in Stock Management, so Stores can see what the batch needs.') : 'No can items in Stock Management.'; return; }
+    const short = q > 0 && it.balance < q && !(edit && num(batch.Step) > 0);
+    box.innerHTML = '<b>' + fmtNum(it.balance) + '</b> ' + esc((it.unit || 'NOS').toLowerCase()) + ' in stock' + (q > 0 ? ' · this batch needs ' + fmtNum(q) + ' (one per capacitor)' : '') + (short ? ' — <b>' + fmtNum(q - it.balance) + ' short</b>' : '') +
+      (it.size && sizeKey(it.size) !== sizeKey($m('#bfCan').value) && !$m('#bfRmCan').value.trim() ? '. Its size ' + esc(it.size) + ' is not the final can: it is saved as the RM can.' : '');
+    box.classList.toggle('warn', short);
+  };
+  const loadCans = () => {
+    if (cans) { paintCans(); return; }
+    api('getCanStock', {}).then(d => { S.canStock = { at: Date.now(), items: d.items || [] }; cans = S.canStock.items; if (document.body.contains(m.el)) paintCans(); })
+      .catch(() => { if (document.body.contains(m.el)) { $m('#bfCanItem').innerHTML = `<option value="${esc(edit ? batch.RM_Can_Code || '' : '')}">${esc(edit && batch.RM_Can_Code ? batch.RM_Can_Code : 'Not linked')}</option>`; $m('#bfCanStock').textContent = 'Couldn’t read the cans in Stock Management. The batch can be saved without one.'; } });
+  };
+  $m('#bfCanItem').addEventListener('change', () => { canAuto = false; $m('#bfCanItemTag').classList.add('hidden'); canLine(); });
+  ['#bfCan', '#bfRmCan'].forEach(q => $m(q).addEventListener('input', () => { if (canAuto) paintCans(); else canLine(); }));
+  $m('#bfQty').addEventListener('input', canLine);
+  setTimeout(loadCans, 0);
   // "100 capacitors × 3 = 300 elements to wind"
   const plan = () => {
     const q = num($m('#bfQty').value), raw = $m('#bfPer').value.trim(), n = num(raw), box = $m('#bfPlan');
@@ -3768,6 +3918,7 @@ function openBatchForm(batch, pre) {
     $m('#bfProd').textContent = p ? [p.Product_Name, p.Rating, p.Voltage].filter(Boolean).join(' · ') + (p._fromStock ? ' — from the Stock FG list; added to Products when you save' : '') : (typed ? 'Not in Products or the Stock FG list: pick a part code from the list.' : '');
     $m('#bfProd').classList.toggle('warn', !p && !!typed);
     fillFromProd(p);
+    if (canAuto && cans) paintCans();
     // The last batch of this product: its customer is filled in, its quantity shown.
     const last = p ? S.D.batches.filter(x => String(x.Part_Code).toUpperCase() === String(p.Part_Code).toUpperCase() && x.Status !== 'Void').sort((a, b) => new Date(b.Created_At) - new Date(a.Created_At))[0] : null;
     $m('#bfQtyHint').textContent = last ? 'Last batch of this product: ' + fmtNum(last.Total_Qty) + (hasPerCap(last) ? ' capacitors' : '') + ' (' + last.Batch_No + ')' : '';
@@ -3842,7 +3993,9 @@ function openBatchForm(batch, pre) {
     const qty = $m('#bfQty').value, perRaw = $m('#bfPer').value.trim();
     const p = { partCode: $m('#bfPart').value.trim(), customer: $m('#bfCust').value.trim(), remarks: $m('#bfRemarks').value, orderLine: $m('#bfOrder').value,
                 connection: $m('#bfConn').value.trim(), windingMfd: $m('#bfMfd').value.trim(),
-                canSize: $m('#bfCan').value.trim(), rmCanSize: $m('#bfRmCan').value.trim() };
+                canSize: $m('#bfCan').value.trim(), rmCanSize: $m('#bfRmCan').value.trim(), rmCanCode: $m('#bfCanItem').value };
+    if (!cans && !p.rmCanCode) delete p.rmCanCode;     // the list didn't load: leave the link as it was
+    if (edit && (p.rmCanCode || '') === (batch.RM_Can_Code || '')) delete p.rmCanCode;
     if (rc || (edit && (p.orderLine || '') === (batch.Order_Line || ''))) delete p.orderLine;
     const prod = findProd();
     if (!prod) { err.textContent = p.partCode ? p.partCode + ' isn’t in Products or the Stock FG list. Pick a part code from the list.' : 'Choose the part code.'; return; }
@@ -3859,6 +4012,11 @@ function openBatchForm(batch, pre) {
       p.capQty = qty; p.elementsPerCap = n;
     }
     if ($m('#bfDate') && $m('#bfDate').value) p.createdAt = new Date($m('#bfDate').value).toISOString();
+    // Not enough cans in stock for the capacitors planned: asked, not refused.
+    const ci = canByCode($m('#bfCanItem').value), cq = num(qty);
+    if (ci && ci.balance < cq && !(edit && num(batch.Step) > 0) && !(edit && (batch.RM_Can_Code || '') === ci.code && num(batch.Total_Qty) === cq)) {
+      if (!await confirmBox('Only ' + fmtNum(ci.balance) + ' of ' + ci.code + ' in stock, and this batch needs ' + fmtNum(cq) + ' — ' + fmtNum(cq - ci.balance) + ' short. ' + (edit ? 'Save' : 'Create') + ' the batch anyway?', { title: 'Not enough cans', eyebrow: ci.code, ok: edit ? 'Save anyway' : 'Create anyway' })) return;
+    }
     const done = btnBusy(e.currentTarget);
     try {
       let d;
@@ -4594,7 +4752,7 @@ ACT.export = async (el) => {
     const list = filteredBatches();
     const nos = new Set(list.map(b => b.Batch_No));
     const sheets = [{ name: 'Batches', columns: [['Batch_No', 'Batch'], ['Part_Code', 'Part code'], ['Product_Name', 'Product'], ['Customer_Name', 'Customer'], ['Rating', 'Rating'], ['Voltage', 'Voltage'], ['Status', 'Status'], ['Where', 'Where'],
-        ['Total_Qty', 'Quantity (capacitors)'], ['Winding_MFD', 'Winding element MFD'], ['Elements_Per_Cap', 'Elements per capacitor'], ['Connection', 'Connection'], ['Can_Size', 'Final can'], ['RM_Can_Size', 'RM can'], ['Element_Qty', 'Elements to wind'],
+        ['Total_Qty', 'Quantity (capacitors)'], ['Winding_MFD', 'Winding element MFD'], ['Elements_Per_Cap', 'Elements per capacitor'], ['Connection', 'Connection'], ['Can_Size', 'Final can'], ['RM_Can_Size', 'RM can'], ['RM_Can_Code', 'RM can code'], ['Element_Qty', 'Elements to wind'],
         ['Good_Qty', 'Good (capacitors)'], ['Reject_Elements', 'Rejected elements'], ['Reject_Caps', 'Rejected capacitors'], ['Yield', 'Yield %'], ['Created', 'Started'], ['Done', 'Completed'], ['FG_TxnID', 'FG entry']].map(c => ({ key: c[0], label: c[1] })),
       rows: list.map(b => Object.assign({}, b, { Where: info(b).label, Yield: yieldFrac(b) === '' ? '' : Math.round(yieldFrac(b) * 1000) / 10, Created: dt(b.Created_At), Done: dt(b.Done_At) })) }];
     stages().forEach(st => {
@@ -5005,6 +5163,112 @@ ACT['day-void'] = async (el) => {
   if (!why) return;
   try { const r = await api('voidDay', { rowId: d.Row_ID, reason: why }); applyResult(r); flushAlerts(); toast(signed(d) ? 'Removed.' : 'Sent back. Whoever entered it has been told.', 'ok'); }
   catch (x) { toast(x.message, true); }
+};
+
+/* =========================================================================
+   REJECTS (1.10.0): where the rejects come from, worked out from every day's
+   entry and every card recorded the old way. Reasons as a Pareto (a line with
+   two reasons counts half to each), then by stage and by operator, each with
+   what was done so the rate means something. Elements up to Short Clearing,
+   capacitors after, as on the cards.
+   ========================================================================= */
+function rejectRows(days, stageKey) {
+  const from = days ? Date.now() - days * DAY : 0, out = [];
+  const fromYmd = days ? ymdOf(from) : '';
+  (S.D.days || []).forEach(d => {
+    if (d.Status === 'Void' || (stageKey && d.Stage !== stageKey) || !S.batchBy[d.Batch_No]) return;
+    if (fromYmd && String(d.Work_Date) < fromYmd) return;
+    out.push({ stage: d.Stage, batch: d.Batch_No, day: d.Work_Date, done: num(d.Done_Qty), rej: num(d.Reject_Qty), reason: d.Reject_Reason, op: d.Operator, src: 'Day' });
+  });
+  stages().forEach(st => {
+    if (stageKey && st.key !== stageKey) return;
+    (S.D.cards[st.key] || []).forEach(c => {
+      if (c.Status === 'Void' || num(c.From_Days) > 0 || !S.batchBy[c.Batch_No]) return;
+      if (from && !(num(c.Recorded_At) >= from)) return;
+      out.push({ stage: st.key, batch: c.Batch_No, day: ymdOf(c.Recorded_At), done: num(c.Total_Qty), rej: num(c.Reject_Qty), reason: c.Reject_Reason, op: c.Operator, src: 'Card' });
+    });
+  });
+  return out;
+}
+function rejectAnalysis(rows) {
+  const reasons = {}, byStage = {}, byOp = {};
+  let done = 0, rej = 0;
+  rows.forEach(r => {
+    done += r.done; rej += r.rej;
+    const s = byStage[r.stage] = byStage[r.stage] || { done: 0, rej: 0, batches: new Set() };
+    s.done += r.done; s.rej += r.rej; s.batches.add(r.batch);
+    const opName = String(r.op || '').trim() || 'Not given';
+    const o = byOp[opName.toLowerCase()] = byOp[opName.toLowerCase()] || { name: opName, done: 0, rej: 0, stages: new Set(), reasons: {} };
+    o.done += r.done; o.rej += r.rej; o.stages.add(r.stage);
+    if (r.rej > 0) {
+      const rs = reasonSplit(r.reason), list = rs.length ? rs : ['Not given'], share = r.rej / list.length;
+      list.forEach(x => {
+        const k = x.toLowerCase();
+        reasons[k] = reasons[k] || { label: x, v: 0, stages: {} };
+        reasons[k].v += share; reasons[k].stages[r.stage] = (reasons[k].stages[r.stage] || 0) + share;
+        o.reasons[x] = (o.reasons[x] || 0) + share;
+      });
+    }
+  });
+  const pareto = Object.keys(reasons).map(k => reasons[k]).sort((a, b) => b.v - a.v);
+  let run = 0;
+  pareto.forEach(p => { run += p.v; p.cum = rej ? run / rej : 0; });
+  const ops = Object.keys(byOp).map(k => byOp[k]).filter(o => o.done || o.rej).sort((a, b) => b.rej - a.rej || b.done - a.done);
+  return { done, rej, pareto, byStage, ops };
+}
+const rejPct = (r, d) => d ? (Math.round(r / d * 1000) / 10).toFixed(1) + '%' : '—';
+function renderRejects() {
+  setTitle('Batch Card Tracker', 'Rejects');
+  const v = S.view, days = v.rejDays === undefined ? 30 : v.rejDays, sk = v.rejStage || '';
+  const rows = rejectRows(days, sk), a = rejectAnalysis(rows);
+  const st0 = sk ? stageByKey(sk) : null;
+  const unit = st0 ? st0.unit : '';
+  const seg = `<div class="seg range-seg" role="group" aria-label="Period">${[[7, '7 days'], [30, '30 days'], [90, '90 days'], [0, 'All']].map(d => `<button class="${days === d[0] ? 'on' : ''}" data-act="rejdays" data-v="${d[0]}" aria-pressed="${days === d[0]}">${d[1]}</button>`).join('')}</div>`;
+  const stageSel = `<select class="input" id="rejStage" aria-label="Stage" style="width:auto;min-width:180px"><option value="">Every stage</option>${stages().map(st => `<option value="${st.key}" ${sk === st.key ? 'selected' : ''}>${st.no}. ${esc(st.name)}</option>`).join('')}</select>`;
+  const head = `<div class="page-head"><div><h1 style="margin:0;font-size:24px">Rejects</h1>
+      <p>${a.rej ? fmtNum(Math.round(a.rej)) + ' rejected' + (st0 ? ' ' + unit : '') + ' of ' + fmtNum(a.done) + ' done · ' + rejPct(a.rej, a.done) : 'No rejects'} · ${days ? 'last ' + days + ' days' : 'since the first batch'}${st0 ? ' · ' + esc(st0.name) : ''}</p></div>
+      <div class="ov-actions rej-filters">${seg}${stageSel}<button class="btn btn-ghost" data-act="rej-xl" ${rows.length ? '' : 'disabled'}>${ico('download')}Excel</button></div></div>`;
+  if (!rows.length) return head + `<div class="card empty"><div class="big">✓</div><b>Nothing recorded in this period</b><p>Pick a longer period or another stage.</p></div>`;
+  const maxR = Math.max(1, ...a.pareto.map(p => p.v));
+  const paretoHtml = a.pareto.length ? a.pareto.slice(0, 12).map(p => {
+    const where = Object.keys(p.stages).sort((x, y) => p.stages[y] - p.stages[x]).map(k => stageByKey(k).short).slice(0, 3).join(', ');
+    return `<div class="hbar" title="${esc(p.label)} · ${esc(where)}"><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(p.label)}${!sk ? `<small class="faint" style="display:block;font-size:11px">${esc(where)}</small>` : ''}</span><div class="track"><span style="width:${p.v / maxR * 100}%"></span></div><b>${fmtNum(Math.round(p.v))}</b><i>${Math.round(p.cum * 100)}%</i></div>`;
+  }).join('') + (a.pareto.length > 12 ? `<p class="faint" style="padding:4px 20px 0;font-size:12px">${a.pareto.length - 12} more reasons in the Excel file.</p>` : '')
+    : '<div class="empty">Work was recorded but nothing was rejected.</div>';
+  const stageRows = stages().filter(st => a.byStage[st.key]).map((st, i) => { const s = a.byStage[st.key]; return `<tr data-act="rejpick" data-v="${st.key}" style="cursor:pointer"><td><span class="dot" style="display:inline-block;width:8px;height:8px;border-radius:3px;margin-right:7px;background:${STAGE_COLORS[stages().indexOf(st)]}"></span>${esc(st.name)}<small class="rej-note">${esc(st.unit)}</small></td>
+      <td class="num">${fmtNum(s.done)}</td><td class="num">${s.rej ? `<b style="color:var(--bad-ink)">${fmtNum(s.rej)}</b>` : '—'}</td><td class="num">${rejPct(s.rej, s.done)}</td><td class="num">${s.batches.size}</td></tr>`; }).join('');
+  const opRows = a.ops.slice(0, 30).map(o => { const top = Object.keys(o.reasons).sort((x, y) => o.reasons[y] - o.reasons[x])[0];
+    return `<tr><td>${esc(o.name)}<small class="rej-note">${[...o.stages].map(k => stageByKey(k).short).join(', ')}</small></td><td class="num">${fmtNum(o.done)}</td><td class="num">${o.rej ? `<b style="color:var(--bad-ink)">${fmtNum(o.rej)}</b>` : '—'}</td><td class="num">${rejPct(o.rej, o.done)}</td><td class="wrap" style="font-size:12.5px">${esc(top || '')}</td></tr>`; }).join('');
+  return head + `<div class="rej-grid">
+      <div class="card rej-pareto"><div class="card-head"><div><h3>Reasons</h3><p>Most rejects first · the last column is the running share of all rejects${sk ? '' : ' · elements and capacitors added together'}</p></div></div><div style="padding:10px 0 12px">${paretoHtml}</div></div>
+      <div class="card"><div class="card-head"><div><h3>By stage</h3><p>Tap a stage to see only its rejects</p></div></div><div class="tbl-wrap" style="margin-top:8px"><table class="tbl"><thead><tr><th>Stage</th><th class="num">Done</th><th class="num">Rejected</th><th class="num">Rate</th><th class="num">Batches</th></tr></thead><tbody>${stageRows}</tbody></table></div></div>
+    </div>
+    <div class="card" style="margin-top:16px"><div class="card-head"><div><h3>By operator</h3><p>${sk ? esc(st0.name) + ' only' : 'Across the stages they worked'} · most rejects first</p></div></div><div class="tbl-wrap" style="margin-top:8px"><table class="tbl"><thead><tr><th>Operator</th><th class="num">Done</th><th class="num">Rejected</th><th class="num">Rate</th><th>Main reason</th></tr></thead><tbody>${opRows || '<tr><td colspan="5" class="faint">No operator was entered.</td></tr>'}</tbody></table></div></div>`;
+}
+ACT.rejdays = (el) => { S.view.rejDays = Number(el.dataset.v); render(); };
+ACT.rejpick = (el) => { S.view.rejStage = el.dataset.v; render(); };
+document.addEventListener('change', (e) => { if (e.target && e.target.id === 'rejStage') { S.view.rejStage = e.target.value; render(); } });
+ACT['rej-xl'] = async (el) => {
+  const done = btnBusy(el, 'Exporting…');
+  try {
+    const days = S.view.rejDays === undefined ? 30 : S.view.rejDays, sk = S.view.rejStage || '';
+    const rows = rejectRows(days, sk), a = rejectAnalysis(rows);
+    const col = (list) => list.map(c => ({ key: c[0], label: c[1] }));
+    const r1 = (x) => Math.round(x * 10) / 10;
+    const sheets = [
+      { name: 'Reasons', columns: col([['Reason', 'Reason'], ['Rejected', 'Rejected'], ['Share', 'Share %'], ['Cumulative', 'Cumulative %'], ['Stages', 'Stages']]),
+        rows: a.pareto.map(p => ({ Reason: p.label, Rejected: r1(p.v), Share: a.rej ? r1(p.v / a.rej * 100) : '', Cumulative: r1(p.cum * 100), Stages: Object.keys(p.stages).map(k => stageByKey(k).name + ' ' + r1(p.stages[k])).join('; ') })) },
+      { name: 'By stage', columns: col([['Stage', 'Stage'], ['Unit', 'Unit'], ['Done', 'Done'], ['Rejected', 'Rejected'], ['Rate', 'Rate %'], ['Batches', 'Batches']]),
+        rows: stages().filter(st => a.byStage[st.key]).map(st => { const s = a.byStage[st.key]; return { Stage: st.no + ' ' + st.name, Unit: st.unit, Done: s.done, Rejected: s.rej, Rate: s.done ? r1(s.rej / s.done * 100) : '', Batches: s.batches.size }; }) },
+      { name: 'By operator', columns: col([['Operator', 'Operator'], ['Stages', 'Stages'], ['Done', 'Done'], ['Rejected', 'Rejected'], ['Rate', 'Rate %'], ['Reason', 'Main reason']]),
+        rows: a.ops.map(o => ({ Operator: o.name, Stages: [...o.stages].map(k => stageByKey(k).name).join(', '), Done: o.done, Rejected: o.rej, Rate: o.done ? r1(o.rej / o.done * 100) : '', Reason: Object.keys(o.reasons).sort((x, y) => o.reasons[y] - o.reasons[x])[0] || '' })) },
+      { name: 'Entries', columns: col([['day', 'Day'], ['batch', 'Batch'], ['Stage', 'Stage'], ['done', 'Done'], ['rej', 'Rejected'], ['reason', 'Reject reason'], ['op', 'Operator'], ['src', 'From']]),
+        rows: rows.slice().sort((x, y) => String(x.day).localeCompare(String(y.day))).map(r => Object.assign({}, r, { Stage: stageByKey(r.stage).name, src: r.src === 'Day' ? 'Day entry' : 'Card' })) }
+    ];
+    const d = await api('exportWorkbook', { filename: 'Rejects' + (days ? '_' + days + 'd' : ''), sheets });
+    const bytes = Uint8Array.from(atob(d.base64), ch => ch.charCodeAt(0));
+    const x = document.createElement('a'); x.href = URL.createObjectURL(new Blob([bytes], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' })); x.download = d.filename; x.click();
+  } catch (e) { toast(e.message, true); } finally { done(); }
 };
 
 </script>
