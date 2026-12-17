@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-<meta name="app-version" content="1.10.0">
+<meta name="app-version" content="1.11.0">
 <meta name="theme-color" content="#15181d">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -655,6 +655,13 @@
     .tbl-wrap { max-height: none; }
     .hbar { grid-template-columns: 96px 1fr 36px; padding: 6px 14px; }
   }
+  /* 1.11.0: why a batch isn't moving */
+  .why-note { display: flex; flex-direction: column; gap: 10px; background: var(--warn-soft, rgba(201,154,62,.12)); }
+  .why-btns { display: flex; flex-wrap: wrap; gap: 6px; }
+  .bc-why { font-size: 11.5px; font-weight: 600; color: var(--warn-ink, #8a5800); margin-top: 4px; }
+  .why-cell { display: flex; align-items: center; gap: 8px; }
+  .why-sel { height: 32px; padding: 0 28px 0 8px; font-size: 12.5px; max-width: 180px; font-weight: 600; }
+  .why-sel.is-empty { color: var(--warn-ink, #8a5800); border-color: color-mix(in srgb, var(--warn, #c99a3e) 55%, var(--line)); }
 </style>
 <style>
 /* ---- Install and update prompts (shared; see shared/app-prompts.js) ---- */
@@ -1805,7 +1812,7 @@ const CalgasShell = (function () {
    behind the figures already on screen.
    ========================================================================= */
 
-const APP_VERSION = '1.10.0';
+const APP_VERSION = '1.11.0';
 const BCT_API_URL = 'https://script.google.com/macros/s/AKfycbxdCU4dK92I_Q5mlzhp9cEw_efeX5bVfkfLfqbNf_5eDpyj1RljUh0WqO-Y5-t3RhNZ/exec';
 const STOCK_API_URL = 'https://script.google.com/macros/s/AKfycbzs_aW0G-NvVvs-_Yk41d4esq1lkKVBTzQEQTrbbIKe7kQfoYdXD3cuhd6Wt2UQ6MU0/exec';
 const APP_URL = 'https://calgas.github.io/Batch-Card-Tracker/';
@@ -3178,7 +3185,7 @@ function renderOverview() {
   const att = [];
   hold.forEach(b => att.push({ b, tone: 'b-bad', tag: 'On hold', text: b.Hold_Reason || 'PQA hold', at: b.Hold_At }));
   pqa.filter(b => !info(b).hold).sort((a, b) => (a.Last_Activity || 0) - (b.Last_Activity || 0)).forEach(b => att.push({ b, tone: 'b-warn', tag: 'PQA', text: info(b).stage.name + ' waiting for sign-off', at: b.Last_Activity }));
-  stuck.filter(b => !info(b).waitingPqa).forEach(b => att.push({ b, tone: 'b-muted', tag: idleText(info(b).idleH), text: info(b).stage.name + ' not recorded yet', at: b.Last_Activity }));
+  stuck.filter(b => !info(b).waitingPqa).forEach(b => { const w = stuckWhy(b); att.push({ b, tone: 'b-muted', tag: idleText(info(b).idleH), text: info(b).stage.name + (w ? ' · ' + whyText(w) : ' not recorded yet · nobody has said why'), at: b.Last_Activity }); });
   const attHtml = att.length ? att.slice(0, 8).map(a => `<a class="row" href="#/batch/${esc(a.b.Batch_No)}" style="text-decoration:none;color:inherit">${batchThumb(a.b, 'sm')}
       <div class="r-main"><b class="mono">${esc(a.b.Batch_No)}</b> <span class="badge ${a.tone}">${esc(a.tag)}</span><small>${esc(a.b.Product_Name || a.b.Part_Code)} · ${esc(a.text)}</small></div>
       <div class="r-side">${ago(a.at)}</div></a>`).join('') + (att.length > 8 ? `<a class="row" href="#/pqa" style="justify-content:center;color:var(--copper);font-weight:600;text-decoration:none">${att.length - 8} more →</a>` : '')
@@ -3334,11 +3341,12 @@ function bcard(b, col) {
   return `<a class="bcard" href="#/batch/${esc(b.Batch_No)}" style="text-decoration:none;color:inherit">${batchThumb(b)}
     <div class="bc-main"><div class="bc-top"><span class="bc-no">${esc(b.Batch_No)}</span>${i.hold ? '<span class="badge b-bad">Hold</span>' : i.waitingPqa ? '<span class="badge b-warn">PQA</span>' : ''}${i.stuck && !i.hold ? `<span class="badge b-muted">${esc(idleText(i.idleH))}</span>` : ''}</div>
     <div class="bc-prod">${esc(b.Product_Name || b.Part_Code)}</div>${stepsBar(b)}
-    <div class="bc-foot"><span>${esc(b.Customer_Name || '—')}</span><span>·</span><span class="mono">${f ? fmtNum(f.done) + '/' + fmtNum(Math.max(f.inflow, f.done)) + ' ' + (f.st.unit === 'elements' ? 'el.' : 'caps') : fmtNum(b.Good_Qty) + '/' + fmtNum(b.Total_Qty)}</span></div></div></a>`;
+    ${i.stuck && stuckWhy(b) ? `<div class="bc-why">${esc(stuckWhy(b).label)}</div>` : ''}<div class="bc-foot"><span>${esc(b.Customer_Name || '—')}</span><span>·</span><span class="mono">${f ? fmtNum(f.done) + '/' + fmtNum(Math.max(f.inflow, f.done)) + ' ' + (f.st.unit === 'elements' ? 'el.' : 'caps') : fmtNum(b.Good_Qty) + '/' + fmtNum(b.Total_Qty)}</span></div></div></a>`;
 }
 function renderBatches() {
   setTitle('Production', 'Batches');
-  if (location.hash.indexOf('?stuck') > -1) { S.view.batchFilter = 'stuck'; history.replaceState(null, '', '#/batches'); }
+  // The morning alert opens the Not moving list, where a reason is picked from each row.
+  if (location.hash.indexOf('?stuck') > -1) { S.view.batchFilter = 'stuck'; S.view.batchView = 'list'; history.replaceState(null, '', '#/batches'); }
   const v = S.view;
   const list = filteredBatches();
   const customers = Array.from(new Set(S.D.batches.map(b => b.Customer_Name).filter(Boolean))).sort(azCmp);
@@ -3358,17 +3366,18 @@ function renderBatches() {
     const T = 'batches';
     const val = (b, k) => ({ batch: b.Batch_No, product: b.Product_Name || b.Part_Code, customer: b.Customer_Name, where: info(b).done ? 99 : info(b).idx, total: num(b.Total_Qty), good: num(b.Good_Qty),
       yield: yieldFrac(b), started: new Date(b.Created_At).getTime() || '', last: new Date(b.Last_Activity).getTime() || '' })[k];
-    body = `<div class="card tbl-wrap"><table class="tbl"><thead><tr>${thSort(T, 'batch', 'Batch')}${thSort(T, 'product', 'Product')}${thSort(T, 'customer', 'Customer')}${thSort(T, 'where', 'Where')}${thSort(T, 'total', 'Capacitors', 'num')}${thSort(T, 'good', 'Good', 'num')}${thSort(T, 'yield', 'Yield', 'num')}${thSort(T, 'started', 'Started')}${thSort(T, 'last', 'Last activity')}</tr></thead><tbody>` +
+    const why = v.batchFilter === 'stuck';
+    body = `<div class="card tbl-wrap"><table class="tbl"><thead><tr>${thSort(T, 'batch', 'Batch')}${thSort(T, 'product', 'Product')}${thSort(T, 'customer', 'Customer')}${thSort(T, 'where', 'Where')}${thSort(T, 'total', 'Capacitors', 'num')}${thSort(T, 'good', 'Good', 'num')}${thSort(T, 'yield', 'Yield', 'num')}${thSort(T, 'started', 'Started')}${thSort(T, 'last', 'Last activity')}${why ? '<th>Why not moving</th>' : ''}</tr></thead><tbody>` +
       sortRows(T, list, val).map(b => `<tr data-act="open-batch" data-b="${esc(b.Batch_No)}"><td><b class="mono">${esc(b.Batch_No)}</b></td><td>${esc(b.Product_Name || b.Part_Code)}<div class="faint mono" style="font-size:11px">${esc(b.Part_Code)}</div></td>
         <td>${esc(b.Customer_Name || '')}</td><td>${statusBadge(b)}</td><td class="num">${fmtNum(b.Total_Qty)}${hasPerCap(b) ? `<div class="faint" style="font-size:11px">× ${perCap(b)} el.</div>` : ''}</td><td class="num">${fmtNum(b.Good_Qty)}</td><td class="num">${yieldOfBatch(b)}</td>
-        <td>${dt(b.Created_At, false)}</td><td>${ago(b.Last_Activity)}</td></tr>`).join('') + '</tbody></table></div>';
+        <td>${dt(b.Created_At, false)}</td><td>${ago(b.Last_Activity)}</td>${why ? `<td>${whyCell(b)}</td>` : ''}</tr>`).join('') + '</tbody></table></div>';
   }
   return `<div class="page-head"><div><p style="margin:0">${plural(list.length, 'batch', 'batches')} shown</p></div>
       <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-ghost" data-act="export">${ico('download')}Export to Excel</button>${S.D.can.create ? `<button class="btn btn-primary" data-act="new-batch">${ico('plus')}New batch</button>` : ''}</div></div>
     <div class="toolbar"><div class="seg">${segs.map(s => `<button class="${v.batchFilter === s[0] ? 'on' : ''}" data-act="bfilter" data-v="${s[0]}">${s[1]}${s[2] !== undefined ? ` <span class="faint">${s[2]}</span>` : ''}</button>`).join('')}</div>
       <input class="input" type="search" style="max-width:260px;min-width:200px;flex:1" id="bSearch" placeholder="Filter by batch, part, customer" value="${esc(v.batchSearch)}">
       <select class="input" style="max-width:200px" id="bCustomer"><option value="">All customers</option>${customers.map(c => `<option ${c === v.customer ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select>
-      <span class="grow"></span><div class="seg"><button class="${v.batchView === 'board' ? 'on' : ''}" data-act="bview" data-v="board">Board</button><button class="${v.batchView === 'list' ? 'on' : ''}" data-act="bview" data-v="list">List</button></div></div>
+      <span class="grow"></span>${v.batchFilter === 'stuck' && S.D.can.admin ? `<button class="btn btn-ghost btn-sm" data-act="stuck-alert" title="When the morning alert goes out">${ico('clock')}Morning alert ${S.D.settings.stuckOn === false ? 'off' : esc(S.D.settings.stuckAt || '09:30')}</button>` : ''}<div class="seg"><button class="${v.batchView === 'board' ? 'on' : ''}" data-act="bview" data-v="board">Board</button><button class="${v.batchView === 'list' ? 'on' : ''}" data-act="bview" data-v="list">List</button></div></div>
     ${body}`;
 }
 afterRender.batches = () => {
@@ -3481,7 +3490,7 @@ function renderBatch(r) {
       <div class="bactions">${acts.join('')}</div></div>
     <div class="bstats"><div><small>${hasPerCap(b) ? 'Capacitors planned' : 'Total'}</small><b>${fmtNum(b.Total_Qty)}</b></div><div><small>${hasPerCap(b) ? 'Good capacitors now' : 'Good now'}</small><b style="color:var(--ok-ink)">${fmtNum(b.Good_Qty)}${hasPerCap(b) && !blankV(b.Good_Elements) ? ` <span style="font-size:12px;font-weight:500;color:var(--ink-soft)">from ${fmtNum(b.Good_Elements)} el.</span>` : ''}</b></div><div><small>Rejected</small><b style="color:${num(b.Reject_Qty) ? 'var(--bad)' : 'inherit'}">${esc(rejectText(b))}</b></div>
       <div><small>Yield</small><b>${yieldOfBatch(b)}</b></div><div><small>${i.done ? 'Completed' : 'Last activity'}</small><b style="font-size:14px">${i.done ? dt(b.Done_At, false) : ago(b.Last_Activity)}</b></div></div>
-    <div style="border-top:1px solid var(--line-soft)"><div class="stepper">${stepper}</div></div>${holdNote}${fgNote}</div>
+    <div style="border-top:1px solid var(--line-soft)"><div class="stepper">${stepper}</div></div>${holdNote}${stuckNoteHtml(b)}${fgNote}</div>
     ${cards}
     <div style="margin-top:16px;text-align:center"><button class="btn btn-ghost btn-sm" data-act="history" data-b="${esc(b.Batch_No)}">${ico('clock')}Show the full history</button><div id="historyBox"></div></div>`;
 }
@@ -5269,6 +5278,90 @@ ACT['rej-xl'] = async (el) => {
     const bytes = Uint8Array.from(atob(d.base64), ch => ch.charCodeAt(0));
     const x = document.createElement('a'); x.href = URL.createObjectURL(new Blob([bytes], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' })); x.download = d.filename; x.click();
   } catch (e) { toast(e.message, true); } finally { done(); }
+};
+
+/* =========================================================================
+   BATCHES NOT MOVING (1.11.0, server 1.9.0)
+   A batch that hasn't moved for two days says why, in one tap, from the
+   people of the stage it waits at (or PQA, or a Manager): waiting for
+   material, machine or people, planned for later, done but not entered.
+   The reason counts until the batch moves again. Each morning those people
+   get an app notification listing their batches that haven't moved.
+   ========================================================================= */
+function stuckReasons() { return (S.D && S.D.settings && S.D.settings.stuckReasons) || { material: 'Waiting for material', machine: 'Machine or people not free', planned: 'Planned for later', notentered: 'Done, not entered yet', other: 'Other' }; }
+// The reason given, while the batch hasn't moved since.
+function stuckWhy(b) {
+  const at = num(b.Stuck_At), last = num(b.Last_Activity);
+  if (!b.Stuck_Reason || !at || (last && last > at)) return null;
+  return { key: b.Stuck_Reason, label: stuckReasons()[b.Stuck_Reason] || b.Stuck_Reason, note: b.Stuck_Note || '', by: b.Stuck_By, at };
+}
+function canSayWhy(b) {
+  const i = info(b), can = S.D.can;
+  return can.admin || S.D.me.role === 'Manager' || can.pqa || (i.stage && can.stages[i.stage.key]) || (b.Created_By && b.Created_By === S.D.me.username);
+}
+function whyText(w) { return w ? w.label + (w.note ? ': ' + w.note : '') : ''; }
+// The note under a batch that isn't moving, with the reasons to tap.
+function stuckNoteHtml(b) {
+  const i = info(b);
+  if (!i.stuck) return '';
+  const w = stuckWhy(b), mine = canSayWhy(b);
+  const btns = mine ? Object.keys(stuckReasons()).map(k => `<button class="btn btn-sm ${w && w.key === k ? 'btn-primary' : 'btn-ghost'}" data-act="why" data-b="${esc(b.Batch_No)}" data-k="${k}">${esc(stuckReasons()[k])}</button>`).join('') : '';
+  return `<div class="note why-note" style="margin:0 20px 16px"><div>${ico('clock')} <b>Not moved for ${esc(idleText(i.idleH).replace(/\s*idle$/, ''))}.</b> ${w
+      ? `Why: <b>${esc(whyText(w))}</b> <span class="faint">— ${esc(nameOf(w.by))}, ${ago(w.at)}</span>`
+      : mine ? 'Why? Tap one, so everyone knows.' : 'Nobody has said why yet.'}</div>${btns ? `<div class="why-btns">${btns}</div>` : ''}</div>`;
+}
+async function sayWhy(batchNo, key) {
+  let note = '';
+  if (key === 'other') { note = await reasonBox('Why isn’t ' + batchNo + ' moving?', 'In a few words', { ok: 'Save' }); if (note === null) return; }
+  try {
+    applyResult(await api('setStuckReason', { batchNo, reason: key, note }));
+    toast(batchNo + ': ' + stuckReasons()[key] + '.', 'ok');
+    if (key === 'notentered') {
+      const b = S.batchBy[batchNo], st = info(b).stage;
+      if (st && S.D.can.stages[st.key]) toast('Enter ' + st.name + ' for ' + batchNo + ' now, from its page.', true);
+    }
+  } catch (e) { toast(e.message, true); }
+}
+ACT.why = (el) => sayWhy(el.dataset.b, el.dataset.k);
+// The Not moving list: a reason picked straight from the row.
+document.addEventListener('change', (e) => {
+  const s = e.target.closest && e.target.closest('select[data-why]');
+  if (!s || !s.value) return;
+  const k = s.value; s.value = '';
+  sayWhy(s.dataset.why, k);
+});
+function whyCell(b) {
+  const w = stuckWhy(b);
+  if (!canSayWhy(b)) return w ? esc(whyText(w)) : '<span class="faint">Not said yet</span>';
+  return `<div class="why-cell" data-act="noop"><select class="input why-sel${w ? '' : ' is-empty'}" data-why="${esc(b.Batch_No)}" aria-label="Why isn’t ${esc(b.Batch_No)} moving?" title="${esc(w ? whyText(w) + ' — ' + nameOf(w.by) : 'Nobody has said why yet')}">
+    <option value="">${esc(w ? w.label : 'Say why…')}</option>${Object.keys(stuckReasons()).filter(k => !w || k !== w.key).map(k => `<option value="${k}">${esc(stuckReasons()[k])}</option>`).join('')}</select></div>`;
+}
+ACT.noop = () => {};
+// Admins: the morning alert's time, on or off, and a list now.
+ACT['stuck-alert'] = () => {
+  const set = S.D.settings;
+  const m = openModal(modalHead('Batches not moving', 'Morning alert', 'Each morning, the people of each stage (and PQA, for sign-offs waiting) are told which batches haven’t moved for ' + set.stuckHours + ' hours, so they say why.') +
+    `<div class="modal-body"><div class="ev-admin"><div class="ev-row">
+      <label class="ev-on"><input type="checkbox" id="saOn" ${set.stuckOn !== false ? 'checked' : ''}><span>Send it every morning</span></label>
+      <label class="ev-at"><span>at</span><input id="saAt" type="time" value="${esc(set.stuckAt || '09:30')}" aria-label="Time"></label>
+      <button class="btn btn-ghost btn-sm" data-sa="save">Save</button><span class="ev-gap"></span>
+      <button class="btn btn-ghost btn-sm" data-sa="send">${ico('mail')}Send it now</button></div>
+      <div class="ev-people"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span style="flex:1;font-size:13px">Anyone else who should get the whole list each morning (a production head, say): tick <b>Batches not moving</b> for them in Team &amp; Access.</span>
+      <a class="btn btn-ghost btn-sm" href="https://calgas.github.io/Stock-Management/#access=bct" target="_blank" rel="noopener">${ico('pen')}Team &amp; Access</a></div></div></div></div>
+    <div class="modal-foot"><button class="btn btn-ghost" data-close>Close</button></div>`, { wide: true });
+  $$('[data-sa]', m.el).forEach(b => b.addEventListener('click', async () => {
+    const done = btnBusy(b, b.dataset.sa === 'save' ? 'Saving…' : 'Sending…');
+    try {
+      if (b.dataset.sa === 'save') {
+        const x = await api('setStuckAlert', { at: $('#saAt', m.el).value, on: $('#saOn', m.el).checked });
+        set.stuckAt = x.stuckAt; set.stuckOn = x.stuckOn;
+        toast(x.stuckOn ? 'The alert goes out at ' + x.stuckAt + ' every morning.' : 'The morning alert is off.', 'ok');
+      } else {
+        const x = await api('setStuckAlert', { send: true });
+        toast(x.sent ? 'Sent to ' + plural(x.sent.told || 0, 'person', 'people') + ' about ' + plural(x.sent.batches || 0, 'batch', 'batches') + '.' : 'Sent.', 'ok');
+      }
+    } catch (e) { toast(e.message, true); } finally { done(); }
+  }));
 };
 
 </script>
