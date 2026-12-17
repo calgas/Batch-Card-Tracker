@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-<meta name="app-version" content="1.11.0">
+<meta name="app-version" content="1.11.1">
 <meta name="theme-color" content="#15181d">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1812,7 +1812,7 @@ const CalgasShell = (function () {
    behind the figures already on screen.
    ========================================================================= */
 
-const APP_VERSION = '1.11.0';
+const APP_VERSION = '1.11.1';
 const BCT_API_URL = 'https://script.google.com/macros/s/AKfycbxdCU4dK92I_Q5mlzhp9cEw_efeX5bVfkfLfqbNf_5eDpyj1RljUh0WqO-Y5-t3RhNZ/exec';
 const STOCK_API_URL = 'https://script.google.com/macros/s/AKfycbzs_aW0G-NvVvs-_Yk41d4esq1lkKVBTzQEQTrbbIKe7kQfoYdXD3cuhd6Wt2UQ6MU0/exec';
 const APP_URL = 'https://calgas.github.io/Batch-Card-Tracker/';
@@ -3367,10 +3367,14 @@ function renderBatches() {
     const val = (b, k) => ({ batch: b.Batch_No, product: b.Product_Name || b.Part_Code, customer: b.Customer_Name, where: info(b).done ? 99 : info(b).idx, total: num(b.Total_Qty), good: num(b.Good_Qty),
       yield: yieldFrac(b), started: new Date(b.Created_At).getTime() || '', last: new Date(b.Last_Activity).getTime() || '' })[k];
     const why = v.batchFilter === 'stuck';
-    body = `<div class="card tbl-wrap"><table class="tbl"><thead><tr>${thSort(T, 'batch', 'Batch')}${thSort(T, 'product', 'Product')}${thSort(T, 'customer', 'Customer')}${thSort(T, 'where', 'Where')}${thSort(T, 'total', 'Capacitors', 'num')}${thSort(T, 'good', 'Good', 'num')}${thSort(T, 'yield', 'Yield', 'num')}${thSort(T, 'started', 'Started')}${thSort(T, 'last', 'Last activity')}${why ? '<th>Why not moving</th>' : ''}</tr></thead><tbody>` +
+    // Not moving (1.11.1): fewer columns, so the reason is in view without scrolling.
+    if (why) body = `<div class="card tbl-wrap"><table class="tbl"><thead><tr>${thSort(T, 'batch', 'Batch')}${thSort(T, 'product', 'Product')}${thSort(T, 'customer', 'Customer')}${thSort(T, 'where', 'Where')}${thSort(T, 'last', 'Last activity')}<th>Why not moving</th></tr></thead><tbody>` +
+      sortRows(T, list, val).map(b => `<tr data-act="open-batch" data-b="${esc(b.Batch_No)}"><td><b class="mono">${esc(b.Batch_No)}</b></td><td>${esc(b.Product_Name || b.Part_Code)}<div class="faint mono" style="font-size:11px">${esc(b.Part_Code)}</div></td>
+        <td>${esc(b.Customer_Name || '')}</td><td>${statusBadge(b)}</td><td>${ago(b.Last_Activity)}<div class="faint" style="font-size:11px">${esc(idleText(info(b).idleH))}</div></td><td>${whyCell(b)}</td></tr>`).join('') + '</tbody></table></div>';
+    else body = `<div class="card tbl-wrap"><table class="tbl"><thead><tr>${thSort(T, 'batch', 'Batch')}${thSort(T, 'product', 'Product')}${thSort(T, 'customer', 'Customer')}${thSort(T, 'where', 'Where')}${thSort(T, 'total', 'Capacitors', 'num')}${thSort(T, 'good', 'Good', 'num')}${thSort(T, 'yield', 'Yield', 'num')}${thSort(T, 'started', 'Started')}${thSort(T, 'last', 'Last activity')}</tr></thead><tbody>` +
       sortRows(T, list, val).map(b => `<tr data-act="open-batch" data-b="${esc(b.Batch_No)}"><td><b class="mono">${esc(b.Batch_No)}</b></td><td>${esc(b.Product_Name || b.Part_Code)}<div class="faint mono" style="font-size:11px">${esc(b.Part_Code)}</div></td>
         <td>${esc(b.Customer_Name || '')}</td><td>${statusBadge(b)}</td><td class="num">${fmtNum(b.Total_Qty)}${hasPerCap(b) ? `<div class="faint" style="font-size:11px">× ${perCap(b)} el.</div>` : ''}</td><td class="num">${fmtNum(b.Good_Qty)}</td><td class="num">${yieldOfBatch(b)}</td>
-        <td>${dt(b.Created_At, false)}</td><td>${ago(b.Last_Activity)}</td>${why ? `<td>${whyCell(b)}</td>` : ''}</tr>`).join('') + '</tbody></table></div>';
+        <td>${dt(b.Created_At, false)}</td><td>${ago(b.Last_Activity)}</td></tr>`).join('') + '</tbody></table></div>';
   }
   return `<div class="page-head"><div><p style="margin:0">${plural(list.length, 'batch', 'batches')} shown</p></div>
       <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-ghost" data-act="export">${ico('download')}Export to Excel</button>${S.D.can.create ? `<button class="btn btn-primary" data-act="new-batch">${ico('plus')}New batch</button>` : ''}</div></div>
