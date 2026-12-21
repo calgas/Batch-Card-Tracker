@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-<meta name="app-version" content="1.11.1">
+<meta name="app-version" content="1.11.2">
 <meta name="theme-color" content="#15181d">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1812,7 +1812,7 @@ const CalgasShell = (function () {
    behind the figures already on screen.
    ========================================================================= */
 
-const APP_VERSION = '1.11.1';
+const APP_VERSION = '1.11.2';
 const BCT_API_URL = 'https://script.google.com/macros/s/AKfycbxdCU4dK92I_Q5mlzhp9cEw_efeX5bVfkfLfqbNf_5eDpyj1RljUh0WqO-Y5-t3RhNZ/exec';
 const STOCK_API_URL = 'https://script.google.com/macros/s/AKfycbzs_aW0G-NvVvs-_Yk41d4esq1lkKVBTzQEQTrbbIKe7kQfoYdXD3cuhd6Wt2UQ6MU0/exec';
 const APP_URL = 'https://calgas.github.io/Batch-Card-Tracker/';
@@ -2084,8 +2084,18 @@ function hideSplash() { const s = $('#splash'); setSplash(100, 'Ready'); s.class
 
 /* ---------- data ---------- */
 function cacheKey() { return 'bct_cache:' + (S.session && S.session.username); }
+// Row IDs are text here, always (1.11.2). An ID that happens to be all digits
+// (6096417391) comes back from the sheet as a number, and a button's data-id
+// is text, so "Sign" on that day found nothing and did nothing.
+function textIds(rows) { (rows || []).forEach(r => { if (r && r.Row_ID !== undefined && typeof r.Row_ID !== 'string') r.Row_ID = r.Row_ID === null ? '' : String(r.Row_ID); }); return rows; }
+function textAllIds(D) {
+  textIds(D.days); textIds(D.films); textIds(D.products);
+  Object.values(D.cards || {}).forEach(textIds);
+  Object.values(D.lists || {}).forEach(l => { if (Array.isArray(l) && l.length && typeof l[0] === 'object') textIds(l); });
+  return D;
+}
 function applyData(D, from) {
-  S.D = D;
+  S.D = textAllIds(D);
   S.cardsBy = {}; S.batchBy = {}; S.daysBy = {}; S._flow = {};
   D.batches.forEach(b => { S.batchBy[b.Batch_No] = b; S.cardsBy[b.Batch_No] = {}; });
   D.stages.forEach(st => (D.cards[st.key] || []).forEach(c => { (S.cardsBy[c.Batch_No] = S.cardsBy[c.Batch_No] || {})[st.key] = c; }));
@@ -3714,6 +3724,7 @@ ACT.fbsend = async (el) => {
    ========================================================================= */
 function applyResult(d) {
   if (!d) return;
+  textIds(d.day ? [d.day] : []); textIds(d.days); textIds(d.card ? [d.card] : []); textIds(d.films); textIds(d.products);
   if (d.batch) {
     const i = S.D.batches.findIndex(b => b.Batch_No === d.batch.Batch_No);
     if (i > -1) S.D.batches[i] = d.batch; else S.D.batches.push(d.batch);

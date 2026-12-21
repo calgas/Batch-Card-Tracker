@@ -4,7 +4,7 @@
 // (cache-first, newest 800), so a card opened once opens instantly after.
 // API requests are never cached.
 const CACHE_PREFIX = 'bct-shell-';
-const CACHE_VERSION = CACHE_PREFIX + 'v30';
+const CACHE_VERSION = CACHE_PREFIX + 'v31';
 const MEDIA_CACHE = 'bct-media-img-v1';
 const SHELL = ['./', './index.html', './manifest.json'];
 
