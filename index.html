@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-<meta name="app-version" content="1.12.1">
+<meta name="app-version" content="1.13.0">
 <meta name="theme-color" content="#15181d">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -436,6 +436,17 @@
   .tbl-wrap { overflow: auto; max-height: calc(var(--vh) / var(--app-zoom) - 240px); border-radius: var(--radius); }
 
   /* ---------- batch page ---------- */
+  /* Previous and next batch: in the top bar, and on phones on a bar of its own that stays while scrolling. */
+  .pager { display: flex; align-items: stretch; height: 40px; border: 1px solid var(--line); border-radius: 11px; background: var(--panel); overflow: hidden; flex: none; } .pager:empty { display: none; }
+  .pg-b { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 0 12px; min-width: 38px; color: var(--ink); text-decoration: none; font-size: 12.5px; user-select: none; -webkit-tap-highlight-color: transparent; }
+  .pg-b svg { width: 17px; height: 17px; flex: none; color: var(--ink-soft); } .pg-b b { font-weight: 600; }
+  .pg-b.is-end { color: var(--ink-faint); opacity: .55; } .pg-b:focus-visible { outline: 2px solid var(--copper); outline-offset: -3px; border-radius: 10px; }
+  @media (hover: hover) { a.pg-b:hover { background: var(--copper-soft); color: var(--copper); } a.pg-b:hover svg { color: inherit; } } a.pg-b:active { background: var(--copper-soft); }
+  .pg-n { display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 0 12px; border-left: 1px solid var(--line); border-right: 1px solid var(--line); line-height: 1.2; min-width: 96px; max-width: 170px; }
+  .pg-n b { font-size: 12.5px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; } .pg-n small { font-size: 10.5px; color: var(--ink-faint); max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  @media (max-width: 1460px) { #pager .pg-b b, #pager .pg-n small { display: none; } #pager .pg-b { padding: 0 9px; } #pager .pg-n { min-width: 66px; padding: 0 8px; } }
+  /* A small laptop: the search box becomes its icon while the pager is there (Ctrl K is the same). */
+  @media (min-width: 781px) and (max-width: 1280px) { .topbar .pager:not(:empty) + .cn-host { flex: none; min-width: 0; width: 40px; } .pager:not(:empty) + .cn-host .cn-search { padding: 0; justify-content: center; } .pager:not(:empty) + .cn-host :is(.cn-search span, .cn-search kbd) { display: none; } }
   .bhead { padding: 20px 22px; display: grid; grid-template-columns: minmax(0, 1fr) fit-content(55%); gap: 16px; }
   .bhead .b-no { font-family: var(--mono); font-size: 26px; font-weight: 700; letter-spacing: -.01em; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
   .bhead .b-prod { font-size: 15px; font-weight: 600; margin-top: 2px; }
@@ -639,6 +650,9 @@
     .today-st:nth-child(odd) { border-left: 0; } .today-st:nth-child(n+3) { border-top: 1px solid var(--line-soft); }
     .rej-pareto .hbar { grid-template-columns: minmax(90px, 1fr) 1fr 44px 40px; padding: 6px 12px; }
     .bhead { grid-template-columns: 1fr; padding: 16px; }
+    .pager-page.phone-only { display: flex !important; position: sticky; top: 0; z-index: 4; height: 46px; margin: 0 0 12px; box-shadow: 0 -15px 0 0 var(--paper), 0 6px 18px -10px rgba(8, 12, 20, .35); }
+    .placeholder-card { flex-wrap: wrap; } .placeholder-card > .sn { flex: none; } .placeholder-card > .sn + div { flex: 1 1 60% !important; } .pager-page.phone-only:empty { display: none !important; }
+    .pager-page .pg-b { flex: 1; font-size: 13.5px; } .pager-page .pg-n { flex: 1; max-width: none; }
     .bactions { justify-content: flex-start; }
     .bstats { grid-template-columns: repeat(3, 1fr); } .bstats div:nth-child(4) { border-left: 0; }
     .stepper { grid-template-columns: repeat(4, 1fr); row-gap: 12px; padding: 12px; }
@@ -1031,6 +1045,7 @@ body.has-me-chip .rail-collapse { margin-bottom: 16px; }
   <symbol id="i-pdf" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 14h8M8 17h5"/></symbol>
   <symbol id="i-hold" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M10 9v6M14 9v6"/></symbol>
   <symbol id="i-box" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5z"/><path d="M3 7.5 12 12l9-4.5M12 12v9"/></symbol>
+  <symbol id="i-fwd" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></symbol>
   <symbol id="i-back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18 9 12l6-6"/></symbol>
   <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17h.01"/></symbol>
   <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
@@ -1089,6 +1104,7 @@ body.has-me-chip .rail-collapse { margin-bottom: 16px; }
       <button class="icon-btn hidden" id="backBtn" aria-label="Back"><svg class="icon"><use href="#i-back"/></svg></button>
       <div class="grow desk-only"><div class="crumb" id="crumb"></div><h2 id="pageTitle"></h2></div>
       <h2 class="phone-only" id="pageTitlePhone" style="flex:0 1 auto"></h2>
+      <nav class="pager desk-only" id="pager" aria-label="Previous and next batch"></nav>
       <div class="cn-host" id="searchBox"></div>
       <button class="icon-btn" id="scanBtn" title="Scan a batch QR" aria-label="Scan a batch QR"><svg class="icon"><use href="#i-qr"/></svg></button>
       <div class="sync-wrap"><button type="button" class="sync" id="sync" aria-haspopup="dialog" aria-expanded="false" title="See what is being saved or loaded"><i></i><span id="syncText">Up to date</span></button>
@@ -2385,7 +2401,7 @@ const CalgasCodes = (function () {
    behind the figures already on screen.
    ========================================================================= */
 
-const APP_VERSION = '1.12.1';
+const APP_VERSION = '1.13.0';
 const BCT_API_URL = 'https://script.google.com/macros/s/AKfycbxdCU4dK92I_Q5mlzhp9cEw_efeX5bVfkfLfqbNf_5eDpyj1RljUh0WqO-Y5-t3RhNZ/exec';
 const STOCK_API_URL = 'https://script.google.com/macros/s/AKfycbzs_aW0G-NvVvs-_Yk41d4esq1lkKVBTzQEQTrbbIKe7kQfoYdXD3cuhd6Wt2UQ6MU0/exec';
 const APP_URL = 'https://calgas.github.io/Batch-Card-Tracker/';
@@ -3188,15 +3204,60 @@ function render() {
   S.scrollMem = S.scrollMem || {};
   if (!keepScroll && S._lastHash) S.scrollMem[S._lastHash] = top;
   const hash = location.hash || '#/overview';
+  batchTrail(r);
   c.innerHTML = '<div class="page' + (keepScroll ? '' : ' enter') + '">' + (pages[r.page] || renderOverview)(r) + '</div>';
   hydrateProxyImages(c);
   if (keepScroll) c.scrollTop = top; else c.scrollTop = r.page === 'batch' && r.card ? 0 : (S.scrollMem[hash] || 0);
   S._lastHash = hash;
   if (r.page === 'batch' && r.card && !keepScroll) { const el = document.getElementById('card-' + r.card); if (el) setTimeout(() => el.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60); }
   if (c._ptr) c.appendChild(c._ptr);
-  S._lastPage = r.page; S._lastBatch = r.batchNo;
+  $('#pager').innerHTML = r.page === 'batch' ? pagerHtml(r.batchNo) : '';
+  S._lastPage = r.page; S._lastBatch = r.batchNo; S._lastKey = r.key;
   if (afterRender[r.page]) afterRender[r.page](r);
 }
+/* ---------- previous and next batch (1.13.0) ----------
+   In order of batch number, through the list the batch was opened from (the
+   Batches filter, the PQA queue, a stage), else through every batch. The list
+   is remembered as it was: a batch just signed keeps its place in it. */
+const BATCH_FILTERS = { open: 'Open batches', pqa: 'Waiting PQA', hold: 'On hold', stuck: 'Not moving', done: 'Completed', all: 'All batches' };
+function batchTrail(r) {
+  if (r.page !== 'batch') return;
+  let t = S.trail;
+  if (t === undefined) { try { t = JSON.parse(sessionStorage.getItem('bct_trail') || 'null'); } catch (e) { t = null; } }
+  const from = S._lastPage;
+  if (from && from !== 'batch') {
+    t = null;
+    if (from === 'batches') {
+      const v = S.view;
+      t = { label: [BATCH_FILTERS[v.batchFilter] || 'Batches', v.customer, v.batchSearch.trim() && '“' + v.batchSearch.trim() + '”'].filter(Boolean).join(' · '), nos: filteredBatches().map(b => b.Batch_No) };
+    } else if (from === 'pqa' || from === 'stage') {
+      const st = from === 'stage' && S._lastKey ? stageByKey(S._lastKey) : null, nos = {};
+      document.querySelectorAll('#content [href^="#/batch/"], #content [data-b]').forEach(a => { nos[a.dataset.b || decodeURIComponent(a.getAttribute('href').split('/')[2])] = 1; });
+      t = { label: st ? st.name : 'PQA queue', nos: Object.keys(nos) };
+    }
+  }
+  if (t && (t.nos.length < 2 || t.nos.indexOf(r.batchNo) === -1)) t = null;
+  S.trail = t;
+  try { if (t) sessionStorage.setItem('bct_trail', JSON.stringify(t)); else sessionStorage.removeItem('bct_trail'); } catch (e) {}
+}
+function batchBeside(no) {
+  const t = S.trail, nos = (t ? t.nos.filter(n => S.batchBy[n]) : S.D.batches.filter(b => !info(b).void || b.Batch_No === no).map(b => b.Batch_No))
+    .sort((a, b) => String(a).localeCompare(String(b), undefined, { numeric: true }));
+  const i = nos.indexOf(no);
+  return i === -1 ? null : { prev: nos[i - 1], next: nos[i + 1], at: i + 1, of: nos.length, label: t ? t.label : 'All batches' };
+}
+function pagerHtml(no) {
+  const p = batchBeside(no); if (!p || p.of < 2) return '';
+  const btn = (n, dir) => {
+    const b = n && S.batchBy[n], word = dir < 0 ? 'Previous' : 'Next', num = `<b class="mono">${esc(n || (dir < 0 ? 'First' : 'Last'))}</b>`;
+    const inner = dir < 0 ? ico('back') + num : num + ico('fwd');
+    return n ? `<a class="pg-b" href="#/batch/${esc(n)}" data-act="page-batch" data-to="${esc(n)}" data-dir="${dir}" aria-label="${word} batch, ${esc(n)}" title="${word} batch: ${esc(n)} · ${esc(b.Product_Name || b.Part_Code)} (${dir < 0 ? '←' : '→'})">${inner}</a>`
+             : `<span class="pg-b is-end" aria-hidden="true">${inner}</span>`;
+  };
+  return btn(p.prev, -1) + `<span class="pg-n" title="${esc(p.label)}"><b>${p.at} of ${p.of}</b><small>${esc(p.label)}</small></span>` + btn(p.next, 1);
+}
+// Moves without piling up history, so Back still goes to the list.
+function pageBatch(no) { history.replaceState(history.state, '', '#/batch/' + encodeURIComponent(no)); render(); }
 const afterRender = {};
 // About: install the app, or clear its data on this device (shared/calgas-shell.js).
 afterRender.about = () => CalgasShell.bindAbout($('#content'));
@@ -3262,6 +3323,14 @@ function wire() {
   $('#scanBtn').addEventListener('click', openScan);
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape') { const l = topLayer(); if (l && !(l._isForm && l._isForm())) { if (l._close) l._close(); else l.remove(); } }
+  });
+  // ← and → go to the batch before and after, when nothing is being typed or open.
+  document.addEventListener('keydown', e => {
+    if ((e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') || e.defaultPrevented || e.ctrlKey || e.altKey || e.metaKey || e.shiftKey) return;
+    if (!S.D || !S.route || S.route.page !== 'batch' || topLayer() || document.querySelector('.cn-pal, .cn-apps, .me-pop:not(.hidden), #lightbox')) return;
+    const a = document.activeElement; if (a && (/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) || a.isContentEditable)) return;
+    const p = batchBeside(S.route.batchNo), to = p && (e.key === 'ArrowLeft' ? p.prev : p.next);
+    if (to) { e.preventDefault(); pageBatch(to); }
   });
   window.addEventListener('hashchange', render);
   // Tapping the tab you are on goes back to the top of it.
@@ -3998,6 +4067,13 @@ ACT.sort = (el) => {
 ACT.bfilter = (el) => { S.view.batchFilter = el.dataset.v; render(); };
 ACT.bview = (el) => { S.view.batchView = el.dataset.v; render(); };
 ACT['open-batch'] = (el) => go('#/batch/' + el.dataset.b);
+ACT['page-batch'] = (el, e) => {
+  if (e && (e.ctrlKey || e.metaKey)) { window.open(el.getAttribute('href'), '_blank'); return; }
+  const dir = el.dataset.dir, bar = el.closest('#pager') ? '#pager' : '.pager-page', held = el === document.activeElement;
+  pageBatch(el.dataset.to);
+  // Keyboard users stay on the same button.
+  if (held) { const n = $(bar + ' [data-dir="' + dir + '"]'); if (n) n.focus({ preventScroll: true }); }
+};
 ACT['new-batch'] = () => openBatchForm();
 
 /* =========================================================================
@@ -4089,7 +4165,7 @@ function renderBatch(r) {
     : b.FG_TxnID ? `<div class="note" style="margin:0 20px 16px;background:var(--ok-soft);color:var(--ok-ink)">${ico('box')} In FG stock: ${fmtNum(b.FG_Qty)} of ${esc(b.FG_Code)} · ${esc(b.FG_TxnID)} · ${dt(b.FG_Posted_At)}</div>`
     : i.done && !b.FG_Code ? `<div class="note warn" style="margin:0 20px 16px">No Stock Management FG code for ${esc(b.Part_Code)}. Set “Stock FG code” on the product under Dropdowns → Products, so Stores can receive it.</div>`
     : i.done ? `<div class="note" style="margin:0 20px 16px">${ico('box')} Passed Final Audit — waiting for Stores to receive it in <a href="${OD_URL}#/receive" target="_blank" rel="noopener">Orders &amp; Dispatch</a>.</div>` : '';
-  return `<div class="card"><div class="bhead"><div><div class="b-no">${esc(b.Batch_No)} ${statusBadge(b)}</div><div class="b-prod">${esc(b.Product_Name || b.Part_Code)}</div>
+  return `<nav class="pager pager-page phone-only" aria-label="Previous and next batch">${pagerHtml(b.Batch_No)}</nav><div class="card"><div class="bhead"><div><div class="b-no">${esc(b.Batch_No)} ${statusBadge(b)}</div><div class="b-prod">${esc(b.Product_Name || b.Part_Code)}</div>
       <div class="b-meta"><span>Part <b class="mono">${esc(b.Part_Code)}</b></span><span>Customer <b>${esc(b.Customer_Name || '—')}</b></span>${b.Order_No ? `<span>Order <b class="mono">${esc(b.Order_No)}</b></span>` : ''}${b.Rating ? `<span>Rating <b>${esc(b.Rating)}</b></span>` : ''}${b.Voltage ? `<span>Voltage <b>${esc(b.Voltage)}</b></span>` : ''}
       ${hasPerCap(b) ? `<span>Plan <b>${fmtNum(b.Total_Qty)} caps × ${perCap(b)} el. = ${fmtNum(elementsToWind(b))} elements</b>${b.Connection ? ' · <b>' + esc(b.Connection) + '</b>' : ''}</span>` : ''}${b.Winding_MFD ? `<span>Winding MFD <b>${esc(b.Winding_MFD)}</b></span>` : ''}${b.Can_Size || b.RM_Can_Code ? `<span>Can <b>${esc(b.Can_Size || '—')}</b>${b.RM_Can_Size ? ' · RM can <b>' + esc(b.RM_Can_Size) + '</b>' : ''}${b.RM_Can_Code ? ' · <b class="mono" title="RM can code in Stock Management">' + esc(b.RM_Can_Code) + '</b>' : ''}</span>` : ''}
       <span>Started <b>${dt(b.Created_At)}</b> by ${esc(nameOf(b.Created_By))}</span></div>${b.Remarks ? `<div class="note">${esc(b.Remarks)}</div>` : ''}</div>
