@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-<meta name="app-version" content="1.11.2">
+<meta name="app-version" content="1.12.0">
 <meta name="theme-color" content="#15181d">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -13,7 +13,8 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="preconnect" href="https://lh3.googleusercontent.com" crossorigin>
-<link rel="preconnect" href="https://script.google.com">
+<link rel="preconnect" href="https://script.google.com" crossorigin>
+<link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" onload="this.onload=null;this.rel='stylesheet'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap"></noscript>
 <script>
@@ -917,6 +918,91 @@ a.ca-card:focus-visible { outline: 2px solid var(--ca); outline-offset: 2px; }
    sidebar's foot keeps just the company mark and Collapse (3.41.0). */
 body.has-me-chip .rail-foot { display: none; }
 body.has-me-chip .rail-collapse { margin-bottom: 16px; }
+
+/* ---------- saving in the background, and part codes to make (22 Dec 2026) ---------- */
+#calgasFails { position: fixed; right: 18px; bottom: 18px; z-index: 9000; display: flex; flex-direction: column; gap: 10px; width: min(380px, calc(100vw - 24px)); }
+.cs-fail { background: var(--card, var(--surface, #fff)); color: var(--ink, #1f2a37); border: 1px solid var(--bad, #b4372b); border-left-width: 5px; border-radius: 12px; padding: 13px 15px; box-shadow: 0 18px 44px -14px rgba(15, 20, 30, .45); font-size: 13px; }
+.cs-fail b { display: block; font-size: 13.5px; }
+.cs-fail p { margin: 5px 0 11px; line-height: 1.45; }
+.cs-fail-acts { display: flex; gap: 7px; justify-content: flex-end; flex-wrap: wrap; }
+.cs-fail-acts button { font: inherit; font-weight: 650; padding: 8px 13px; border-radius: 9px; border: 1px solid var(--line, #d5d9e0); background: transparent; color: inherit; cursor: pointer; }
+.cs-fail-acts .is-main { background: var(--ink, #1f2a37); color: var(--card, var(--surface, #fff)); border-color: transparent; }
+.sug-make { display: block; width: 100%; text-align: left; border: 0; border-top: 1px solid var(--line-soft, var(--line, #e3e6eb)); background: transparent; color: inherit; padding: 11px 12px; font: inherit; cursor: pointer; }
+.sug-make b { display: block; color: var(--copper, #b0622f); font-size: 13.5px; }
+.sug-make small { color: var(--ink-soft, #667); font-size: 12px; }
+.sug-make:hover, .sug-make:focus-visible { background: var(--hover, rgba(120, 130, 150, .12)); outline: none; }
+.linklike { font: inherit; font-weight: 700; color: var(--copper, #b0622f); background: none; border: 0; padding: 0; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+.code-new { margin-top: 7px; font-size: 12.5px; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.code-new span { color: var(--ink-soft, #667); }
+.code-new button { font: inherit; border: 1px solid var(--ok, #2f7d4f); background: transparent; color: inherit; border-radius: 8px; padding: 5px 9px; cursor: pointer; }
+@keyframes justFilled { 0%, 60% { box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok, #2f7d4f) 40%, transparent); } 100% { box-shadow: none; } }
+.just-filled input { animation: justFilled 2.4s ease-out; border-color: var(--ok, #2f7d4f); }
+.badge.saving { display: inline-flex; align-items: center; gap: 5px; }
+@media (max-width: 760px) { #calgasFails { right: 12px; bottom: calc(78px + env(safe-area-inset-bottom, 0px)); } }
+@media (prefers-reduced-motion: reduce) { .just-filled input { animation: none; } }
+
+/* CALGAS NAV (Dec 2026) — the app switcher and search, shared. */
+@view-transition { navigation: auto; }
+@media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .16s; }
+
+.cn-brand { cursor: pointer; border-radius: 12px; transition: background .15s; }
+.cn-brand:focus-visible { outline: 2px solid var(--copper, #b5652e); outline-offset: -2px; }
+.cn-caret { margin-left: auto; flex: none; display: inline-flex; color: #8b94a1; transition: transform .18s ease, color .15s; }
+.cn-brand[aria-expanded="true"] .cn-caret { transform: rotate(180deg); color: #fff; }
+@media (hover: hover) { .cn-brand:hover .cn-caret { color: #fff; } }
+.cn-apps { position: fixed; z-index: 95; width: 292px; overflow: auto; padding: 8px; border-radius: 16px; background: var(--panel, var(--surface, #fff)); color: var(--ink); border: 1px solid var(--line); box-shadow: 0 24px 60px -18px rgba(8, 12, 20, .5); animation: cn-in .14s ease; }
+@keyframes cn-in { from { opacity: 0; transform: translateY(-5px); } to { opacity: 1; transform: none; } }
+.cn-apps-h { font-size: 12px; font-weight: 600; color: var(--ink-faint); padding: 7px 10px 6px; }
+.cn-app { display: flex; align-items: center; gap: 12px; padding: 8px 10px; border-radius: 11px; color: inherit; text-decoration: none; outline: none; }
+.cn-app-i { width: 34px; height: 34px; border-radius: 10px; flex: none; overflow: hidden; } .cn-app-i img { display: block; width: 34px; height: 34px; }
+.cn-app-t { flex: 1; min-width: 0; } .cn-app-t b { display: block; font-size: 13.5px; font-weight: 650; } .cn-app-t small { display: block; font-size: 11.5px; color: var(--ink-faint); }
+.cn-app:hover, .cn-app:focus-visible { background: var(--hover, var(--hover-surface, rgba(120, 130, 150, .12))); }
+.cn-app.is-here { cursor: default; } .cn-app.is-here svg { color: var(--ok, #2f7d4f); }
+
+.cn-search { display: inline-flex; align-items: center; gap: 9px; height: 40px; width: min(340px, 30vw); padding: 0 8px 0 12px; border-radius: 11px; border: 1px solid var(--line); background: var(--panel, var(--surface, #fff)); color: var(--ink-faint); font: inherit; font-size: 13.5px; cursor: text; text-align: left; flex: 0 1 auto; transition: border-color .15s, box-shadow .15s; }
+.cn-search span { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cn-search:focus-visible, .cn-search:hover { border-color: var(--copper, #b5652e); outline: none; }
+.cn-search:focus-visible { box-shadow: 0 0 0 3px var(--copper-soft, rgba(181, 101, 46, .18)); }
+.cn-search svg { flex: none; }
+.cn-search kbd, .cn-pal kbd { font: 600 11px/1 var(--font, var(--font-body, inherit)); padding: 5px 7px; border-radius: 6px; border: 1px solid var(--line); background: var(--hover, var(--hover-surface, rgba(120, 130, 150, .1))); color: var(--ink-soft); white-space: nowrap; }
+
+.cn-pal { position: fixed; inset: 0; z-index: 9500; background: rgba(12, 16, 22, .42); display: flex; justify-content: center; align-items: flex-start; padding: min(12vh, 110px) 16px 16px; animation: cn-fade .12s ease; }
+@keyframes cn-fade { from { opacity: 0; } to { opacity: 1; } }
+.cn-box { width: min(640px, 100%); max-height: min(70vh, 620px); display: flex; flex-direction: column; background: var(--panel, var(--surface, #fff)); color: var(--ink); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; box-shadow: 0 40px 90px -24px rgba(6, 10, 18, .65); animation: cn-in .14s ease; }
+.cn-in { display: flex; align-items: center; gap: 12px; padding: 0 16px; border-bottom: 1px solid var(--line); color: var(--ink-faint); }
+.cn-in input { flex: 1; min-width: 0; height: 58px; border: 0; background: transparent; font: inherit; font-size: 17px; color: var(--ink); outline: none; box-shadow: none; padding: 0; }
+.cn-list { overflow: auto; padding: 6px 8px 10px; }
+.cn-g { font-size: 12px; font-weight: 600; color: var(--ink-faint); padding: 11px 10px 5px; }
+.cn-it { display: flex; align-items: center; gap: 12px; padding: 8px 10px; border-radius: 10px; cursor: pointer; }
+.cn-it.on { background: var(--hover, var(--hover-surface, rgba(120, 130, 150, .14))); }
+.cn-ic { width: 32px; height: 32px; border-radius: 9px; display: grid; place-items: center; flex: none; color: var(--ink-soft); border: 1px solid var(--line); }
+.cn-it.on .cn-ic { color: #fff; background: var(--copper, #b5652e); border-color: transparent; }
+.cn-tx { flex: 1; min-width: 0; } .cn-tx b { display: block; font-size: 14px; font-weight: 620; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .cn-tx small { display: block; font-size: 12px; color: var(--ink-faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cn-it em { font-style: normal; font-size: 11.5px; color: var(--ink-faint); flex: none; }
+.cn-none { padding: 34px 20px 38px; text-align: center; } .cn-none b { display: block; } .cn-none span { display: block; margin-top: 4px; font-size: 13px; color: var(--ink-faint); }
+.cn-foot { display: flex; gap: 18px; padding: 9px 16px; border-top: 1px solid var(--line); font-size: 12px; color: var(--ink-faint); } .cn-foot span { display: inline-flex; align-items: center; gap: 5px; }
+
+/* A quieter top bar: the size of the text and the theme are in your menu. */
+.has-cn .topbar .zoom-ctl, .has-cn .topbar #themeBtn, .has-cn .topbar #themeToggleBtn, .has-cn .topbar #adminRecalcBtn { display: none !important; }
+.me-zoom { display: flex; align-items: center; gap: 6px; padding: 6px 10px 6px 12px; font-size: 13.5px; } .me-zoom > span { flex: 1; }
+.me-zoom button { font: inherit; font-weight: 650; min-width: 34px; height: 32px; border-radius: 9px; border: 1px solid var(--line); background: transparent; color: inherit; cursor: pointer; } .me-zoom button:hover { background: var(--hover, var(--hover-surface)); } .me-zoom .z { min-width: 54px; font-variant-numeric: tabular-nums; }
+.has-cn .topbar .crumb { text-transform: none; letter-spacing: 0; font-size: 12.5px; font-weight: 550; } .has-cn .topbar .crumb a { color: inherit; text-decoration: none; } .has-cn .topbar .crumb a:hover { color: var(--copper-ink, var(--copper)); text-decoration: underline; }
+.has-cn .topbar .crumb:empty { display: none; }
+/* Room for the word beside the dot: "Live", "Saving 1…", "Offline". */
+@media (min-width: 1181px) { .has-cn .topbar #syncText { display: inline; } }
+.has-cn .topbar .sync.busy #syncText, .has-cn .topbar .sync.off #syncText { display: inline; }
+
+@media (max-width: 1180px) { .cn-caret { display: none; } .cn-apps { left: 8px !important; } }
+@media (max-width: 780px) {
+  .cn-search { width: 40px; height: 40px; padding: 0; justify-content: center; border-color: transparent; background: none; cursor: pointer; color: var(--ink); } .cn-search span, .cn-search kbd { display: none; }
+  .has-cn .topbar { column-gap: 6px; } .cn-host { margin-left: auto; }
+  .has-cn .topbar .mobile-brand { flex: 1 1 0; } .has-cn .topbar .mobile-brand-name { font-size: 14px; white-space: normal; line-height: 1.15; } .has-cn .topbar .mobile-brand-sub { display: none; }
+  .btn.phone-only { display: inline-flex !important; }
+  .cn-pal { padding: 0; } .cn-box { max-height: 100dvh; height: 100dvh; border-radius: 0; border: 0; } .cn-foot { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .cn-apps, .cn-pal, .cn-box { animation: none; } }
+@media print { .cn-pal, .cn-apps { display: none; } }
 </style>
 </head>
 <body>
@@ -1001,11 +1087,7 @@ body.has-me-chip .rail-collapse { margin-bottom: 16px; }
       <button class="icon-btn hidden" id="backBtn" aria-label="Back"><svg class="icon"><use href="#i-back"/></svg></button>
       <div class="grow desk-only"><div class="crumb" id="crumb"></div><h2 id="pageTitle"></h2></div>
       <h2 class="phone-only" id="pageTitlePhone" style="flex:0 1 auto"></h2>
-      <div class="search" id="searchBox">
-        <svg class="icon"><use href="#i-search"/></svg>
-        <input id="searchInput" placeholder="Find a batch, part or customer" autocomplete="off" aria-label="Search">
-        <div class="search-pop hidden" id="searchPop"></div>
-      </div>
+      <div class="cn-host" id="searchBox"></div>
       <button class="icon-btn" id="scanBtn" title="Scan a batch QR" aria-label="Scan a batch QR"><svg class="icon"><use href="#i-qr"/></svg></button>
       <div class="sync-wrap"><button type="button" class="sync" id="sync" aria-haspopup="dialog" aria-expanded="false" title="See what is being saved or loaded"><i></i><span id="syncText">Up to date</span></button>
         <div class="sync-panel hidden" id="syncPanel" role="dialog" aria-label="What is syncing"></div></div>
@@ -1468,6 +1550,247 @@ var CalgasFiles = (function () {
 })();
 
 /* =========================================================================
+   CALGAS SYNC (22 Dec 2026) — shared by Stock Management, Orders & Dispatch
+   and Batch Card Tracker (source: apps-backend/shared/calgas-sync.js).
+
+   CalgasSync.create(…)   keeps the app's data in step with its server: it
+     asks "what changed?" every few seconds while someone is using the app and
+     is sent only the parts that differ. The parts are kept in IndexedDB, so
+     the app opens on them at once. A save in one app tells the other CALGAS
+     tabs on this device straight away (BroadcastChannel); other devices see
+     it at their next question.
+
+   CalgasSync.outbox(…)   saves in the background: the form closes at once,
+     what was entered shows as done, and the save goes out behind it, one
+     after another. Each waits in IndexedDB until the server has taken it, so
+     a lost connection or a closed tab loses nothing. If the server refuses
+     one, a card says why and offers to open it again.
+   ========================================================================= */
+const CalgasSync = (function () {
+  'use strict';
+  /* ---------- a small key-value store in IndexedDB ---------- */
+  let dbp = null;
+  const mem = new Map();                       // when IndexedDB isn't there (private windows)
+  function db() {
+    if (!dbp) dbp = new Promise((res) => {
+      try {
+        const rq = indexedDB.open('calgas-apps', 1);
+        rq.onupgradeneeded = () => rq.result.createObjectStore('kv');
+        rq.onsuccess = () => { rq.result.onversionchange = () => { rq.result.close(); dbp = null; }; res(rq.result); };
+        rq.onerror = () => res(null); rq.onblocked = () => res(null);
+      } catch (e) { res(null); }
+    });
+    return dbp;
+  }
+  async function tx(mode, fn) {
+    const d = await db(); if (!d) return undefined;
+    return new Promise((res) => {
+      let out;
+      try {
+        const t = d.transaction('kv', mode), rq = fn(t.objectStore('kv'));
+        if (rq) rq.onsuccess = () => { out = rq.result; };
+        t.oncomplete = () => res(out); t.onerror = t.onabort = () => res(undefined);
+      } catch (e) { res(undefined); }
+    });
+  }
+  async function get(k) { const v = await tx('readonly', s => s.get(k)); return v === undefined ? mem.get(k) : v; }
+  async function set(k, v) { mem.set(k, v); await tx('readwrite', s => { s.put(v, k); }); }
+  async function del(k) { mem.delete(k); await tx('readwrite', s => { s.delete(k); }); }
+  async function clear(prefix) {
+    const keys = await tx('readonly', s => s.getAllKeys()) || [];
+    for (const k of keys.concat(Array.from(mem.keys()))) if (String(k).indexOf(prefix) === 0) await del(k);
+  }
+
+  /* ---------- other CALGAS tabs on this device ---------- */
+  let bc = null; const hears = [];
+  try {
+    bc = new BroadcastChannel('calgas-sync');
+    bc.onmessage = (e) => { const m = e.data || {}; hears.forEach(f => { try { f(m); } catch (x) {} }); };
+  } catch (e) {}
+  function tell(msg) { try { if (bc) bc.postMessage(Object.assign({ at: Date.now() }, msg)); } catch (e) {} }
+  function hear(fn) { hears.push(fn); }
+
+  /* ---------- keeping in step ----------
+     o.app          'bct' | 'od' | 'stock'
+     o.key()        whose copy this is (the cache key), '' when signed out
+     o.ask(params)  getSync on the server: { have, fresh, nudge } → { hash, same, parts, version, serverTime }
+     o.took(names, reply)  the parts named have changed (names may be empty)
+     o.busy()       true while a save is on its way (its answer comes first)   */
+  const BUSY_EVERY = 8000, IDLE_EVERY = 30000, IDLE_AFTER = 180000;
+  function create(o) {
+    const st = { have: {}, parts: {}, at: 0, serverAt: 0, running: null, again: null, next: null, timer: null, on: false, wrote: 0, input: Date.now(), fails: 0, key: '' };
+    let saveTimer = null;
+    function persist() {
+      clearTimeout(saveTimer);
+      const key = st.key;
+      saveTimer = setTimeout(() => {
+        if (!key || key !== st.key) return;
+        const have = Object.assign({}, st.have), parts = Object.assign({}, st.parts);
+        (o.transient || []).forEach(k => { delete have[k]; delete parts[k]; });      // not for this device to keep
+        set('data:' + key, { at: st.at, have, parts });
+      }, 600);
+    }
+    // The copy kept on this device; true when there is one.
+    async function open() {
+      st.key = o.key(); st.have = {}; st.parts = {}; st.at = 0;
+      const kept = st.key && await get('data:' + st.key);
+      if (!kept || !kept.parts || !Object.keys(kept.parts).length) return false;
+      st.have = kept.have || {}; st.parts = kept.parts; st.at = kept.at || 0;
+      return true;
+    }
+    function take(r) {
+      if (!r || !r.hash) return [];
+      const names = Object.keys(r.parts || {});
+      Object.keys(st.parts).forEach(k => { if (!(k in r.hash)) { delete st.parts[k]; names.push(k); } });
+      Object.assign(st.parts, r.parts || {});
+      st.have = r.hash; st.at = Date.now(); st.fails = 0;
+      if (names.length) persist();
+      return names;
+    }
+    function sync(x) {
+      x = x || {};
+      if (st.running) {
+        if (!x.nudge && !x.fresh) return st.running;
+        // A question already on its way was asked before this one's reason: ask again after it.
+        st.again = Object.assign(st.again || {}, x);
+        if (!st.next) st.next = st.running.catch(() => {}).then(() => { const a = st.again; st.again = null; st.next = null; return sync(a); });
+        return st.next;
+      }
+      if (!st.key || st.key !== o.key()) return Promise.resolve([]);
+      clearTimeout(st.timer);
+      const key = st.key;
+      return (st.running = (async () => {
+        try {
+          let nudge = x.nudge ? 1 : undefined;
+          for (let go = 0; ; go++) {
+            const from = Date.now();
+            const r = await o.ask({ have: x.fresh ? {} : st.have, fresh: x.fresh ? 1 : undefined, nudge });
+            if (key !== o.key()) return [];
+            // Asked before a save finished: its answer may be from before the save.
+            if (st.wrote > from && go < 3) { nudge = 1; continue; }
+            const names = take(r);
+            o.took(names, r);
+            return names;
+          }
+        } catch (e) { st.fails++; if (!x.quiet) throw e; return []; }
+        finally { st.running = null; if (!st.next) plan(); }
+      })());
+    }
+    // What a save was answered with (its "sync"): taken at once.
+    function accept(r) { const names = take(r); if (names.length) o.took(names, r); return names; }
+    // A save has gone through: later answers count, and other tabs are told.
+    function wrote(topic) { st.wrote = Date.now(); tell({ app: o.app, user: st.key, topic: topic || '' }); }
+    function plan() {
+      clearTimeout(st.timer);
+      if (!st.on || document.visibilityState === 'hidden' || navigator.onLine === false) return;
+      const every = Date.now() - st.input > IDLE_AFTER ? IDLE_EVERY : BUSY_EVERY;
+      st.timer = setTimeout(() => { if (o.busy && o.busy()) plan(); else sync({ quiet: 1 }).catch(() => {}); }, Math.min(120000, every * Math.pow(2, Math.min(4, st.fails))));
+    }
+    function wake() { if (st.on && navigator.onLine !== false && document.visibilityState !== 'hidden' && Date.now() - st.at > 2500) sync({ quiet: 1, nudge: 1 }).catch(() => {}); }
+    function start() { st.on = true; plan(); }
+    function stop() { st.on = false; clearTimeout(st.timer); st.key = ''; }
+    const active = () => { const was = st.input; st.input = Date.now(); if (Date.now() - was > IDLE_AFTER && Date.now() - st.at > 10000) wake(); };
+    ['pointerdown', 'keydown'].forEach(t => window.addEventListener(t, active, { passive: true, capture: true }));
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { st.input = Date.now(); wake(); } else { clearTimeout(st.timer); } });
+    window.addEventListener('focus', wake); window.addEventListener('online', () => { st.fails = 0; wake(); });
+    hear((m) => { if (st.on && !m.quiet) setTimeout(() => sync({ quiet: 1, nudge: 1 }).catch(() => {}), 60); });
+    return { state: st, parts: () => st.parts, open, sync, accept, wrote, start, stop, persist };
+  }
+
+  /* ---------- saving in the background ----------
+     o.key()            whose saves these are
+     kinds[kind] = { label(item), run(item, file) → Promise, done(result, item), show(D, item), again(item) }
+       show puts what was entered into the copy on screen (never into the
+       server's own rows); again opens the form with it, after a refusal.
+     o.changed()        the list changed: draw the screen again                */
+  function outbox(o) {
+    const items = [], live = {};
+    let running = false, timer = null, wait = 0;
+    const keyNow = () => 'out:' + o.key();
+    function keep() { const k = o.key(); if (k) set('out:' + k, items.map(i => Object.assign({}, i, { state: i.state === 'run' ? 'wait' : i.state }))); }
+    // uploads: { name: Promise → file ID } already on their way (a photo sent
+    // as soon as it was taken). If one is lost, its picture goes with the save.
+    function add(kind, item, uploads) {
+      const it = Object.assign({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), at: Date.now(), state: 'wait' }, item, { kind });
+      items.push(it); if (uploads) live[it.id] = uploads;
+      keep(); o.changed(it); next(); return it;
+    }
+    const blob64 = (b) => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1]); r.onerror = rej; r.readAsDataURL(b); });
+    // The item's files as the server takes them: an ID when it is already up, else the picture itself.
+    async function filesFor(it) {
+      const ids = {}, files = {};
+      for (const n of Object.keys(it.files || {})) {
+        const up = live[it.id] && live[it.id][n];
+        if (up) { try { ids['file:' + n] = await up; continue; } catch (e) {} }
+        const f = it.files[n]; files[n] = Object.assign({ data: await blob64(f.blob), mime: f.blob.type }, f.meta);
+      }
+      return { ids, files };
+    }
+    async function next() {
+      if (running || !o.key()) return;
+      const it = items.find(i => i.state === 'wait'); if (!it) return;
+      running = true; it.state = 'run'; clearTimeout(timer); o.changed();
+      const key = o.key(), k = o.kinds[it.kind];
+      try {
+        const params = JSON.parse(JSON.stringify(it.params || {}));
+        const f = await filesFor(it);
+        const swap = (x) => { Object.keys(x || {}).forEach(n => { if (typeof x[n] === 'string' && f.ids[x[n]]) x[n] = f.ids[x[n]]; }); };
+        swap(params); swap(params.media);
+        if (Object.keys(f.files).length) params.files = f.files;
+        const r = await k.run(params, it);
+        drop(it); wait = 0;
+        if (key === o.key()) { k.done(r, it); o.changed(it, r); }
+      } catch (e) {
+        if (e && (e.network || e.code === 'SESSION')) {
+          it.state = 'wait'; it.tries = (it.tries || 0) + 1;
+          // Signed out: it waits for the same person's next sign-in.
+          if (e.code !== 'SESSION') { wait = Math.min(60000, (wait || 2500) * 2); timer = setTimeout(next, wait); }
+          o.changed(); running = false; return;
+        }
+        it.state = 'failed'; it.error = (e && e.message) || 'It couldn’t be saved.'; keep();
+        o.changed(it); cards();
+      }
+      running = false; next();
+    }
+    function drop(it) { const i = items.indexOf(it); if (i > -1) items.splice(i, 1); delete live[it.id]; keep(); cards(); }
+    async function open() {
+      items.length = 0;
+      const kept = o.key() && await get(keyNow());
+      (kept || []).forEach(i => { if (o.kinds[i.kind]) items.push(i); });
+      if (items.length) { o.changed(); cards(); next(); }
+      return items.length;
+    }
+    function close() { clearTimeout(timer); items.length = 0; cards(); }
+    // What is on its way, laid over a copy of the data.
+    function over(D) { items.forEach(i => { if (i.state !== 'failed') { try { o.kinds[i.kind].show(D, i); } catch (e) {} } }); return D; }
+    // A save the server refused stays in view until something is done about it.
+    function cards() {
+      let box = document.getElementById('calgasFails');
+      const bad = items.filter(i => i.state === 'failed');
+      if (!bad.length) { if (box) box.remove(); return; }
+      if (!box) { box = document.createElement('div'); box.id = 'calgasFails'; box.setAttribute('role', 'alert'); document.body.appendChild(box); }
+      box.innerHTML = '';
+      bad.forEach(it => {
+        const c = document.createElement('div'), k = o.kinds[it.kind]; c.className = 'cs-fail';
+        const b = document.createElement('b'), p = document.createElement('p'), acts = document.createElement('div'); acts.className = 'cs-fail-acts';
+        b.textContent = 'Not saved: ' + k.label(it); p.textContent = it.error;
+        const btn = (t, cls, fn) => { const x = document.createElement('button'); x.type = 'button'; x.textContent = t; if (cls) x.className = cls; x.onclick = fn; acts.appendChild(x); };
+        btn('Dismiss', '', () => { drop(it); o.changed(); });
+        btn('Try again', k.again ? '' : 'is-main', () => { it.state = 'wait'; it.error = ''; cards(); keep(); o.changed(); next(); });
+        if (k.again) btn('Open it', 'is-main', () => { drop(it); o.changed(); k.again(it); });
+        c.append(b, p, acts); box.appendChild(c);
+      });
+    }
+    window.addEventListener('online', () => { wait = 0; next(); });
+    window.addEventListener('beforeunload', (e) => { if (items.some(i => i.state === 'run' || (i.state === 'wait' && live[i.id]))) { e.preventDefault(); e.returnValue = ''; } });
+    return { items, add, open, close, over, next, count: () => items.filter(i => i.state !== 'failed').length, pending: () => items.length };
+  }
+  // The device keeps the data for good where it may (no eviction when disk runs low).
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (e) {}
+  return { create, outbox, get, set, del, clear, tell, hear };
+})();
+
+/* =========================================================================
    CALGAS SHELL — the parts every CALGAS app shares (source:
    apps-backend/shared/calgas-shell.js; Stock Management carries a copy
    between the CALGAS-SHELL markers, written by shared/sync_stock.py).
@@ -1612,6 +1935,7 @@ const CalgasShell = (function () {
           (photo ? '<button type="button" data-me="nophoto" title="Remove photo" aria-label="Remove photo">' + SVG(I.trash, 15) + '</button>' : '') + '</div>' : '') +
         '</div></div>' +
       (P.items || []).map((it, i) => (it.when && !it.when()) ? '' : '<button type="button" class="me-item" data-me-i="' + i + '">' + SVG(I[it.icon] || I.info) + esc(it.label) + '</button>').join('') +
+      (P.zoom ? '<div class="me-zoom"><span>Text size</span><button type="button" data-me="zoom" data-z="-1" aria-label="Smaller">−</button><button type="button" class="z" data-me="zoom" data-z="0" title="Back to 100%">' + esc(P.zoom.label()) + '</button><button type="button" data-me="zoom" data-z="1" aria-label="Larger">+</button></div>' : '') +
       (P.theme ? '<button type="button" class="me-item" data-me="theme">' + SVG(dark ? I.sun : I.moon) + (dark ? 'Light theme' : 'Dark theme') + '</button>' : '') +
       (P.about ? (typeof P.about === 'function' ? '<button type="button" class="me-item" data-me="about">' + SVG(I.info) + 'About this app</button>'
         : '<a class="me-item" data-me="about" href="' + esc(P.about) + '">' + SVG(I.info) + 'About this app</a>') : '') +
@@ -1705,6 +2029,7 @@ const CalgasShell = (function () {
         const k = b.dataset.me;
         if (k === 'photo') { pickPhoto(); return; }
         if (k === 'nophoto') { removePhoto(); return; }
+        if (k === 'zoom') { P.zoom.step(Number(b.dataset.z)); renderPop(); placePop(); return; }
         if (k === 'theme') { const d = document.documentElement.getAttribute('data-theme') === 'dark'; P.theme(d ? 'light' : 'dark'); renderPop(); return; }
         openPop(false);
         if (k === 'out') P.signOut();
@@ -1762,10 +2087,11 @@ const CalgasShell = (function () {
     const ok = await confirmBox('Clear app data on this device?', 'This signs you out of <b>' + esc(C.name || 'this app') + '</b> here, clears what it keeps on this device (saved lists, settings, the offline copy) and loads it fresh. Your data on the server isn’t touched, and the other CALGAS apps stay as they are.', 'Clear and reload');
     if (!ok) return;
     const pre = C.storeKeys || [C.key];
-    try { Object.keys(localStorage).forEach((k) => { if (pre.some((p) => k.indexOf(p) === 0)) localStorage.removeItem(k); }); } catch (e) {}
-    try { Object.keys(sessionStorage).forEach((k) => { if (pre.some((p) => k.indexOf(p) === 0)) sessionStorage.removeItem(k); }); } catch (e) {}
+    const wipe = () => [() => localStorage, () => sessionStorage].forEach((st) => { try { const o = st(); Object.keys(o).forEach((k) => { if (pre.some((p) => k.indexOf(p) === 0)) o.removeItem(k); }); } catch (e) {} });
+    wipe();
     try { if (window.caches) { const ks = await caches.keys(); await Promise.all(ks.filter((k) => (C.caches || []).some((p) => k.indexOf(p) === 0)).map((k) => caches.delete(k))); } } catch (e) {}
     try { (C.idb || []).forEach((n) => indexedDB.deleteDatabase(n)); } catch (e) {}
+    try { for (const p of (C.syncKeys || [])) { await CalgasSync.clear('data:' + p); await CalgasSync.clear('out:' + p); } } catch (e) {}
     try {
       if (navigator.serviceWorker) {
         const scope = new URL('./', location.href).href;
@@ -1773,6 +2099,7 @@ const CalgasShell = (function () {
         await Promise.all(regs.filter((r) => r.scope === scope).map((r) => r.unregister()));
       }
     } catch (e) {}
+    wipe();   // an answer that came in meanwhile may have kept a list again
     location.replace(location.pathname + '?fresh=' + Date.now());
   }
   function bindAbout(root) {
@@ -1803,6 +2130,248 @@ const CalgasShell = (function () {
   return { init: init, foldNav: foldNav, profile: profile, paintProfile: paint, aboutHtml: aboutHtml, bindAbout: bindAbout, clearData: clearData, setMini: setMini, closeMenu: () => openPop(false) };
 })();
 
+/* =========================================================================
+   CALGAS NAV (22 Dec 2026) — getting around, the same in Stock Management,
+   Orders & Dispatch and Batch Card Tracker (source:
+   apps-backend/shared/calgas-nav.js).
+
+   - The app's name at the top left opens the list of CALGAS apps.
+   - Search (Ctrl K, or /): pages, things to do, and every batch, order, item,
+     indent, dispatch and customer — of all three apps, from the copies kept
+     on this device, so it answers as you type.
+   ========================================================================= */
+const CalgasNav = (function () {
+  'use strict';
+  const SITE = { stock: 'https://calgas.github.io/Stock-Management/', od: 'https://calgas.github.io/Orders-Dispatch/', bct: 'https://calgas.github.io/Batch-Card-Tracker/' };
+  const NAMES = { stock: 'Stock Management', od: 'Orders & Dispatch', bct: 'Batch Card Tracker' };
+  let C = null, pal = null, list = [], idx = 0, others = {}, lastFocus = null;
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const svg = (d, w) => '<svg viewBox="0 0 24 24" width="' + (w || 18) + '" height="' + (w || 18) + '" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
+  const I = {
+    find: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/>', page: '<path d="M5 4h14v16H5z"/><path d="M9 9h6M9 13h6"/>', go: '<path d="M5 12h13"/><path d="m13 6 6 6-6 6"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>', batch: '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 3h6v3H9zM9 11h6M9 15h4"/>', order: '<path d="M4 5h2l2 11h10l2-8H7"/><circle cx="9.5" cy="20" r="1.2"/><circle cx="16.5" cy="20" r="1.2"/>',
+    truck: '<path d="M3 6h11v10H3zM14 10h4l3 3v3h-7z"/><circle cx="7.5" cy="18" r="1.6"/><circle cx="17" cy="18" r="1.6"/>', box: '<path d="M12 3 20 7v10l-8 4-8-4V7z"/><path d="m4 7 8 4 8-4M12 11v10"/>',
+    people: '<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5M16 5.2a3 3 0 0 1 0 5.6M18 14.8c1.9.7 3 2.4 3 5.2"/>', slip: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',
+    trace: '<path d="M4 7V4h3M20 7V4h-3M4 17v3h3M20 17v3h-3M8 8v8M12 8v8M16 8v8"/>', clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/>', caret: '<path d="m7 10 5 5 5-5"/>', tick: '<path d="m5 12 5 5L20 7"/>'
+  };
+  const mac = /Mac|iPhone|iPad/.test(navigator.platform || '');
+  const KEY = mac ? '⌘ K' : 'Ctrl K';
+
+  /* ---------- the apps, from the app's own name ---------- */
+  function switcher() {
+    const brand = document.querySelector(C.brand); if (!brand || brand._cn) return; brand._cn = 1;
+    brand.classList.add('cn-brand'); brand.setAttribute('role', 'button'); brand.tabIndex = 0; brand.setAttribute('aria-haspopup', 'menu'); brand.setAttribute('aria-expanded', 'false'); brand.title = 'Switch app';
+    const car = document.createElement('span'); car.className = 'cn-caret'; car.innerHTML = svg(I.caret, 16); brand.appendChild(car);
+    let pop = null;
+    const close = () => { if (pop) { pop.remove(); pop = null; brand.setAttribute('aria-expanded', 'false'); } };
+    const open = () => {
+      if (pop) { close(); return; }
+      pop = document.createElement('div'); pop.className = 'cn-apps'; pop.setAttribute('role', 'menu');
+      pop.innerHTML = '<div class="cn-apps-h">CALGAS apps</div>' + CalgasApps.list().map((a) => {
+        const here = a.id === C.appId;
+        return '<a role="menuitem" class="cn-app' + (here ? ' is-here' : '') + '" href="' + (here ? '#' : esc(a.url)) + '"' + (/github\.io/.test(a.url) ? '' : ' target="_blank" rel="noopener"') + '><span class="cn-app-i" style="background:' + esc(a.color) + '">' +
+          (a.img ? '<img src="' + esc(a.img) + '" alt="" width="34" height="34" onerror="this.remove()">' : '') + '</span><span class="cn-app-t"><b>' + esc(a.name) + '</b><small>' + esc(here ? 'You are here' : a.category || '') + '</small></span>' + (here ? svg(I.tick, 16) : '') + '</a>';
+      }).join('');
+      document.body.appendChild(pop);
+      const r = brand.getBoundingClientRect(); pop.style.left = Math.max(8, r.left + 8) + 'px'; pop.style.top = Math.round(r.bottom + 6) + 'px';
+      pop.style.maxHeight = (window.innerHeight - r.bottom - 20) + 'px';
+      brand.setAttribute('aria-expanded', 'true');
+      pop.addEventListener('click', (e) => { const a = e.target.closest('.cn-app'); if (a && a.classList.contains('is-here')) e.preventDefault(); if (a) close(); });
+    };
+    brand.addEventListener('click', (e) => { e.stopPropagation(); open(); });
+    brand.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); if (pop) { const f = pop.querySelector('.cn-app:not(.is-here)'); if (f) f.focus(); } } });
+    document.addEventListener('click', (e) => { if (pop && !pop.contains(e.target)) close(); });
+    document.addEventListener('keydown', (e) => {
+      if (!pop) return;
+      if (e.key === 'Escape') { close(); brand.focus(); }
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); const all = Array.from(pop.querySelectorAll('.cn-app')), i = all.indexOf(document.activeElement); all[(i + (e.key === 'ArrowDown' ? 1 : all.length - 1) + all.length) % all.length].focus(); }
+    });
+  }
+
+  /* ---------- what can be found ---------- */
+  const norm = (s) => String(s == null ? '' : s).toUpperCase().replace(/[×*]/g, 'X').replace(/[^A-Z0-9.]+/g, '');
+  const rec = (app, icon, title, sub, tag, hash, more) => ({ app, icon, title: String(title || ''), sub: String(sub || ''), tag, hash, more: more || '' });
+  // One app's records from its parts (the same shape on the device and in the app itself).
+  function products(P) {
+    const by = {}, open = {}, names = {};
+    (P.fg || []).forEach((f) => { names[f.code] = f.name; });
+    (P.orders || []).forEach((o) => { open[o.Order_No] = !/^(Completed|Cancelled|Closed)$/.test(o.Status); });
+    (P.lines || []).forEach((l) => { if (!l.FG_Code || l.Status === 'Cancelled') return; const p = by[l.FG_Code] || (by[l.FG_Code] = { code: l.FG_Code, name: l.Product_Name || names[l.FG_Code] || '', o: {} }); p.o[l.Order_No] = 1; });
+    return Object.keys(by).map((c) => { const n = Object.keys(by[c].o), k = n.filter((x) => open[x]).length; return rec('od', 'box', c, [by[c].name, n.length + (n.length === 1 ? ' order' : ' orders') + (k ? ', ' + k + ' open' : '')].filter(Boolean).join(' · '), 'Product', '#/orders?product=' + encodeURIComponent(c)); });
+  }
+  const READ = {
+    bct: (P) => (P.batches || []).filter((b) => b.Status !== 'Void').map((b) => rec('bct', 'batch', b.Batch_No, [b.Product_Name || b.Part_Code, b.Customer_Name, b.Status === 'Done' ? 'completed' : ''].filter(Boolean).join(' · '), 'Batch', '#/batch/' + encodeURIComponent(b.Batch_No), b.Part_Code)).reverse(),
+    od: (P) => (P.orders || []).map((o) => rec('od', 'order', o.Order_No, [o.Customer_Name, o.Customer_PO && 'PO ' + o.Customer_PO, o.Status !== 'Open' && String(o.Status).toLowerCase()].filter(Boolean).join(' · '), 'Order', '#/order/' + encodeURIComponent(o.Order_No))).reverse()
+      .concat((P.dispatches || []).map((d) => rec('od', 'truck', d.Dispatch_No, [d.Customer_Name, d.Invoice_No, d.Vehicle_No, d.LR_No].filter(Boolean).join(' · '), 'Dispatch', '#/dispatch/' + encodeURIComponent(d.Dispatch_No))).reverse(),
+        (P.customers || []).map((c) => rec('od', 'people', c.Name, [c.Bill_City, c.GSTIN].filter(Boolean).join(' · '), 'Customer', '#/customers'))
+        // A product: every order that has it.
+        , products(P)),
+    stock: (P) => [['fgMaster', 'FG', 'fg'], ['rmMaster', 'RM', 'rm'], ['tradeMaster', 'Trade', 'trade']].reduce((a, k) => a.concat((P[k[0]] || []).filter((r) => !/^(false|no|0)$/i.test(String(r.Active))).map((r) => {
+      const code = r[k[1] + '_Code'] || r.Trade_Code || r.Code; return code ? rec('stock', 'box', code, r[k[1] + '_Name'] || r.Trade_Name || '', k[1] + ' item', '#item=' + k[2] + ':' + encodeURIComponent(code)) : null; }).filter(Boolean)), [])
+      .concat(((P.indents && P.indents.indents) || []).map((i) => rec('stock', 'slip', i.Indent_No, [i.Department, i.Batch_No, i.Status].filter(Boolean).join(' · '), 'Indent', '#notif=' + encodeURIComponent('indent:' + i.Indent_No))).reverse())
+  };
+  function prep(l) { l.forEach((x) => { if (x.k === undefined) { x.t = norm(x.title); x.k = x.t + ' ' + norm(x.sub) + ' ' + norm(x.more); } }); return l; }
+  async function readOthers() {
+    const u = String(C.user() || '').toLowerCase(); if (!u) return;
+    for (const app of Object.keys(READ)) {
+      if (app === C.app) continue;
+      try { const kept = await CalgasSync.get('data:' + app + ':' + u); if (kept && kept.parts) others[app] = prep(READ[app](kept.parts)); } catch (e) {}
+    }
+    if (pal) draw();
+  }
+  function found(l, q, words, n) {
+    const out = [];
+    for (const x of l) {
+      let s = 0;
+      if (x.t === q) s = 100; else if (x.t.indexOf(q) === 0) s = 80; else if (x.t.indexOf(q) > -1) s = 60; else if (words.every((w) => x.k.indexOf(w) > -1)) s = 40; else continue;
+      out.push([s, x]);
+    }
+    return out.sort((a, b) => b[0] - a[0]).slice(0, n).map((y) => y[1]);
+  }
+  const RECENT = () => 'calgas_recent:' + String(C.user() || '').toLowerCase();
+  const recent = () => { try { return JSON.parse(localStorage.getItem(RECENT()) || '[]'); } catch (e) { return []; } };
+  function remember(x) { if (!x.hash) return; try { localStorage.setItem(RECENT(), JSON.stringify([{ app: x.app, icon: x.icon, title: x.title, sub: x.sub, tag: x.tag, hash: x.hash }].concat(recent().filter((r) => !(r.app === x.app && r.hash === x.hash))).slice(0, 7))); } catch (e) {} }
+
+  /* ---------- the search box ---------- */
+  function groups(raw) {
+    const q = norm(raw), words = String(raw).split(/\s+/).map(norm).filter(Boolean);
+    const pages = C.pages().map((p) => Object.assign({ icon: 'page', kind: 'page' }, p)), acts = C.actions().map((a) => Object.assign({ icon: 'plus', kind: 'act' }, a));
+    if (!q) return [['Recent', recent().map((r) => Object.assign({}, r, { icon: r.icon || 'clock' }))], ['Do', acts], ['Go to', pages]].filter((g) => g[1].length);
+    const own = found(prep(READ[C.app](C.parts() || {})), q, words, 7), out = [];
+    prep(pages); prep(acts);
+    const a = found(acts, q, words, 4), p = found(pages, q, words, 5);
+    const own1 = C.app === 'od' && ((C.parts() || {}).batches || []).some((b) => norm(b.Batch_No) === q);
+    const serial = own1 || (/^[A-Z]{1,4}\d{3,}$/.test(q) && !/^CM/.test(q)) ? [rec('od', 'trace', 'Trace ' + q, own1 ? 'Its order, stores receipt and dispatch' : 'Which batch, order and dispatch this serial number is in', 'Trace', '#/trace?' + encodeURIComponent(q))] : [];
+    if (own.length) out.push([NAMES[C.app], own]);
+    Object.keys(READ).forEach((k) => { if (k !== C.app && others[k]) { const r = found(others[k], q, words, 5); if (r.length) out.push([NAMES[k], r]); } });
+    if (a.length) out.push(['Do', a]); if (p.length) out.push(['Go to', p]); if (serial.length) out.push([own1 ? 'Trace' : 'Serial number', serial]);
+    // A page or action named outright comes first.
+    const top = (a.concat(p)).some((x) => x.t.indexOf(q) === 0) && !own.some((x) => x.t.indexOf(q) === 0);
+    return top ? out.filter((g) => g[0] === 'Do' || g[0] === 'Go to').concat(out.filter((g) => g[0] !== 'Do' && g[0] !== 'Go to')) : out;
+  }
+  function draw() {
+    const box = pal.querySelector('.cn-list'), raw = pal.querySelector('input').value, gs = groups(raw);
+    list = []; gs.forEach((g) => g[1].forEach((x) => list.push(x))); idx = Math.min(idx, Math.max(0, list.length - 1));
+    let n = -1;
+    box.innerHTML = list.length ? gs.map((g) => '<div class="cn-g">' + esc(g[0]) + '</div>' + g[1].map((x) => { n++; return '<div class="cn-it' + (n === idx ? ' on' : '') + '" role="option" id="cnIt' + n + '" data-i="' + n + '" aria-selected="' + (n === idx) + '"><span class="cn-ic">' + svg(I[x.icon] || I.page) + '</span><span class="cn-tx"><b>' + esc(x.title) + '</b>' + (x.sub ? '<small>' + esc(x.sub) + '</small>' : '') + '</span>' +
+      (x.tag ? '<em>' + esc(x.tag) + '</em>' : '') + '</div>'; }).join('')).join('')
+      : '<div class="cn-none"><b>Nothing matches “' + esc(raw.trim()) + '”</b><span>Try a batch or order number, a part code, or a customer’s name.</span></div>';
+    pal.querySelector('input').setAttribute('aria-activedescendant', list.length ? 'cnIt' + idx : '');
+  }
+  function move(d) { if (!list.length) return; idx = (idx + d + list.length) % list.length; pal.querySelectorAll('.cn-it').forEach((el, i) => { el.classList.toggle('on', i === idx); el.setAttribute('aria-selected', i === idx); if (i === idx) el.scrollIntoView({ block: 'nearest' }); }); pal.querySelector('input').setAttribute('aria-activedescendant', 'cnIt' + idx); }
+  function pick(i, newTab) {
+    const x = list[i]; if (!x) return;
+    close(true); if (x.kind !== 'act') remember(Object.assign({ app: C.app }, x));
+    if (x.run) { x.run(); return; }
+    const app = x.app || C.app, url = SITE[app] + x.hash;
+    if (newTab) { window.open(url, '_blank', 'noopener'); return; }
+    if (app !== C.app) { location.href = url; return; }
+    C.go(x.hash);
+  }
+  function open(start) {
+    if (pal) return; if (C.blocked && C.blocked()) return;
+    lastFocus = document.activeElement; idx = 0;
+    pal = document.createElement('div'); pal.className = 'cn-pal'; pal.setAttribute('role', 'dialog'); pal.setAttribute('aria-modal', 'true'); pal.setAttribute('aria-label', 'Search');
+    pal.innerHTML = '<div class="cn-box"><div class="cn-in">' + svg(I.find, 20) + '<input type="text" id="cnInput" role="combobox" aria-expanded="true" aria-controls="cnList" autocomplete="off" spellcheck="false" placeholder="' + esc(C.placeholder) + '" aria-label="Search"><kbd>Esc</kbd></div><div class="cn-list" id="cnList" role="listbox"></div>' +
+      '<div class="cn-foot"><span><kbd>↑</kbd><kbd>↓</kbd> choose</span><span><kbd>Enter</kbd> open</span><span><kbd>' + (mac ? '⌘' : 'Ctrl') + '</kbd><kbd>Enter</kbd> new tab</span></div></div>';
+    document.body.appendChild(pal);
+    const inp = pal.querySelector('input'); inp.value = start || '';
+    inp.addEventListener('input', () => { idx = 0; draw(); });
+    pal.addEventListener('mousedown', (e) => { if (e.target === pal) close(); });
+    pal.addEventListener('mousemove', (e) => { const it = e.target.closest('.cn-it'); if (it && Number(it.dataset.i) !== idx) { idx = Number(it.dataset.i); pal.querySelectorAll('.cn-it').forEach((el, i) => el.classList.toggle('on', i === idx)); } });
+    pal.addEventListener('click', (e) => { const it = e.target.closest('.cn-it'); if (it) pick(Number(it.dataset.i), e.ctrlKey || e.metaKey); });
+    pal.addEventListener('keydown', (e) => {
+      e.stopPropagation();
+      if (e.key === 'Escape') { e.preventDefault(); close(); } else if (e.key === 'ArrowDown') { e.preventDefault(); move(1); } else if (e.key === 'ArrowUp') { e.preventDefault(); move(-1); }
+      else if (e.key === 'Enter') { e.preventDefault(); pick(idx, e.ctrlKey || e.metaKey); } else if (e.key === 'Tab') e.preventDefault();
+    });
+    draw(); inp.focus(); readOthers();
+  }
+  function close(quiet) { if (!pal) return; pal.remove(); pal = null; if (!quiet && lastFocus && lastFocus.isConnected) try { lastFocus.focus(); } catch (e) {} }
+  function button() {
+    const host = document.querySelector(C.searchHost); if (!host || document.getElementById('cnSearch')) return;
+    const b = document.createElement('button'); b.type = 'button'; b.id = 'cnSearch'; b.className = 'cn-search'; b.setAttribute('aria-label', 'Search or jump to'); b.setAttribute('aria-keyshortcuts', 'Control+K');
+    b.innerHTML = svg(I.find) + '<span>' + esc(C.placeholder) + '</span><kbd>' + KEY + '</kbd>';
+    b.addEventListener('click', () => open());
+    if (C.before) host.insertBefore(b, host.querySelector(C.before)); else host.prepend(b);
+  }
+  // app, appId (in the CALGAS Apps list), brand, searchHost, before, placeholder,
+  // user(), parts(), pages(), actions(), go(hash), blocked()
+  function init(cfg) {
+    C = Object.assign({ pages: () => [], actions: () => [], parts: () => ({}), placeholder: 'Search or jump to' }, cfg);
+    document.body.classList.add('has-cn');
+    switcher(); button();
+    document.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && String(e.key).toLowerCase() === 'k') { e.preventDefault(); if (pal) close(); else open(); return; }
+      if (e.key === '/' && !pal && !/INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName || '') && !(document.activeElement || {}).isContentEditable) { e.preventDefault(); open(); }
+    });
+  }
+  return { init, open, close: () => close() };
+})();
+
+/* =========================================================================
+   CALGAS CODES (22 Dec 2026) — a part code that isn't there yet (source:
+   apps-backend/shared/calgas-codes.js; in Orders & Dispatch and Batch Card
+   Tracker). Where a part code is picked and nothing matches, one button opens
+   Stock Management → Part codes → New FG code with what was typed filled in.
+   Once the code is made there, it is in every list within seconds, and the
+   form it was asked from has it filled in.
+   ========================================================================= */
+const CalgasCodes = (function () {
+  const STOCK = 'https://calgas.github.io/Stock-Management/';
+  let C = { app: '', codes: () => ({}), toast: () => {} }, ask = null, seen = null;
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const norm = (s) => String(s || '').toUpperCase().replace(/[×*]/g, 'X').replace(/[^A-Z0-9.]+/g, '');
+  // "3x154 cyl" finds "3 X 154 MFD CYL HD": every word, anywhere, spaces or not.
+  function matches(text, q) {
+    const t = norm(text), words = String(q || '').split(/[\s,;·|]+/).map(norm).filter(Boolean);
+    return !words.length || words.every((w) => t.indexOf(w) > -1) || t.indexOf(norm(q)) > -1;
+  }
+  function button(typed, id) { return '<button type="button" class="sug-make" data-newcode="' + esc(id || '') + '"><b>+ Create this part code</b><small>Opens Stock Management with “' + esc(typed) + '” filled in</small></button>'; }
+  function none(typed, id) { return '<div class="sug-none">No part code matches “' + esc(typed) + '”.</div>' + button(typed, id); }
+  function open(input) {
+    const typed = input ? input.value.trim() : '';
+    ask = { id: 'n' + Date.now().toString(36), input };
+    window.open(STOCK + '#newcode=fg&q=' + encodeURIComponent(typed) + '&from=' + C.app + '&ret=' + ask.id, '_blank');
+  }
+  function fill(input, code) {
+    input.value = code;
+    ['input', 'change'].forEach((t) => input.dispatchEvent(new Event(t, { bubbles: true })));
+    if (C.close) C.close();
+    const f = input.closest('.field') || input.parentNode; f.classList.add('just-filled'); setTimeout(() => f.classList.remove('just-filled'), 2600);
+  }
+  // Codes that just arrived: the one asked for from a form goes into it; else,
+  // while a part code is being looked for, the new ones are offered under it.
+  function arrived() {
+    const now = C.codes(), was = seen; seen = now;
+    if (!was) return;
+    const fresh = Object.keys(now).filter((k) => !(k in was));
+    if (!fresh.length || fresh.length > 20) return;
+    if (ask && ask.made && now[ask.made.toUpperCase()] !== undefined && ask.input && ask.input.isConnected) {
+      const code = ask.made, input = ask.input; ask = null;
+      fill(input, code); C.toast(code + ' is made and filled in here.'); return;
+    }
+    const open_ = Array.from(document.querySelectorAll('input[data-fg]')).filter((i) => i.isConnected && !i.readOnly && !(i.value.trim().toUpperCase() in now) && (i.value.trim() || i === document.activeElement));
+    if (open_.length) {
+      const input = open_[0], f = input.closest('.field') || input.parentNode; let box = f.querySelector('.code-new');
+      if (!box) { box = document.createElement('div'); box.className = 'code-new'; f.appendChild(box); }
+      box.innerHTML = '<span>Just added:</span> ' + fresh.slice(0, 3).map((k) => '<button type="button" data-usecode="' + esc(k) + '"><b>' + esc(k) + '</b> ' + esc(now[k]) + '</button>').join(' ');
+      box.onclick = (e) => { const b = e.target.closest('[data-usecode]'); if (b) { fill(input, b.dataset.usecode); box.remove(); } };
+    } else if (fresh.length === 1) C.toast('New part code: ' + fresh[0] + (now[fresh[0]] ? ' — ' + now[fresh[0]] : ''));
+  }
+  function init(cfg) {
+    C = Object.assign(C, cfg);
+    CalgasSync.hear((m) => { if (m.newCode && ask && m.newCode.ret === ask.id && m.newCode.state === 'made') { ask.made = m.newCode.code; if (C.codes()[ask.made.toUpperCase()] !== undefined) { const i = ask.input, c = ask.made; ask = null; if (i && i.isConnected) { fill(i, c); C.toast(c + ' is made and filled in here.'); } } } });
+    document.addEventListener('mousedown', (e) => { if (e.target.closest && e.target.closest('[data-newcode]')) e.preventDefault(); });
+    document.addEventListener('click', (e) => {
+      const b = e.target.closest && e.target.closest('[data-newcode]'); if (!b) return;
+      e.preventDefault();
+      open((b.dataset.newcode && document.getElementById(b.dataset.newcode)) || (C.current && C.current()) || null);
+    });
+  }
+  return { init, arrived, matches, none, button, open, reset: () => { seen = null; } };
+})();
+
 'use strict';
 /* =========================================================================
    BATCH CARD TRACKER — web app
@@ -1812,7 +2381,7 @@ const CalgasShell = (function () {
    behind the figures already on screen.
    ========================================================================= */
 
-const APP_VERSION = '1.11.2';
+const APP_VERSION = '1.12.0';
 const BCT_API_URL = 'https://script.google.com/macros/s/AKfycbxdCU4dK92I_Q5mlzhp9cEw_efeX5bVfkfLfqbNf_5eDpyj1RljUh0WqO-Y5-t3RhNZ/exec';
 const STOCK_API_URL = 'https://script.google.com/macros/s/AKfycbzs_aW0G-NvVvs-_Yk41d4esq1lkKVBTzQEQTrbbIKe7kQfoYdXD3cuhd6Wt2UQ6MU0/exec';
 const APP_URL = 'https://calgas.github.io/Batch-Card-Tracker/';
@@ -1877,7 +2446,7 @@ function toast(msg, kind) {
 }
 
 /* ---------- requests ---------- */
-const TIMEOUTS = { sendFeedback: 120000, uploadMedia: 90000, makeBatchPdf: 150000, exportWorkbook: 150000, getBootstrap: 60000, getMedia: 45000 };
+const TIMEOUTS = { sendFeedback: 120000, uploadMedia: 90000, makeBatchPdf: 150000, exportWorkbook: 150000, getSync: 60000, getBootstrap: 60000, getMedia: 45000 };
 function setSync(state, text) {
   const el = $('#sync'); if (!el) return;
   el.classList.toggle('busy', state === 'busy'); el.classList.toggle('off', state === 'off');
@@ -1886,18 +2455,21 @@ function setSync(state, text) {
   $('#syncText').textContent = text;
   syncPanelRefresh();
 }
-function syncIdle() { setSync(navigator.onLine === false ? 'off' : '', navigator.onLine === false ? 'Offline' : (S.lastSync ? 'Updated ' + ago(S.lastSync) : 'Up to date')); }
+function syncIdle() {
+  const off = navigator.onLine === false, n = typeof OUT !== 'undefined' ? OUT.count() : 0;
+  setSync(off ? 'off' : n ? 'busy' : '', off ? (n ? 'Offline · ' + n + ' to send' : 'Offline') : n ? 'Saving ' + n + '…' : S.lastSync && Date.now() - S.lastSync > 60000 ? 'Updated ' + ago(S.lastSync) : 'Live');
+}
 /* ---------- what "Syncing…" is doing (web 1.5.6) ----------
    Tap the pill: every request to the server while it runs, in plain words,
    with how long it has taken, and the last few that finished (a tick, or why
    it failed). Quiet background checks that went fine aren't kept. */
 const SYNC = { running: [], done: [], timer: null };
-const SYNC_QUIET = { getNotifications: 1, version: 1, getMedia: 1 };
+const SYNC_QUIET = { getSync: 1, getNotifications: 1, version: 1, getMedia: 1 };
 function syncLabel(action, p) {
   const no = v => v ? ' ' + v : '';
   const st = k => { const s = k && typeof stageByKey === 'function' ? stageByKey(k) : null; return s ? s.name : (k || ''); };
   switch (action) {
-    case 'getBootstrap': return 'Loading batches and cards';
+    case 'getSync': return 'Checking for changes';
     case 'getBatch': return 'Loading batch' + no(p.batchNo);
     case 'getFgCatalog': return 'Loading the FG item list';
     case 'getMedia': return 'Loading a photo';
@@ -1982,9 +2554,11 @@ function wireSync() {
 async function post(url, action, params, timeout) {
   const ctl = new AbortController();
   const t = setTimeout(() => ctl.abort(), timeout || 30000);
-  const job = syncStart(action, params);
+  // The check for changes every few seconds goes on quietly: the pill is for saves.
+  const quiet = action === 'getSync' && !!S.D && !(params && params.fresh);
+  const job = quiet ? null : syncStart(action, params);
   let ok = false, failed = '';
-  S.inflight++; setSync('busy', 'Syncing…');
+  if (!quiet) { S.inflight++; setSync('busy', /^get/.test(action) ? 'Loading…' : 'Saving…'); }
   try {
     const body = Object.assign({ action }, params || {});
     if (S.session && !body.token && action !== 'login') body.token = S.session.token;
@@ -2005,8 +2579,8 @@ async function post(url, action, params, timeout) {
     ok = true;
     return json.data;
   } catch (e) { failed = e && e.message; throw e; } finally {
-    clearTimeout(t); S.inflight = Math.max(0, S.inflight - 1);
-    syncEnd(job, ok, failed);
+    clearTimeout(t);
+    if (!quiet) { S.inflight = Math.max(0, S.inflight - 1); syncEnd(job, ok, failed); }
     if (!S.inflight) syncIdle();
   }
 }
@@ -2018,7 +2592,13 @@ async function api(action, params, opts) {
   const tries = read || (params && params.clientTxnId) || opts.retry ? 3 : 1;
   let last;
   for (let i = 0; i < tries; i++) {
-    try { return await post(BCT_API_URL, action, params, TIMEOUTS[action]); }
+    try {
+      const d = await post(BCT_API_URL, action, params, TIMEOUTS[action]);
+      // Anything saved: answers asked for before this are out of date, and the
+      // other CALGAS tabs on this device look at once.
+      if (!read && !NOT_A_SAVE[action]) LIVE.wrote();
+      return d;
+    }
     catch (err) {
       last = err;
       if (err.code === 'SESSION') { sessionEnded(err.message); throw err; }
@@ -2029,12 +2609,14 @@ async function api(action, params, opts) {
   if (!read && last && last.network) last.message += ' It may have been saved — check before entering it again.';
   throw last;
 }
+const NOT_A_SAVE = { uploadMedia: 1, sendPendingAlerts: 1, sendFeedback: 1, exportWorkbook: 1, markNotificationsRead: 1, dismissNotifications: 1, savePushSubscription: 1, removePushSubscription: 1, testPush: 1, makeBatchPdf: 1 };
 function stockApi(action, params, timeout) { return post(STOCK_API_URL, action, params, timeout || 45000); }
 
 /* ---------- session ---------- */
 function sessionEnded(msg) {
   if (!S.session) return;
   S.session = null; store(SESSION_KEY);
+  LIVE.stop(); OUT.close();
   stopNotifications();
   closeAllModals();
   showLogin(msg || 'Your sign-in has ended — please sign in again.');
@@ -2062,7 +2644,9 @@ async function doLogin(e) {
   finally { btn.disabled = false; btn.textContent = 'Sign in'; }
 }
 async function signOut() {
+  if (OUT.count()) { toast('Still saving ' + plural(OUT.count(), 'entry', 'entries') + '. Sign out once that is done.', true); return; }
   if (!await confirmBox('Sign out of Batch Card Tracker on this device?', { title: 'Sign out', ok: 'Sign out' })) return;
+  LIVE.stop(); OUT.close();
   await releasePushForSignOut();
   stopNotifications();
   const token = S.session && S.session.token;
@@ -2083,7 +2667,44 @@ function setSplash(p, msg) {
 function hideSplash() { const s = $('#splash'); setSplash(100, 'Ready'); s.classList.add('fade'); setTimeout(() => s.classList.add('hidden'), 380); }
 
 /* ---------- data ---------- */
-function cacheKey() { return 'bct_cache:' + (S.session && S.session.username); }
+// Kept in step with the server by shared/calgas-sync.js (1.12.0): the parts
+// that changed arrive every few seconds; what this device is still saving is
+// laid over them, so it shows as done from the moment it was entered.
+function myKey() { return S.session ? 'bct:' + String(S.session.username).toLowerCase() : ''; }
+const LIVE = CalgasSync.create({
+  app: 'bct', key: myKey, ask: (p) => api('getSync', p),
+  busy: () => S.inflight > 0 || OUT.count() > 0,
+  took: (names, r) => {
+    S.lastSync = Date.now(); if (r && r.version) S.version = r.version;
+    if (!names.length) { syncIdle(); return; }
+    if (names.indexOf('bell') > -1) takeBell();
+    if (names.length === 1 && names[0] === 'bell') return;
+    compose(); repaint(names);
+    if (names.indexOf('fg') > -1) CalgasCodes.arrived();
+  }
+});
+function rows_(k) { const P = LIVE.parts(); return P[k] || (P[k] = []); }
+function compose() {
+  const P = LIVE.parts(); if (!P.base || !P.stages) return false;
+  const D = Object.assign({ version: S.version }, P.base, { stages: P.stages, batches: P.batches || [], days: P.days || [], lists: P.lists || {}, films: P.films || [], products: P.products || [],
+    names: P.names || {}, orders: P.orders || { lines: [], receipts: {}, linked: false }, cards: {} });
+  P.stages.forEach(st => { D.cards[st.key] = P['card:' + st.key] || []; });
+  S.fgCatalog = P.fg || [];
+  S.D = D;
+  if (OUT.count()) { D.batches = D.batches.slice(); D.days = D.days.slice(); Object.keys(D.cards).forEach(k => { D.cards[k] = D.cards[k].slice(); }); OUT.over(D); }
+  applyData(D);
+  return true;
+}
+// Drawn again when something changed, but never under someone's hands: with a
+// form open or a box in use on the page it waits until that is done.
+function handsOn() { const a = document.activeElement; return layers().length > 0 || (a && $('#content').contains(a) && /INPUT|TEXTAREA|SELECT/.test(a.tagName)); }
+function repaint(names) {
+  document.dispatchEvent(new CustomEvent('calgas-data', { detail: { names: names || [] } }));
+  if (handsOn()) { S._stale = true; renderNav(); syncIdle(); return; }
+  S._stale = false; render(); syncIdle();
+}
+function catchUp() { if (S._stale && S.D && !handsOn()) { S._stale = false; render(); } }
+document.addEventListener('focusout', () => setTimeout(catchUp, 250));
 // Row IDs are text here, always (1.11.2). An ID that happens to be all digits
 // (6096417391) comes back from the sheet as a number, and a button's data-id
 // is text, so "Sign" on that day found nothing and did nothing.
@@ -2094,7 +2715,7 @@ function textAllIds(D) {
   Object.values(D.lists || {}).forEach(l => { if (Array.isArray(l) && l.length && typeof l[0] === 'object') textIds(l); });
   return D;
 }
-function applyData(D, from) {
+function applyData(D) {
   S.D = textAllIds(D);
   S.cardsBy = {}; S.batchBy = {}; S.daysBy = {}; S._flow = {};
   D.batches.forEach(b => { S.batchBy[b.Batch_No] = b; S.cardsBy[b.Batch_No] = {}; });
@@ -2103,26 +2724,19 @@ function applyData(D, from) {
   D.days = D.days || [];
   D.days.forEach(d => { if (d.Status === 'Void') return; const x = S.daysBy[d.Batch_No] = S.daysBy[d.Batch_No] || {}; (x[d.Stage] = x[d.Stage] || []).push(d); });
   Object.values(S.daysBy).forEach(x => Object.values(x).forEach(l => l.sort((a, b) => String(a.Work_Date).localeCompare(String(b.Work_Date)) || num(a.Recorded_At) - num(b.Recorded_At))));
-  if (from !== 'cache') { S.lastSync = Date.now(); S.ordersAt = S.lastSync; store(cacheKey(), JSON.stringify({ at: S.lastSync, v: APP_VERSION, D })); }
 }
-// The open orders from Orders & Dispatch, fetched on their own (1.6.2) so a
-// new batch can be made for an order entered a moment ago. force: even if
-// they came less than 20 s ago.
-async function freshOrders(force) {
-  if (!force && S.ordersAt && Date.now() - S.ordersAt < 20000) return false;
-  const d = await api('getOrders', {});
-  if (!d || !d.linked) return false;
-  S.D.orders = d; S.ordersAt = Date.now();
-  return true;
-}
+// The latest from the other apps, now: an order entered a moment ago in Orders
+// & Dispatch, a part code just made in Stock Management.
+async function freshOrders() { await LIVE.sync({ nudge: 1 }); return !!(S.D.orders && S.D.orders.linked); }
 let loadDepth = 0;
 function topLoad(on) { loadDepth = Math.max(0, loadDepth + (on ? 1 : -1)); const t = document.getElementById('topLoad'); if (t) t.classList.toggle('hidden', !loadDepth); }
 async function refresh(quiet) {
   try {
-    const D = await api('getBootstrap', {});
-    applyData(D, 'server');
-    renderNav(); render();
+    await LIVE.sync({ nudge: 1 });
     if (!quiet) toast('Up to date', 'ok');
+    // The Refresh button also has the server read every sheet again behind
+    // this, for a row deleted by hand (nothing tells it about those).
+    if (!quiet && Date.now() - (S.freshAt || 0) > 120000) { S.freshAt = Date.now(); LIVE.sync({ fresh: 1, quiet: 1 }).catch(() => {}); }
   } catch (e) { if (e.code !== 'SESSION') { if (!quiet) toast(e.message, true); syncIdle(); } }
 }
 function stages() { return S.D ? S.D.stages : []; }
@@ -2405,7 +3019,7 @@ function layers() { return $$('.modal-bg').concat($('#lightbox') ? [$('#lightbox
 function topLayer() { return layers().pop() || null; }
 function layerDepth() { return (history.state && history.state.bctLayer) || 0; }
 function backCloses() { try { history.pushState({ bctLayer: layers().length }, '', location.href); } catch (e) {} }
-function layerClosed() { if (layerDepth() > layers().length) S._deadBack = true; }
+function layerClosed() { if (layerDepth() > layers().length) S._deadBack = true; setTimeout(catchUp, 0); }
 window.addEventListener('popstate', () => {
   const d = layerDepth();
   if (layers().length > d) {
@@ -2525,8 +3139,11 @@ function renderNav() {
     link('#/more', 'more', 'More', ['more', 'apps', 'about', 'feedback', 'dropdowns', 'rejects'].indexOf(r.page) > -1, '', false, 'phone-only');
   $('#nav').innerHTML = html;
 }
+// crumb: where this page belongs, linked when it is a page of its own.
+const CRUMB = { Batch: ['Batches', '#/batches'], Production: ['', ''], Quality: ['', ''], More: ['', ''], Manage: ['', ''], 'Batch Card Tracker': ['', ''] };
 function setTitle(crumb, title) {
-  $('#crumb').textContent = crumb || ''; $('#pageTitle').textContent = title; $('#pageTitlePhone').textContent = title;
+  const c = /^Stage \d/.test(crumb || '') ? [crumb + ' of 8', ''] : CRUMB[crumb] || [crumb || '', ''];
+  $('#crumb').innerHTML = c[1] ? `<a href="${c[1]}">${esc(c[0])}</a>` : esc(c[0]); $('#pageTitle').textContent = title; $('#pageTitlePhone').textContent = title;
   document.title = title + ' · Batch Card Tracker';
 }
 function render() {
@@ -2535,26 +3152,24 @@ function render() {
   if (S.route.page === 'new') {
     // From Orders & Dispatch: "Open batch" for an order line.
     const q = new URLSearchParams(location.hash.split('?')[1] || '');
-    const line = ((S.D.orders && S.D.orders.lines) || []).find(l => l.lineId === q.get('line'));
-    const want = line ? String(line.fgCode).toUpperCase() : '';
-    const prod = line ? S.D.products.find(p => String(p.Stock_FG_Code || '').toUpperCase() === want) || S.D.products.find(p => String(p.Part_Code).toUpperCase() === want) : null;
-    history.replaceState(null, '', '#/batches');
+    history.replaceState(history.state, '', '#/batches');
     S.route = parseRoute();
     setTimeout(async () => {
       if (!S.D.can.create) { toast('You don’t have access to create batches.', true); return; }
-      // An order made after this app last loaded isn't in its copy yet: ask
-      // Orders & Dispatch for the open orders first (1.6.2).
-      if (q.get('line') && !line) {
-        toast('Getting the latest orders…'); topLoad(true);
-        try { await freshOrders(true); } catch (e) {} finally { topLoad(false); }
-        const l2 = ((S.D.orders && S.D.orders.lines) || []).find(l => l.lineId === q.get('line'));
-        if (!l2) { toast('That order line isn’t open any more.', true); return openBatchForm(null, {}); }
-        const w2 = String(l2.fgCode).toUpperCase();
-        const p2 = S.D.products.find(p => String(p.Stock_FG_Code || '').toUpperCase() === w2) || S.D.products.find(p => String(p.Part_Code).toUpperCase() === w2);
-        return openBatchForm(null, { part: p2 ? p2.Part_Code : l2.fgCode, line: l2.lineId });
+      const want = q.get('line') || '', code = (q.get('code') || '').toUpperCase();
+      const lineNow = () => ((S.D.orders && S.D.orders.lines) || []).find(l => l.lineId === want);
+      const known = (c) => S.D.products.some(p => String(p.Part_Code).toUpperCase() === c || String(p.Stock_FG_Code || '').toUpperCase() === c) || (S.fgCatalog || []).some(x => String(x[0]).toUpperCase() === c);
+      // From Orders & Dispatch ("Open batch") or Stock Management ("Open new
+      // batch" on a code just made): it may be newer than this app's copy.
+      if ((want && !lineNow()) || (code && !known(code))) {
+        topLoad(true); try { await LIVE.sync({ nudge: 1 }); } catch (e) {} finally { topLoad(false); }
       }
+      const line = want ? lineNow() : null;
+      if (want && !line) { toast('That order line isn’t open any more.', true); return openBatchForm(null, {}); }
+      const c = line ? String(line.fgCode).toUpperCase() : code;
+      const prod = c ? S.D.products.find(p => String(p.Stock_FG_Code || '').toUpperCase() === c) || S.D.products.find(p => String(p.Part_Code).toUpperCase() === c) : null;
       // A product not in Products yet comes from the Stock FG list when the batch is saved.
-      openBatchForm(null, { part: prod ? prod.Part_Code : line ? line.fgCode : '', line: line ? line.lineId : '' });
+      openBatchForm(null, { part: prod ? prod.Part_Code : line ? line.fgCode : code, line: line ? line.lineId : '' });
     }, 60);
   }
   renderNav();
@@ -2583,22 +3198,6 @@ const afterRender = {};
 afterRender.about = () => CalgasShell.bindAbout($('#content'));
 
 /* ---------- search ---------- */
-function searchMatches(q) {
-  q = q.trim().toLowerCase();
-  if (!q) return [];
-  return S.D.batches.filter(b => [b.Batch_No, b.Part_Code, b.Product_Name, b.Customer_Name].join(' ').toLowerCase().indexOf(q) > -1)
-    .sort((a, b) => (info(a).open === info(b).open ? String(b.Batch_No).localeCompare(String(a.Batch_No)) : info(a).open ? -1 : 1)).slice(0, 12);
-}
-function renderSearch() {
-  const q = $('#searchInput').value, pop = $('#searchPop');
-  const list = searchMatches(q);
-  if (!q.trim()) { pop.classList.add('hidden'); return; }
-  pop.innerHTML = list.length ? list.map((b, i) => `<button data-b="${esc(b.Batch_No)}" class="${i === 0 ? 'sel' : ''}">${batchThumb(b, 'sm')}<span style="flex:1;min-width:0"><b class="mono">${esc(b.Batch_No)}</b>
-      <small class="muted" style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(b.Product_Name || b.Part_Code)} · ${esc(b.Customer_Name || '')}</small></span>${statusBadge(b)}</button>`).join('')
-    : '<div class="empty" style="padding:16px">No batch matches.</div>';
-  pop.classList.remove('hidden');
-  hydrateProxyImages(pop);
-}
 function batchThumb(b, size) {
   const w = cardOf(b.Batch_No, 'WIN');
   const id = w && (w.Photo_1 || w.Photo_2);
@@ -2608,21 +3207,17 @@ function batchThumb(b, size) {
 /* ---------- start ---------- */
 async function start() {
   setSplash(20, 'Loading your batch cards…');
-  const cached = load(cacheKey(), true);
-  if (cached && cached.D && Date.now() - cached.at < 7 * DAY) {
-    applyData(cached.D, 'cache');
-    S.lastSync = cached.at;
-    enterApp();
-    refresh(true);
-    return;
-  }
-  const t = setInterval(() => setSplash(Math.min(88, splashPct + 3)), 350);
+  store('bct_cache:' + S.session.username);     // the copy kept before 1.12.0
+  const kept = await LIVE.open();
+  await OUT.open();
+  if (kept && compose()) { CalgasCodes.arrived(); S.lastSync = LIVE.state.at; takeBell(); enterApp(); LIVE.start(); LIVE.sync({ quiet: 1, nudge: 1 }); return; }
+  const t = setInterval(() => setSplash(Math.min(88, splashPct + 3)), 200);
   try {
-    const D = await api('getBootstrap', {});
+    await LIVE.sync({});
     clearInterval(t);
+    if (!S.D) throw new Error('The batch cards couldn’t be loaded. Try again.');
     setSplash(95, 'Almost there…');
-    applyData(D, 'server');
-    enterApp();
+    CalgasCodes.arrived(); takeBell(); enterApp(); LIVE.start();
   } catch (e) {
     clearInterval(t);
     if (e.code !== 'SESSION') showLogin(e.message + ' (you are still signed in — try again).');
@@ -2637,7 +3232,7 @@ function enterApp() {
   $('#meAvatar').textContent = initials(me.name || me.username);
   // The profile button at the right of the top bar, with the photo (shared/calgas-shell.js).
   CalgasShell.profile({ host: '.topbar', user: () => { const m = S.D.me || {}; return { name: m.name || m.username, username: m.username, role: [m.role, m.department].filter(Boolean).join(' · ') }; },
-    photo: { load: () => stockApi('getMyPhoto', {}), save: (p) => stockApi('setMyPhoto', { photo: p }) }, photoKey: 'calgas_photo:', avatarEls: ['#meAvatar'], theme: setTheme, about: '#/about', signOut: () => signOut() });
+    photo: { load: () => stockApi('getMyPhoto', {}), save: (p) => stockApi('setMyPhoto', { photo: p }) }, photoKey: 'calgas_photo:', avatarEls: ['#meAvatar'], theme: setTheme, zoom: { label: () => Math.round(currentZoom() * 100) + '%', step: stepZoom }, about: '#/about', signOut: () => signOut() });
   render();
   hideSplash();
   syncIdle();
@@ -2661,16 +3256,7 @@ function wire() {
   $('#backBtn').addEventListener('click', () => { if (history.length > 1) history.back(); else go('#/batches'); });
   $('#newBatchBtn').addEventListener('click', () => openBatchForm());
   $('#scanBtn').addEventListener('click', openScan);
-  const si = $('#searchInput');
-  si.addEventListener('input', debounce(renderSearch, 80));
-  si.addEventListener('keydown', e => {
-    if (e.key === 'Enter') { const first = $('#searchPop button'); if (first) { go('#/batch/' + first.dataset.b); si.value = ''; renderSearch(); si.blur(); } }
-    if (e.key === 'Escape') { si.value = ''; renderSearch(); si.blur(); }
-  });
-  $('#searchPop').addEventListener('click', e => { const b = e.target.closest('[data-b]'); if (b) { go('#/batch/' + b.dataset.b); si.value = ''; renderSearch(); } });
-  document.addEventListener('click', e => { if (!e.target.closest('#searchBox')) $('#searchPop').classList.add('hidden'); });
   document.addEventListener('keydown', e => {
-    if (e.key === '/' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) { e.preventDefault(); si.focus(); }
     if (e.key === 'Escape') { const l = topLayer(); if (l && !(l._isForm && l._isForm())) { if (l._close) l._close(); else l.remove(); } }
   });
   window.addEventListener('hashchange', render);
@@ -2682,9 +3268,7 @@ function wire() {
   pullToRefresh($('#content'));
   window.addEventListener('online', syncIdle); window.addEventListener('offline', syncIdle);
   wireSync();
-  setInterval(() => { if (S.session && S.D && document.visibilityState === 'visible' && !S.inflight && !$('.modal-bg') && Date.now() - S.lastSync > 120000) refresh(true); }, 30000);
   setInterval(() => { if (!S.inflight) syncIdle(); }, 30000);
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && S.D && Date.now() - S.lastSync > 60000 && !$('.modal-bg')) refresh(true); });
 }
 
 const ACT = {};
@@ -2768,13 +3352,13 @@ function sugPanel() {
 function sugOpen(input, showAll) {
   if (input.readOnly || input.disabled) return;
   const opts = sugOptions(input), joins = input.dataset.new, typed = input.value.trim();
-  if (!opts.length && !(joins && typed)) { sugClose(); return; }
+  if (!opts.length && !(joins && typed) && !(input.dataset.fg !== undefined && typed)) { sugClose(); return; }
   SUG.input = input;
   const q = typed.toUpperCase();
   const exact = opts.findIndex(o => o.v.toUpperCase() === q);
   let list = opts;
   if (q && !showAll && exact < 0) {
-    list = opts.filter(o => (o.v + ' ' + o.t).toUpperCase().indexOf(q) > -1);
+    list = opts.filter(o => CalgasCodes.matches(o.v + ' ' + o.t, q));
     list.sort((a, b) => (a.v.toUpperCase().indexOf(q) === 0 ? 0 : 1) - (b.v.toUpperCase().indexOf(q) === 0 ? 0 : 1));
   }
   let items = list.slice(0, 400);
@@ -2784,12 +3368,18 @@ function sugOpen(input, showAll) {
   const p = sugPanel();
   p.innerHTML = SUG.items.length
     ? SUG.items.map((o, i) => `<div class="sug-it${o.isNew ? ' sug-new' : ''}${i === SUG.idx ? ' on' : ''}" role="option" id="sugOpt${i}" data-i="${i}" aria-selected="${i === SUG.idx}"><b>${o.isNew ? '+ “' + esc(o.v) + '”' : esc(o.v)}</b>${o.t ? `<small>${esc(o.t)}</small>` : ''}</div>`).join('')
-    : '<div class="sug-none">Nothing matches “' + esc(typed) + '”.</div>';
+    : input.dataset.fg !== undefined ? CalgasCodes.none(typed, input.id) : '<div class="sug-none">Nothing matches “' + esc(typed) + '”.</div>';
+  // Nothing found: a code made a moment ago may not have arrived yet, so ask now.
+  if (!SUG.items.length && input.dataset.fg !== undefined) sugAskAgain(typed);
   p.style.display = 'block';
   input.setAttribute('aria-expanded', 'true');
   sugPlace();
   sugShow();
 }
+let sugAsked = 0;
+function sugAskAgain() { if (Date.now() - sugAsked < 4000) return; sugAsked = Date.now(); LIVE.sync({ quiet: 1, nudge: 1 }); }
+// The list grew while it was open (a new part code): show it.
+document.addEventListener('calgas-data', e => { if (sugIsOpen() && SUG.input.dataset.fg !== undefined && e.detail.names.indexOf('fg') > -1) setTimeout(() => { if (sugIsOpen()) sugOpen(SUG.input); }, 30); });
 function sugClose() {
   if (SUG.panel) SUG.panel.style.display = 'none';
   if (SUG.input) SUG.input.setAttribute('aria-expanded', 'false');
@@ -2885,16 +3475,17 @@ function pushSupported() { return 'serviceWorker' in navigator && 'PushManager' 
 function isIos() { return /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
 function isStandalone() { return (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; }
 
+// The bell comes with the check for changes (1.12.0).
+function takeBell() {
+  const d = LIVE.parts().bell; if (!d) return;
+  const f = notifFresh((d.items || []).map(n => Object.assign({}, n)), d.unread || 0, NOTIF);
+  NOTIF.items = f.items; NOTIF.unread = f.unread; NOTIF.loadedAt = Date.now();
+  syncNotifBadge();
+  if (notifOpen()) renderNotifPanel();
+}
 function loadNotifications(quiet) {
   if (!S.session) return Promise.resolve();
-  if (NOTIF.loading) return NOTIF.loading;
-  NOTIF.loading = api('getNotifications', { limit: 40 }).then(d => {
-    const f = notifFresh(d.items || [], d.unread || 0, NOTIF);
-    NOTIF.items = f.items; NOTIF.unread = f.unread; NOTIF.loadedAt = Date.now();
-    syncNotifBadge();
-    if (notifOpen()) renderNotifPanel();
-  }).catch(e => { if (!quiet && e.code !== 'SESSION') toast(e.message, true); }).finally(() => { NOTIF.loading = null; });
-  return NOTIF.loading;
+  return LIVE.sync({ quiet: 1 }).then(takeBell).catch(e => { if (!quiet && e.code !== 'SESSION') toast(e.message, true); });
 }
 // A refresh already on its way when ✕, Clear all or Mark all read was pressed
 // would bring the old list back (Dec 2026): for two minutes, what was just
@@ -2989,7 +3580,7 @@ function openNotifLink(link) {
   if (layers().some(l => l._dirty && l._isForm && l._isForm())) { toast('Save or cancel the open form first.'); return; }
   closeAllModals();
   go(link);
-  refresh(true);
+  LIVE.sync({ quiet: 1, nudge: 1 });
 }
 async function onNotifPanelClick(e) {
   const x = e.target.closest('[data-nx]');
@@ -3104,14 +3695,10 @@ async function releasePushForSignOut() {
 }
 function startNotifications() {
   if (!S.session) return;
-  syncNotifBadge();
-  loadNotifications(true);
+  takeBell();
   if (pushSupported()) checkPush();
-  clearInterval(NOTIF.timer);
-  NOTIF.timer = setInterval(() => { if (S.session && document.visibilityState === 'visible') loadNotifications(true); }, 60000);
 }
 function stopNotifications() {
-  clearInterval(NOTIF.timer); NOTIF.timer = null;
   NOTIF.items = []; NOTIF.unread = 0; NOTIF.loadedAt = 0;
   PUSH.on = false; PUSH.checked = false;
   syncNotifBadge();
@@ -3235,7 +3822,7 @@ function renderOverview() {
   const todayCard = todayHtml();
   return `<div class="page-head"><div><h1 style="margin:0;font-size:24px">Good ${now.getHours() < 12 ? 'morning' : now.getHours() < 17 ? 'afternoon' : 'evening'}, ${esc((S.D.me.name || '').split(' ')[0])}</h1>
       <p>${fmtNum(open.length)} batches on the floor · ${fmtNum(pqa.length)} waiting for PQA · ${dt(Date.now(), false)}</p></div>
-      <div class="ov-actions">${rangeSeg}${S.D.can.create ? `<button class="btn btn-primary" data-act="new-batch">${ico('plus')}New batch</button>` : ''}</div></div>
+      <div class="ov-actions">${rangeSeg}${S.D.can.create ? `<button class="btn btn-primary phone-only" data-act="new-batch">${ico('plus')}New batch</button>` : ''}</div></div>
     ${kpis}
     ${todayCard}
     <div class="card" style="margin-top:16px"><div class="card-head"><div><h3>Where the batches are</h3><p>Open batches at each stage — tap a stage to work on it</p></div></div><div class="pipeline">${pipe}</div></div>
@@ -3387,7 +3974,7 @@ function renderBatches() {
         <td>${dt(b.Created_At, false)}</td><td>${ago(b.Last_Activity)}</td></tr>`).join('') + '</tbody></table></div>';
   }
   return `<div class="page-head"><div><p style="margin:0">${plural(list.length, 'batch', 'batches')} shown</p></div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-ghost" data-act="export">${ico('download')}Export to Excel</button>${S.D.can.create ? `<button class="btn btn-primary" data-act="new-batch">${ico('plus')}New batch</button>` : ''}</div></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-ghost" data-act="export">${ico('download')}Export to Excel</button>${S.D.can.create ? `<button class="btn btn-primary phone-only" data-act="new-batch">${ico('plus')}New batch</button>` : ''}</div></div>
     <div class="toolbar"><div class="seg">${segs.map(s => `<button class="${v.batchFilter === s[0] ? 'on' : ''}" data-act="bfilter" data-v="${s[0]}">${s[1]}${s[2] !== undefined ? ` <span class="faint">${s[2]}</span>` : ''}</button>`).join('')}</div>
       <input class="input" type="search" style="max-width:260px;min-width:200px;flex:1" id="bSearch" placeholder="Filter by batch, part, customer" value="${esc(v.batchSearch)}">
       <select class="input" style="max-width:200px" id="bCustomer"><option value="">All customers</option>${customers.map(c => `<option ${c === v.customer ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select>
@@ -3431,6 +4018,7 @@ function stageCardHtml(b, st, i, c) {
   if (isLatest && !b.FG_TxnID && ((!signed(c) && (can.pqa || c.Recorded_By === S.D.me.username)) || can.del))
     acts.push(`<button class="btn btn-soft-bad btn-sm" data-act="send-back" data-b="${esc(b.Batch_No)}" data-s="${st.key}">${ico('undo')}${signed(c) ? 'Remove' : 'Send back'}</button>`);
   if (isLatest && signed(c) && can.edit && !inf.done && !(num(c.From_Days) > 0)) acts.push(`<button class="btn btn-ghost btn-sm" data-act="clear-pqa" data-b="${esc(b.Batch_No)}" data-s="${st.key}">Take back sign-off</button>`);
+  if (c._saving) { acts.length = 0; acts.push(savingBadge(c)); }
   const U = unitOf(st);
   const q = `${reading('Total ' + U, fmtNum(c.Total_Qty), 'q')}${st.rejects ? reading('Rejected ' + U, fmtNum(c.Reject_Qty || 0), 'q ' + (num(c.Reject_Qty) ? 'bad' : '')) : ''}${reading('Good ' + U, fmtNum(c.Good_Qty), 'q good')}`;
   const fields = st.fields.map(f => reading(f.label, fieldValue(f, c[f.key]))).join('');
@@ -3722,29 +4310,121 @@ ACT.fbsend = async (el) => {
 /* =========================================================================
    SAVING: apply what the server returned, without a full reload
    ========================================================================= */
+// The server's answer goes into the server's rows (never into what is laid
+// over them); the next check for changes then has nothing left to add.
+function putRows(k, rows, id) {
+  const P = LIVE.parts(), gone = {}; rows.forEach(r => { gone[r[id]] = 1; });
+  P[k] = rows_(k).filter(r => !gone[r[id]]).concat(rows.filter(r => r.Status !== 'Void' || k === 'batches'));
+}
 function applyResult(d) {
   if (!d) return;
   textIds(d.day ? [d.day] : []); textIds(d.days); textIds(d.card ? [d.card] : []); textIds(d.films); textIds(d.products);
-  if (d.batch) {
-    const i = S.D.batches.findIndex(b => b.Batch_No === d.batch.Batch_No);
-    if (i > -1) S.D.batches[i] = d.batch; else S.D.batches.push(d.batch);
-  }
+  const P = LIVE.parts();
+  const nb = (d.batch ? [d.batch] : []).concat(d.batches || []);
+  if (nb.length) { const by = {}; nb.forEach(b => { by[b.Batch_No] = b; }); P.batches = rows_('batches').map(b => { const x = by[b.Batch_No]; delete by[b.Batch_No]; return x || b; }).concat(Object.values(by)); }
   if (d.card) {
-    const key = Object.keys(S.D.cards).find(k => (S.D.cards[k] || []).some(c => c.Row_ID === d.card.Row_ID)) || d._stage;
-    if (key) {
-      const list = S.D.cards[key] = (S.D.cards[key] || []).filter(c => c.Row_ID !== d.card.Row_ID);
-      if (d.card.Status !== 'Void') list.push(d.card);
-    }
+    const key = (S.D.stages.find(st => rows_('card:' + st.key).some(c => c.Row_ID === d.card.Row_ID)) || {}).key || d._stage;
+    if (key) putRows('card:' + key, [d.card], 'Row_ID');
   }
   // Day by day (1.8.0): a day saved, signed, sent back.
-  if (d.batches) d.batches.forEach(nb => { const i = S.D.batches.findIndex(b => b.Batch_No === nb.Batch_No); if (i > -1) S.D.batches[i] = nb; else S.D.batches.push(nb); });
-  (d.day ? [d.day] : []).concat(d.days || []).forEach(x => { S.D.days = (S.D.days || []).filter(y => y.Row_ID !== x.Row_ID); S.D.days.push(x); });
-  if (d.lists) S.D.lists = d.lists;
-  if (d.films) S.D.films = d.films;
-  if (d.products) S.D.products = d.products;
-  applyData(S.D, 'server');
-  render();
+  const nd = (d.day ? [d.day] : []).concat(d.days || []);
+  if (nd.length) putRows('days', nd, 'Row_ID');
+  if (d.lists) P.lists = d.lists;
+  if (d.films) P.films = d.films;
+  if (d.products) P.products = d.products;
+  LIVE.persist();
+  compose(); repaint(['saved']);
 }
+/* ---------- saved in the background (1.12.0) ----------
+   A day's entry, a finished stage and a PQA signature close at once and show
+   as done, with "Saving" on them until the server has them. */
+function mark_(o, it) { return Object.assign({}, o, { _saving: it.id }); }
+function laterPhoto(it, name) {
+  const f = it.files && it.files[name]; if (!f) return '';
+  const id = 'local:' + it.id + ':' + name;
+  if (!S.localMedia[id] && f.blob) S.localMedia[id] = URL.createObjectURL(f.blob);
+  return id;
+}
+function mediaShown(it) { const m = Object.assign({}, it.params.media); Object.keys(m).forEach(k => { if (String(m[k]).indexOf('file:') === 0) m[k] = laterPhoto(it, m[k].slice(5)); }); return m; }
+// The picture just taken goes on being shown from this device under its new ID.
+function adoptPhotos(it, row) { if (!row) return; Object.keys(it.files || {}).forEach(n => { const id = row[n === 'sig' ? 'PQA_Signature' : n], b = it.files[n].blob; if (id && b && b.size && !S.localMedia[id]) S.localMedia[id] = S.localMedia['local:' + it.id + ':' + n] || URL.createObjectURL(b); }); }
+function bumpBatch(D, no, fn) { const i = D.batches.findIndex(b => b.Batch_No === no); if (i > -1) { const b = Object.assign({}, D.batches[i], { Last_Activity: Date.now() }); if (fn) fn(b); D.batches[i] = b; } }
+const OUT = CalgasSync.outbox({
+  key: myKey,
+  changed: (it, r) => { if (!S.D) return; if (!r) { compose(); repaint(['saving']); } syncIdle(); },
+  kinds: {
+    day: {
+      label: (it) => it.params.batchNo + ' · ' + stageByKey(it.params.stage).name + ', ' + dayText(it.params.workDate),
+      run: (p) => api('saveDay', p),
+      done: (r, it) => { adoptPhotos(it, r.day); applyResult(r); flushAlerts(); },
+      show: (D, it) => {
+        const p = it.params, rej = num(p.rejectQty), row = Object.assign({ Row_ID: 'new:' + it.id, Batch_No: p.batchNo, Stage: p.stage, Recorded_By: S.session.username, Recorded_At: it.at }, {
+          Work_Date: p.workDate, Done_Qty: num(p.doneQty), Reject_Qty: rej, Good_Qty: Math.max(0, num(p.doneQty) - rej), Reject_Reason: p.rejectReason || '', Operator: p.operator, Remarks: p.remarks || '',
+          Serial_From: p.serialFrom || '', Serial_To: p.serialFrom ? serialAt(p.serialFrom, Math.max(0, num(p.doneQty) - rej - 1)) : '' }, mediaShown(it));
+        const i = p.rowId ? D.days.findIndex(d => d.Row_ID === p.rowId) : -1;
+        if (i > -1) D.days[i] = mark_(Object.assign({}, D.days[i], row, { Row_ID: D.days[i].Row_ID, Recorded_By: D.days[i].Recorded_By, Recorded_At: D.days[i].Recorded_At }), it);
+        else D.days.push(mark_(row, it));
+        bumpBatch(D, p.batchNo);
+      },
+      again: (it) => { if (!it.params.rowId) store(dayDraftKey(it.params.batchNo, it.params.stage), Object.assign({}, it.params, { media: keptMedia(it) })); openDayForm(it.params.batchNo, it.params.stage, it.params.rowId); }
+    },
+    signDays: {
+      label: (it) => 'PQA sign-off, ' + (it.about || 'a day'),
+      run: (p) => api('signDays', p),
+      done: (r, it) => { adoptPhotos(it, (r.days || [])[0]); applyResult(r); flushAlerts(); },
+      show: (D, it) => { it.params.rowIds.forEach(id => { const i = D.days.findIndex(d => d.Row_ID === id); if (i > -1 && !signed(D.days[i])) { D.days[i] = mark_(Object.assign({}, D.days[i], { PQA_By: S.session.username, PQA_At: it.at, PQA_Remarks: it.params.remarks || '', PQA_Signature: laterPhoto(it, 'sig') }), it); bumpBatch(D, D.days[i].Batch_No); } }); },
+      again: (it) => openDaySign(it.params.rowIds)
+    },
+    card: {
+      label: (it) => it.params.batchNo + ' · ' + stageByKey(it.params.stage).name + (it.params.finish ? ' finished' : ''),
+      run: (p) => api('saveCard', p),
+      done: (r, it) => { r._stage = it.params.stage; adoptPhotos(it, r.card); applyResult(r); flushAlerts(); },
+      show: (D, it) => {
+        const p = it.params, list = D.cards[p.stage] = D.cards[p.stage] || [], st = stageByKey(p.stage) || {};
+        const i = p.rowId ? list.findIndex(c => c.Row_ID === p.rowId) : -1;
+        const days = p.finish ? D.days.filter(d => d.Batch_No === p.batchNo && d.Stage === p.stage && d.Status !== 'Void') : [];
+        const sum = (k) => days.reduce((t, d) => t + num(d[k]), 0), total = p.finish ? sum('Done_Qty') : num(p.totalQty), rej = p.finish ? sum('Reject_Qty') : num(p.rejectQty);
+        const row = Object.assign({ Batch_No: p.batchNo, Total_Qty: total, Reject_Qty: rej, Good_Qty: Math.max(0, total - rej), Reject_Reason: p.rejectReason || '', Remarks: p.remarks || '', Sup_Signed_By: p.supName || S.session.name }, p.fields, mediaShown(it));
+        if (!p.finish || p.operator) row.Operator = p.operator || '';
+        if (p.finish) { row.From_Days = days.length; row.Operator = row.Operator || Array.from(new Set(days.map(d => d.Operator).filter(Boolean))).join(', '); }
+        if (i > -1) { Object.keys(row).forEach(k => { if (row[k] === '' && list[i][k]) delete row[k]; }); list[i] = mark_(Object.assign({}, list[i], row), it); return; }
+        // A stage finished from signed days is signed with it, as the server does.
+        const auto = p.finish && days.length && days.every(signed);
+        if (auto) { const last = days.slice().sort((a, b) => num(a.PQA_At) - num(b.PQA_At)).pop(); row.PQA_By = last.PQA_By; row.PQA_At = last.PQA_At; row.PQA_Signature = last.PQA_Signature; }
+        list.push(mark_(Object.assign({ Row_ID: 'new:' + it.id, Recorded_By: S.session.username, Recorded_At: it.at }, row), it));
+        bumpBatch(D, p.batchNo, b => { b.Step = Math.max(num(b.Step), 2 * st.no - (auto ? 0 : 1)); if (num(b.Step) >= 16) b.Status = 'Done'; });
+      },
+      again: (it) => { if (!it.params.rowId) store(draftKey(it.params.batchNo, it.params.stage), Object.assign({}, it.params, { media: keptMedia(it) })); openCardForm(it.params.batchNo, it.params.stage, !!it.params.rowId, it.params.finish ? { finish: true } : undefined); }
+    },
+    sign: {
+      label: (it) => 'PQA sign-off, ' + it.params.batchNo + ' · ' + stageByKey(it.params.stage).name,
+      run: (p) => api('pqaSign', p),
+      done: (r, it) => { r._stage = it.params.stage; adoptPhotos(it, r.card); applyResult(r); flushAlerts(); if (r.batch && r.batch.Status === 'Done') toast(it.params.batchNo + ' is complete.', 'ok'); },
+      show: (D, it) => {
+        const p = it.params, list = D.cards[p.stage] || [], i = list.findIndex(c => c.Batch_No === p.batchNo && c.Status !== 'Void'), st = stageByKey(p.stage);
+        if (i < 0 || signed(list[i])) return;
+        list[i] = mark_(Object.assign({}, list[i], { PQA_By: S.session.username, PQA_At: it.at, PQA_Remarks: p.remarks || '', PQA_Signature: laterPhoto(it, 'sig') }), it);
+        bumpBatch(D, p.batchNo, b => { b.Step = Math.max(num(b.Step), 2 * st.no); if (num(b.Step) >= 16) b.Status = 'Done'; });
+      },
+      again: (it) => openPqaSign(it.params.batchNo, it.params.stage)
+    }
+  }
+});
+// Photos already in Drive stay with a form opened again; the others are taken again.
+function keptMedia(it) { const m = Object.assign({}, it.params.media); Object.keys(m).forEach(k => { if (String(m[k]).indexOf('file:') === 0) m[k] = ''; }); return m; }
+// What goes with a save from a form: IDs for photos already up, the pictures
+// themselves for the rest (and the signature).
+function mediaFor(keys, cur, uploads, blobs, meta) {
+  const media = {}, files = {}, live = {};
+  keys.forEach(k => {
+    if (cur[k]) { media[k] = cur[k]; return; }
+    if (!uploads[k]) { media[k] = ''; return; }
+    media[k] = 'file:' + k; live[k] = uploads[k];
+    if (blobs[k]) files[k] = { blob: blobs[k], meta: Object.assign({ kind: k }, meta) }; else files[k] = { blob: new Blob([]), meta };
+  });
+  return { media, files, live };
+}
+const savingBadge = (o) => o && o._saving ? '<span class="badge b-info saving"><span class="spin" style="width:9px;height:9px"></span> Saving</span>' : '';
 function flushAlerts() { api('sendPendingAlerts', {}).catch(() => {}); }
 
 /* =========================================================================
@@ -3827,7 +4507,7 @@ function openBatchForm(batch, pre) {
   const dl = (id, arr) => `<datalist id="${id}">${arr.map(o => `<option value="${esc(o)}">`).join('')}</datalist>`;
   const m = openModal(modalHead(edit ? 'Edit batch' : 'New batch', edit ? batch.Batch_No : 'Plan a new batch card', edit ? '' : 'The batch number is given when you save.') +
     `<div class="modal-body"><div class="form-grid">
-      <div class="field full"><label>Part code <span class="req">*</span></label><input id="bfPart" list="bfParts" autocomplete="off" value="${esc(edit ? batch.Part_Code : pre.part || '')}" placeholder="Type to search products and Stock FG items">
+      <div class="field full"><label>Part code <span class="req">*</span></label><input id="bfPart" list="bfParts" data-fg autocomplete="off" value="${esc(edit ? batch.Part_Code : pre.part || '')}" placeholder="Type to search products and Stock FG items">
         <datalist id="bfParts">${products.map(p => `<option value="${esc(p.Part_Code)}">${esc(p.Product_Name || '')}</option>`).join('')}</datalist><div class="hint" id="bfProd"></div></div>
       <div class="field full"><label for="bfOrder">For order</label><select id="bfOrder"></select><div class="hint" id="bfOrderHint"></div></div>
       <div class="field"><label for="bfCust">Customer<span class="af hidden" id="bfCustTag"></span></label><input id="bfCust" list="bfCustL" data-new="Customers" maxlength="120" value="${esc(edit ? batch.Customer_Name || '' : '')}" placeholder="No customer">${dl('bfCustL', customers)}</div>
@@ -3861,7 +4541,8 @@ function openBatchForm(batch, pre) {
     const c = $m('#bfPart').value.trim().toUpperCase();
     return products.find(x => String(x.Part_Code).toUpperCase() === c) || products.find(x => String(x.Stock_FG_Code || '').toUpperCase() === c && c) || fromStock(c);
   };
-  // The Stock FG list is fetched once, then offered under the products.
+  const findProdQuiet = () => $m('#bfPart').value.trim() && findProd();
+  // The Stock FG list, offered under the products.
   const addStockOptions = (items) => {
     const known = {};
     products.forEach(x => { known[String(x.Part_Code).toUpperCase()] = 1; if (x.Stock_FG_Code) known[String(x.Stock_FG_Code).toUpperCase()] = 1; });
@@ -3869,11 +4550,19 @@ function openBatchForm(batch, pre) {
       .map(it => `<option value="${esc(it[0])}" label="${esc((it[1] || '') + ' · from the Stock FG list')}"></option>`).join(''));
   };
   {
-    (S.fgCatalog ? Promise.resolve(S.fgCatalog) : api('getFgCatalog', {}).then(d => (S.fgCatalog = d.items))).then(items => {
-      if (!document.body.contains(m.el)) return;
-      addStockOptions(items || []);
-      showProd(); fillOrders(); if (!edit && pre.line && !$m('#bfOrder').value) { fillOrders(); pickOrder(true); }
-    }).catch(() => {});
+    addStockOptions(S.fgCatalog || []);
+    // A part code made in Stock Management while this form is open joins the
+    // list by itself (1.12.0); the one asked for from here is filled in.
+    const later = (e) => {
+      if (!document.body.contains(m.el)) { document.removeEventListener('calgas-data', later); return; }
+      if (e.detail.names.indexOf('fg') < 0 && e.detail.names.indexOf('orders') < 0) return;
+      $$('#bfParts option[label]', m.el).forEach(o => o.remove()); addStockOptions(S.fgCatalog || []);
+      lines = (S.D.orders && S.D.orders.lines) || [];
+      const keep = $m('#bfOrder').value;
+      if (!findProdQuiet()) return;
+      showProd(); fillOrders(); if (keep) $m('#bfOrder').value = keep;
+    };
+    document.addEventListener('calgas-data', later);
   }
   let custAuto = !edit;
   $m('#bfCust').addEventListener('input', () => { custAuto = false; $m('#bfCustTag').classList.add('hidden'); });
@@ -3939,7 +4628,8 @@ function openBatchForm(batch, pre) {
   $m('#bfQty').addEventListener('input', plan);
   const showProd = () => {
     const p = findProd(), typed = $m('#bfPart').value.trim();
-    $m('#bfProd').textContent = p ? [p.Product_Name, p.Rating, p.Voltage].filter(Boolean).join(' · ') + (p._fromStock ? ' — from the Stock FG list; added to Products when you save' : '') : (typed ? 'Not in Products or the Stock FG list: pick a part code from the list.' : '');
+    $m('#bfProd').textContent = p ? [p.Product_Name, p.Rating, p.Voltage].filter(Boolean).join(' · ') + (p._fromStock ? ' — from the Stock FG list; added to Products when you save' : '') : (typed ? 'Not in Products or the Stock FG list yet.' : '');
+    if (!p && typed.length > 2) $m('#bfProd').insertAdjacentHTML('beforeend', ' <button type="button" class="linklike" data-newcode="bfPart">Create this part code</button>');
     $m('#bfProd').classList.toggle('warn', !p && !!typed);
     fillFromProd(p);
     if (canAuto && cans) paintCans();
@@ -3999,7 +4689,7 @@ function openBatchForm(batch, pre) {
     $m('#bfOrder').addEventListener('change', () => { picked = true; });
     const hint = $m('#bfOrderHint'), was = hint.textContent;
     if (findProd() && !$m('#bfOrder').value && !(hint.textContent || '').trim()) hint.textContent = 'Checking Orders & Dispatch for new orders…';
-    freshOrders(false).then(got => {
+    freshOrders().then(got => {
       if (!document.body.contains(m.el)) return;
       if (!got) { if (hint.textContent === 'Checking Orders & Dispatch for new orders…') hint.textContent = was; return; }
       lines = (S.D.orders && S.D.orders.lines) || [];
@@ -4226,7 +4916,7 @@ async function openCardForm(batchNo, stageKey, editing, opts) {
     { wide: true, sticky: true });
   const el = m.el;
   const pad = SignaturePad($('#cfSig', el));
-  const uploads = {};   // key -> promise of fileId
+  const uploads = {}, blobs = {};   // key -> promise of fileId, and the picture itself
   const cur = Object.assign({}, media);
 
   const goodNow = () => Math.max(0, num($('#cfTotal', el).value) - (st.rejects ? num($('#cfReject', el).value) : 0));
@@ -4337,10 +5027,10 @@ async function openCardForm(batchNo, stageKey, editing, opts) {
       fi.onchange = async () => {
         const file = fi.files && fi.files[0];
         if (!file) return;
-        cap._state = 'up'; cap._preview = URL.createObjectURL(file); paintCap(p.key); updateUploads();
+        cap._state = 'up'; cap._preview = URL.createObjectURL(file); blobs[p.key] = file; paintCap(p.key); updateUploads();
         const job = (async () => {
           const blob = await compressImage(file);
-          cap._preview = URL.createObjectURL(blob); paintCap(p.key);
+          cap._preview = URL.createObjectURL(blob); blobs[p.key] = blob; paintCap(p.key);
           const id = await uploadBlob(blob, { batchNo, stage: stageKey, kind: p.key });
           cur[p.key] = id; return id;
         })();
@@ -4394,29 +5084,25 @@ async function openCardForm(batchNo, stageKey, editing, opts) {
     st.fields.filter(f => f.type === 'list').forEach(f => newVal(f.label, c.fields[f.key], mergeOptions(S.D.lists[f.list] || [], distinctPast([stageKey], f.key))));
     if (c.supName && supNames.length && !supNames.some(o => o.toUpperCase() === c.supName.toUpperCase())) { const near = nearName(c.supName, supNames); if (near) warns.push('Supervisor “' + c.supName + '”: did you mean “' + near + '”?'); }
     if (warns.length && !await confirmBox('Please check these before saving:', { title: 'Check before saving', eyebrow: st.name + ' — ' + batchNo, list: warns, ok: 'Save anyway', cancel: 'Go back' })) return;
-    const done = btnBusy(e.currentTarget, Object.keys(uploads).length ? 'Finishing uploads…' : 'Saving…');
-    try {
-      await Promise.all(Object.values(uploads));
-      const mediaOut = {};
-      st.photos.forEach(p => { mediaOut[p.key] = cur[p.key] || ''; });
-      if (needSig) mediaOut.Sup_Signature = await uploadBlob(await pad.toBlob(), { batchNo, stage: stageKey, kind: 'Sup_Signature' });
-      const params = Object.assign({ batchNo, stage: stageKey, media: mediaOut, clientTxnId: editing ? undefined : txn }, c);
-      if (fd) { delete params.totalQty; delete params.rejectQty; delete params.rejectReason; delete params.operator; if (finishing) params.finish = true; }
-      // Photos left empty when finishing: the server keeps the last day's.
-      if (finishing) st.photos.forEach(p => { if (!mediaOut[p.key]) delete mediaOut[p.key]; });
-      if (editing) { params.rowId = existing.Row_ID; if (signedCard) params.reason = $('#cfWhy', el).value.trim(); }
-      const d = await api('saveCard', params);
-      d._stage = stageKey;
-      store(draftKey(batchNo, stageKey));
-      if (!editing) {
-        const keep = { operator: fd ? mine.operator : c.operator, supName: c.supName, fields: {} };
-        st.fields.filter(f => f.fill === 'device').forEach(f => { keep.fields[f.key] = c.fields[f.key]; });
-        store(lastKey(stageKey), keep);
-      }
-      m.close(); applyResult(d); flushAlerts();
-      toast(finishing ? st.name + ' finished for ' + batchNo + '.' : editing ? 'Saved.' : st.name + ' recorded for ' + batchNo + '. PQA has been told.' + (d.lists || d.films ? ' New drop-down values were added.' : ''), 'ok');
-      if (S.route.page !== 'batch') go('#/batch/' + batchNo + '/' + stageKey);
-    } catch (x) { err.textContent = x.message; } finally { done(); }
+    // Closed at once; the save goes out behind it (1.12.0).
+    const keys = st.photos.map(p => p.key), got = mediaFor(keys, cur, uploads, blobs, { batchNo, stage: stageKey });
+    const mediaOut = got.media;
+    if (needSig) { mediaOut.Sup_Signature = 'file:Sup_Signature'; got.files.Sup_Signature = { blob: await pad.toBlob(), meta: { batchNo, stage: stageKey, kind: 'Sup_Signature' } }; }
+    const params = Object.assign({ batchNo, stage: stageKey, media: mediaOut, clientTxnId: editing ? 'e-' + txn : txn }, c);
+    if (fd) { delete params.totalQty; delete params.rejectQty; delete params.rejectReason; delete params.operator; if (finishing) params.finish = true; }
+    // Photos left empty when finishing: the server keeps the last day's.
+    if (finishing) st.photos.forEach(p => { if (!mediaOut[p.key]) delete mediaOut[p.key]; });
+    if (editing) { params.rowId = existing.Row_ID; if (signedCard) params.reason = $('#cfWhy', el).value.trim(); }
+    store(draftKey(batchNo, stageKey));
+    if (!editing) {
+      const keep = { operator: fd ? mine.operator : c.operator, supName: c.supName, fields: {} };
+      st.fields.filter(f => f.fill === 'device').forEach(f => { keep.fields[f.key] = c.fields[f.key]; });
+      store(lastKey(stageKey), keep);
+    }
+    m.close();
+    OUT.add('card', { params, files: got.files }, got.live);
+    toast(finishing ? st.name + ' finished for ' + batchNo + '.' : editing ? 'Saved.' : st.name + ' recorded for ' + batchNo + '. PQA is being told.', 'ok');
+    if (S.route.page !== 'batch') go('#/batch/' + batchNo + '/' + stageKey);
   });
 }
 ACT.record = (el) => openCardForm(el.dataset.b, el.dataset.s, false);
@@ -4428,6 +5114,7 @@ ACT['edit-card'] = (el) => openCardForm(el.dataset.b, el.dataset.s, true);
 function openPqaSign(batchNo, stageKey) {
   const b = S.batchBy[batchNo], st = stageByKey(stageKey), c = cardOf(batchNo, stageKey);
   if (!b || !c) return;
+  if (c._saving) { toast('This card is still being saved. Try again in a moment.'); return; }
   const i = stages().indexOf(st);
   const readings = `<div class="readings">${reading('Total', fmtNum(c.Total_Qty), 'q')}${st.rejects ? reading('Rejected', fmtNum(c.Reject_Qty || 0), 'q ' + (num(c.Reject_Qty) ? 'bad' : '')) : ''}${reading('Good', fmtNum(c.Good_Qty), 'q good')}${reading('Operator', c.Operator)}
       ${st.fields.map(f => reading(f.label, fieldValue(f, c[f.key]))).join('')}${c.Reject_Reason ? reading('Reject reason', c.Reject_Reason) : ''}</div>`;
@@ -4445,14 +5132,10 @@ function openPqaSign(batchNo, stageKey) {
   $('#pqSign', m.el).addEventListener('click', async (e) => {
     const err = $('#pqErr', m.el); err.textContent = '';
     if (pad.isEmpty()) { err.textContent = 'Sign in the box first.'; return; }
-    const done = btnBusy(e.currentTarget, 'Signing…');
-    try {
-      const sig = await uploadBlob(await pad.toBlob(), { batchNo, stage: stageKey, kind: 'PQA_Signature' });
-      const d = await api('pqaSign', { batchNo, stage: stageKey, signature: sig, remarks: $('#pqRemarks', m.el).value, clientTxnId: txn });
-      d._stage = stageKey; m.close(); applyResult(d); flushAlerts();
-      const nb = d.batch;
-      toast(st.name + ' signed off for ' + batchNo + (nb.Status === 'Done' ? ' — the batch is complete.' : '.'), 'ok');
-    } catch (x) { err.textContent = x.message; } finally { done(); }
+    const files = { sig: { blob: await pad.toBlob(), meta: { batchNo, stage: stageKey, kind: 'PQA_Signature' } } }, remarks = $('#pqRemarks', m.el).value;
+    m.close();
+    OUT.add('sign', { params: { batchNo, stage: stageKey, signature: 'file:sig', remarks, clientTxnId: txn }, files });
+    toast(st.name + ' signed off for ' + batchNo + '.', 'ok');
   });
   $('#pqBack', m.el).addEventListener('click', async () => { m.close(); await sendBack(batchNo, stageKey); });
   $('#pqHold', m.el).addEventListener('click', async () => { m.close(); await toggleHold(batchNo); });
@@ -4468,6 +5151,7 @@ async function toggleHold(batchNo) {
 ACT.hold = (el) => toggleHold(el.dataset.b);
 async function sendBack(batchNo, stageKey) {
   const st = stageByKey(stageKey), c = cardOf(batchNo, stageKey);
+  if (c && c._saving) { toast('This card is still being saved. Try again in a moment.'); return; }
   const removing = signed(c);
   const reason = await reasonBox((removing ? 'Remove ' : 'Send back ') + st.name + ' — ' + batchNo, removing ? 'Why is this signed card being removed?' : 'What needs fixing?',
     { danger: true, ok: removing ? 'Remove card' : 'Send back', sub: 'The card is set aside and the stage has to be recorded again. Whoever recorded it is told by email.' });
@@ -4864,7 +5548,7 @@ ACT.ddedit = async (el, e) => {
     `<div class="modal-body"><div class="form-grid">${fieldsDef.map(f => `<div class="field ${f[0] === 'Product_Name' ? 'full' : ''}"><label>${esc(f[1])}${f[3] ? ' <span class="req">*</span>' : ''}</label>${input(f)}</div>`).join('')}</div><div class="form-error" id="ddErr"></div></div>
      <div class="modal-foot"><button class="btn btn-ghost" data-close>Cancel</button><button class="btn btn-primary" id="ddSave">Save</button></div>`);
   if (kind === 'product') {
-    (S.fgCatalog ? Promise.resolve(S.fgCatalog) : api('getFgCatalog', {}).then(d => (S.fgCatalog = d.items))).then(items => {
+    Promise.resolve(S.fgCatalog || []).then(items => {
       const dl = $('#dd_fg_l', m.el); if (dl) dl.innerHTML = items.map(it => `<option value="${esc(it[0])}">${esc(it[1])}</option>`).join('');
     }).catch(() => {});
   }
@@ -4885,7 +5569,15 @@ ACT.ddedit = async (el, e) => {
   setZoom(currentZoom());
   wire();
   // Sidebar sections that fold, Collapse, and About's install / clear-data (shared/calgas-shell.js).
-  CalgasShell.init({ key: 'bct_', name: 'Batch Card Tracker', toast: (m, bad) => toast(m, bad ? true : 'ok'), storeKeys: ['bct_'], caches: ['bct-shell-', 'calgas-bct-push'] });
+  CalgasShell.init({ key: 'bct_', name: 'Batch Card Tracker', toast: (m, bad) => toast(m, bad ? true : 'ok'), storeKeys: ['bct_'], caches: ['bct-shell-', 'calgas-bct-push'], syncKeys: ['bct:'], pending: () => OUT.pending() });
+  CalgasCodes.init({ app: 'bct', close: () => sugClose(), toast: (m) => toast(m, 'ok'), current: () => SUG.input, codes: () => { const o = {}; (S.fgCatalog || []).forEach(x => { o[String(x[0]).toUpperCase()] = x[1] || ''; }); return o; } });
+  // The app switcher and search (shared/calgas-nav.js).
+  CalgasNav.init({ app: 'bct', appId: 'bct', brand: '.rail .brand', searchHost: '#searchBox', placeholder: 'Search or jump to',
+    user: () => S.session && S.session.username, parts: () => (S.D ? { batches: S.D.batches } : {}), go, blocked: () => !S.D || layers().length > 0,
+    pages: () => [['Overview', '#/overview'], ['Batches', '#/batches'], ['PQA queue', '#/pqa'], ['Stages', '#/stages'], ['Rejects', '#/rejects']].concat(S.D.can.lists ? [['Dropdowns', '#/dropdowns']] : [], [['Apps', '#/apps'], ['Feedback', '#/feedback'], ['About', '#/about']], stages().map(st => [st.name, '#/stage/' + st.key, 'Stage ' + st.no]))
+      .map(p => ({ title: p[0], hash: p[1], sub: p[2] || '' })),
+    actions: () => [S.D.can.create && { title: 'New batch', sub: 'Plan a new batch card', run: () => openBatchForm() }, { title: 'Scan a batch QR', icon: 'trace', run: openScan },
+      { title: 'Create a part code', sub: 'In Stock Management', run: () => CalgasCodes.open(null) }, { title: 'Refresh', icon: 'clock', run: () => refresh(false) }].filter(Boolean) });
   // Install and update prompts (shared/app-prompts.js); they register the service worker too.
   AppPrompts.init({
     name: 'Batch Card Tracker', key: 'bct_ap_', version: APP_VERSION,
@@ -4980,14 +5672,14 @@ function dayRowsHtml(b0, st, days, compact, withBatch) {
     days.map(d => {
       const b = b0 || S.batchBy[d.Batch_No] || { Batch_No: d.Batch_No }, hold = b.Status ? info(b).hold : false;
       const pics = dayPhotoKeys(st).map(p => d[p[0]] && String(d[p[0]]).indexOf('missing:') !== 0 ? `<span class="dpic" data-act="lightbox" data-mid="${esc(d[p[0]])}" data-cap="${esc(b.Batch_No + ' · ' + st.name + ' · ' + d.Work_Date + ' · ' + p[1])}" title="${esc(p[1])}">${img(d[p[0]], 160, '', p[1])}</span>` : '').join('');
-      const acts = [];
-      if (!signed(d) && can.pqa && !hold) acts.push(`<button class="btn btn-ok btn-sm" data-act="day-sign" data-ids="${esc(d.Row_ID)}">${ico('pqa')}Sign</button>`);
-      if (canEditDay(d) && !compact) acts.push(`<button class="btn btn-ghost btn-sm" data-act="day-edit" data-id="${esc(d.Row_ID)}" title="Change">${ico('edit')}</button>`);
-      if (canSendBackDay(d) && !compact) acts.push(`<button class="btn btn-ghost btn-sm" data-act="day-void" data-id="${esc(d.Row_ID)}" title="${signed(d) ? 'Remove' : 'Send back'}">${ico('undo')}</button>`);
+      const acts = [], wait = !!d._saving;
+      if (!wait && !signed(d) && can.pqa && !hold) acts.push(`<button class="btn btn-ok btn-sm" data-act="day-sign" data-ids="${esc(d.Row_ID)}">${ico('pqa')}Sign</button>`);
+      if (!wait && canEditDay(d) && !compact) acts.push(`<button class="btn btn-ghost btn-sm" data-act="day-edit" data-id="${esc(d.Row_ID)}" title="Change">${ico('edit')}</button>`);
+      if (!wait && canSendBackDay(d) && !compact) acts.push(`<button class="btn btn-ghost btn-sm" data-act="day-void" data-id="${esc(d.Row_ID)}" title="${signed(d) ? 'Remove' : 'Send back'}">${ico('undo')}</button>`);
       return `<tr data-day="${esc(d.Row_ID)}"><td><b>${dayText(d.Work_Date, true)}</b><div class="faint" style="font-size:11px">by ${esc(nameOf(d.Recorded_By))}${d.Remarks ? ' · ' + esc(d.Remarks) : ''}</div></td>${withBatch ? `<td><a href="#/batch/${esc(d.Batch_No)}/${st.key}" class="mono" style="font-weight:700;color:inherit">${esc(d.Batch_No)}</a><div class="faint" style="font-size:11px;max-width:220px;overflow:hidden;text-overflow:ellipsis">${esc(b.Product_Name || b.Part_Code || '')}</div></td>` : ''}
         <td class="num">${fmtNum(d.Done_Qty)}</td>${st.rejects ? `<td class="num" style="${num(d.Reject_Qty) ? 'color:var(--bad-ink)' : ''}" title="${esc(d.Reject_Reason || '')}">${fmtNum(d.Reject_Qty || 0)}</td>` : ''}<td class="num"><b>${fmtNum(d.Good_Qty)}</b></td>
         <td>${esc(d.Operator)}</td>${st.key === 'TPK' ? `<td class="mono" style="font-size:12px">${esc(d.Serial_From ? d.Serial_From + '–' + d.Serial_To : '—')}</td>` : ''}<td><div class="dpics">${pics || '<span class="faint">—</span>'}</div></td>
-        <td>${signed(d) ? `<span class="badge b-ok">${ico('check')} ${esc(nameOf(d.PQA_By))}</span>` : '<span class="badge b-warn">waiting</span>'}</td><td class="dacts">${acts.join('')}</td></tr>`;
+        <td>${signed(d) ? `<span class="badge b-ok">${ico('check')} ${esc(nameOf(d.PQA_By))}</span>` : '<span class="badge b-warn">waiting</span>'}</td><td class="dacts">${savingBadge(d)}${acts.join('')}</td></tr>`;
     }).join('') + '</tbody></table></div>';
 }
 // A stage not finished yet: its progress, its days and what can be done.
@@ -5052,7 +5744,7 @@ function openDayForm(batchNo, stageKey, rowId) {
       <div class="form-error" id="dfErr"></div></div>
     <div class="modal-foot"><span class="hint grow" id="dfUploads"></span><button class="btn btn-ghost" data-close>Cancel</button><button class="btn btn-primary btn-lg" id="dfSave">${existing ? 'Save changes' : 'Save the day'}</button></div>`,
     { wide: true, sticky: true });
-  const el = m.el, cur = Object.assign({}, media), uploads = {};
+  const el = m.el, cur = Object.assign({}, media), uploads = {}, blobs = {};
   const labels = PH.reduce((o, p) => (o[p[0]] = p[2], o), {}), shortL = PH.reduce((o, p) => (o[p[0]] = p[1], o), {});
   const goodNow = () => Math.max(0, num($('#dfDone', el).value) - (st.rejects ? num($('#dfReject', el).value) : 0));
   const paintGood = () => {
@@ -5092,10 +5784,10 @@ function openDayForm(batchNo, stageKey, rowId) {
       fi.onchange = async () => {
         const file = fi.files && fi.files[0];
         if (!file) return;
-        cap._state = 'up'; cap._preview = URL.createObjectURL(file); paintCap(key); updateUploads();
+        cap._state = 'up'; cap._preview = URL.createObjectURL(file); blobs[key] = file; paintCap(key); updateUploads();
         const job = (async () => {
           const blob = await compressImage(file);
-          cap._preview = URL.createObjectURL(blob); paintCap(key);
+          cap._preview = URL.createObjectURL(blob); blobs[key] = blob; paintCap(key);
           const id = await uploadBlob(blob, { batchNo, stage: stageKey, kind: key });
           cur[key] = id; return id;
         })();
@@ -5125,22 +5817,19 @@ function openDayForm(batchNo, stageKey, rowId) {
     if (st.rejects && num(c.rejectQty) > num(c.doneQty)) { err.textContent = 'Rejected can’t be more than done.'; return; }
     if (st.rejects && num(c.rejectQty) > 0 && !c.rejectReason) { err.textContent = 'Choose the reject reason.'; return; }
     if (!c.operator) { err.textContent = 'Enter the operator.'; return; }
-    const pending = Object.keys(uploads).length;
     const missing = PH.find(p => !cur[p[0]] && !uploads[p[0]]);
     if (missing) { err.textContent = 'Take the ' + missing[2].charAt(0).toLowerCase() + missing[2].slice(1) + '.'; return; }
     if (existing && signed(existing) && !$('#dfWhy', el).value.trim()) { err.textContent = 'Say why a signed day is being changed.'; return; }
-    const done = btnBusy(e.currentTarget, pending ? 'Finishing uploads…' : 'Saving…');
-    try {
-      await Promise.all(Object.values(uploads));
-      const params = Object.assign({ batchNo, stage: stageKey, media: PH.reduce((o, p) => (o[p[0]] = cur[p[0]] || '', o), {}), clientTxnId: existing ? undefined : txn }, c);
-      if (existing) { params.rowId = existing.Row_ID; if (signed(existing)) params.reason = $('#dfWhy', el).value.trim(); }
-      const d = await api('saveDay', params);
-      store(dayDraftKey(batchNo, stageKey));
-      if (!existing) store(lastKey(stageKey), Object.assign({}, load(lastKey(stageKey), true) || {}, { operator: c.operator }));
-      m.close(); applyResult(d); flushAlerts();
-      toast(existing ? 'Saved.' : st.name + ': ' + fmtNum(c.doneQty) + ' ' + U + ' on ' + dayText(c.workDate) + ' saved. PQA has been told.', 'ok');
-      if (S.route.page !== 'batch') go('#/batch/' + batchNo + '/' + stageKey);
-    } catch (x) { err.textContent = x.message; } finally { done(); }
+    // Closed at once; the save goes out behind it (1.12.0).
+    const got = mediaFor(PH.map(p => p[0]), cur, uploads, blobs, { batchNo, stage: stageKey });
+    const params = Object.assign({ batchNo, stage: stageKey, media: got.media, clientTxnId: existing ? 'e-' + txn : txn }, c);
+    if (existing) { params.rowId = existing.Row_ID; if (signed(existing)) params.reason = $('#dfWhy', el).value.trim(); }
+    store(dayDraftKey(batchNo, stageKey));
+    if (!existing) store(lastKey(stageKey), Object.assign({}, load(lastKey(stageKey), true) || {}, { operator: c.operator }));
+    m.close();
+    OUT.add('day', { params, files: got.files }, got.live);
+    toast(existing ? 'Saved.' : st.name + ': ' + fmtNum(c.doneQty) + ' ' + U + ' on ' + dayText(c.workDate) + '. PQA is being told.', 'ok');
+    if (S.route.page !== 'batch') go('#/batch/' + batchNo + '/' + stageKey);
   });
 }
 ACT['day-add'] = (el) => openDayForm(el.dataset.b, el.dataset.s);
@@ -5149,8 +5838,8 @@ ACT.finish = (el) => openCardForm(el.dataset.b, el.dataset.s, false, { finish: t
 
 /* ---------- PQA signs days ---------- */
 function openDaySign(ids) {
-  const days = ids.map(id => S.D.days.find(d => d.Row_ID === id)).filter(d => d && !signed(d));
-  if (!days.length) return;
+  const days = ids.map(id => S.D.days.find(d => d.Row_ID === id)).filter(d => d && !signed(d) && !d._saving);
+  if (!days.length) { toast('Still being saved. Try again in a moment.'); return; }
   const rows = days.map(d => {
     const b = S.batchBy[d.Batch_No] || {}, st = stageByKey(d.Stage);
     const pics = dayPhotoKeys(st).map(p => d[p[0]] && String(d[p[0]]).indexOf('missing:') !== 0 ? `<div class="photo" data-act="lightbox" data-mid="${esc(d[p[0]])}" data-cap="${esc(d.Batch_No + ' · ' + st.name + ' · ' + p[1])}">${img(d[p[0]], 360)}<span>${esc(p[1])}</span></div>` : '').join('');
@@ -5169,13 +5858,11 @@ function openDaySign(ids) {
   $('#dsSave', el).addEventListener('click', async (e) => {
     const err = $('#dsErr', el); err.textContent = '';
     if (pad.isEmpty()) { err.textContent = 'Sign in the box first.'; return; }
-    const done = btnBusy(e.currentTarget, 'Signing…');
-    try {
-      const sig = await uploadBlob(await pad.toBlob(), { batchNo: days[0].Batch_No, stage: days[0].Stage, kind: 'PQA_Signature' });
-      const d = await api('signDays', { rowIds: days.map(x => x.Row_ID), signature: sig, remarks: $('#dsRemarks', el).value.trim(), clientTxnId: txn });
-      m.close(); applyResult(d);
-      toast(days.length === 1 ? 'Signed. It is ready for the next stage.' : plural(days.length, 'day') + ' signed.', 'ok');
-    } catch (x) { err.textContent = x.message; } finally { done(); }
+    const files = { sig: { blob: await pad.toBlob(), meta: { batchNo: days[0].Batch_No, stage: days[0].Stage, kind: 'PQA_Signature' } } }, remarks = $('#dsRemarks', el).value.trim();
+    m.close();
+    OUT.add('signDays', { params: { rowIds: days.map(x => x.Row_ID), signature: 'file:sig', remarks, clientTxnId: txn }, files,
+      about: days.length === 1 ? days[0].Batch_No + ' · ' + stageByKey(days[0].Stage).name : plural(days.length, 'day') });
+    toast(days.length === 1 ? 'Signed. It is ready for the next stage.' : plural(days.length, 'day') + ' signed.', 'ok');
   });
 }
 ACT['day-sign'] = (el) => openDaySign(String(el.dataset.ids || '').split(',').filter(Boolean));
