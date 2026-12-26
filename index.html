@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-<meta name="app-version" content="1.15.0">
+<meta name="app-version" content="1.16.0">
 <meta name="theme-color" content="#15181d">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2409,7 +2409,7 @@ const CalgasCodes = (function () {
    behind the figures already on screen.
    ========================================================================= */
 
-const APP_VERSION = '1.15.0';
+const APP_VERSION = '1.16.0';
 const BCT_API_URL = 'https://script.google.com/macros/s/AKfycbxdCU4dK92I_Q5mlzhp9cEw_efeX5bVfkfLfqbNf_5eDpyj1RljUh0WqO-Y5-t3RhNZ/exec';
 const STOCK_API_URL = 'https://script.google.com/macros/s/AKfycbzs_aW0G-NvVvs-_Yk41d4esq1lkKVBTzQEQTrbbIKe7kQfoYdXD3cuhd6Wt2UQ6MU0/exec';
 const APP_URL = 'https://calgas.github.io/Batch-Card-Tracker/';
@@ -4148,7 +4148,7 @@ function renderBatch(r) {
   if (i.open) acts.push(`<a class="btn btn-ghost" href="https://calgas.github.io/Stock-Management/#indent?batch=${encodeURIComponent(b.Batch_No)}" target="_blank" rel="noopener">${ico('box')}Request material</a>`);
   // The batch's BOM, and what to issue against stock, in Product Library (web 1.6.3).
   acts.push(`<a class="btn btn-ghost" href="${PL_URL}#/batch/${encodeURIComponent(b.Batch_No)}" target="_blank" rel="noopener" title="The BOM for this batch, and what is in stock">${ico('list')}BOM &amp; material</a>`);
-  acts.push(`<button class="btn btn-ghost" data-act="print-card" data-b="${esc(b.Batch_No)}" title="The company’s form, CMPL/QA/F-07, with what is filled in here">${ico('print')}Print batch card</button>`);
+  acts.push(`<button class="btn btn-ghost" data-act="print-card" data-b="${esc(b.Batch_No)}" title="The hardcopy for the production floor, form CMPL/QA/F-07, with this batch’s details filled in">${ico('print')}Print batch card</button>`);
   acts.push(`<button class="btn btn-ghost" data-act="pdf" data-b="${esc(b.Batch_No)}" title="Everything recorded for this batch, with its photos, to print or save as PDF">${ico('pdf')}Batch card PDF</button>`);
   acts.push(`<button class="btn btn-ghost" data-act="qr" data-b="${esc(b.Batch_No)}" title="QR label">${ico('qr')}</button>`);
   if ((can.edit || (b.Created_By === S.D.me.username && i.step === 0)) && !i.void) acts.push(`<button class="btn btn-ghost" data-act="edit-batch" data-b="${esc(b.Batch_No)}" title="Edit batch">${ico('edit')}</button>`);
@@ -4176,8 +4176,8 @@ function renderBatch(r) {
     : i.done ? `<div class="note" style="margin:0 20px 16px">${ico('box')} Passed Final Audit — waiting for Stores to receive it in <a href="${OD_URL}#/receive" target="_blank" rel="noopener">Orders &amp; Dispatch</a>.</div>` : '';
   return `<nav class="pager pager-page phone-only" aria-label="Previous and next batch">${pagerHtml(b.Batch_No)}</nav><div class="card"><div class="bhead"><div><div class="b-no">${esc(b.Batch_No)} ${statusBadge(b)}</div><div class="b-prod">${esc(b.Product_Name || b.Part_Code)}</div>
       <div class="b-meta"><span>Part <b class="mono">${esc(b.Part_Code)}</b></span><span>Customer <b>${esc(b.Customer_Name || '—')}</b></span>${b.Order_No ? `<span>Order <b class="mono">${esc(b.Order_No)}</b></span>` : ''}${b.Rating ? `<span>Rating <b>${esc(b.Rating)}</b></span>` : ''}${b.Voltage ? `<span>Voltage <b>${esc(b.Voltage)}</b></span>` : ''}
-      ${hasPerCap(b) ? `<span>Plan <b>${fmtNum(b.Total_Qty)} caps × ${perCap(b)} el. = ${fmtNum(elementsToWind(b))} elements</b>${b.Connection ? ' · <b>' + esc(b.Connection) + '</b>' : ''}</span>` : ''}${b.Winding_MFD ? `<span>Winding MFD <b>${esc(b.Winding_MFD)}</b></span>` : ''}${b.Can_Size || b.RM_Can_Code ? `<span>Can <b>${esc(b.Can_Size || '—')}</b>${b.RM_Can_Size ? ' · RM can <b>' + esc(b.RM_Can_Size) + '</b>' : ''}${b.RM_Can_Code ? ' · <b class="mono" title="RM can code in Stock Management">' + esc(b.RM_Can_Code) + '</b>' : ''}</span>` : ''}
-      <span>Started <b>${dt(b.Created_At)}</b> by ${esc(nameOf(b.Created_By))}</span></div>${b.Remarks ? `<div class="note">${esc(b.Remarks)}</div>` : ''}</div>
+      ${hasPerCap(b) ? `<span>Plan <b>${fmtNum(b.Total_Qty)} caps × ${perCap(b)} el. = ${fmtNum(elementsToWind(b))} elements</b>${b.Connection ? ' · <b>' + esc(b.Connection) + '</b>' : ''}</span>` : ''}${b.Winding_MFD ? `<span>Winding MFD <b>${esc(b.Winding_MFD)}</b></span>` : ''}${b.Can_Size || b.RM_Can_Code ? `<span>${/^CCMSB/i.test(b.RM_Can_Code || '') ? 'MS box' : /^CCSSB/i.test(b.RM_Can_Code || '') ? 'SS box' : 'Can'} <b>${esc(b.Can_Size || '—')}</b>${b.RM_Can_Size ? ' · RM can <b>' + esc(b.RM_Can_Size) + '</b>' : ''}${b.RM_Can_Code ? ' · <b class="mono" title="RM can code in Stock Management">' + esc(b.RM_Can_Code) + '</b>' : ''}</span>` : ''}
+      ${b.Film ? `<span>Film <b class="mono">${esc(b.Film)}</b>${b.RM_Film_Code ? ' · <b class="mono" title="RM film code in Stock Management">' + esc(b.RM_Film_Code) + '</b>' : ''}</span>` : ''}<span>Started <b>${dt(b.Created_At)}</b> by ${esc(nameOf(b.Created_By))}</span></div>${b.Remarks ? `<div class="note">${esc(b.Remarks)}</div>` : ''}</div>
       <div class="bactions">${acts.join('')}</div></div>
     <div class="bstats"><div><small>${hasPerCap(b) ? 'Capacitors planned' : 'Total'}</small><b>${fmtNum(b.Total_Qty)}</b></div><div><small>${hasPerCap(b) ? 'Good capacitors now' : 'Good now'}</small><b style="color:var(--ok-ink)">${fmtNum(b.Good_Qty)}${hasPerCap(b) && !blankV(b.Good_Elements) ? ` <span style="font-size:12px;font-weight:500;color:var(--ink-soft)">from ${fmtNum(b.Good_Elements)} el.</span>` : ''}</b></div><div><small>Rejected</small><b style="color:${num(b.Reject_Qty) ? 'var(--bad)' : 'inherit'}">${esc(rejectText(b))}</b></div>
       <div><small>Yield</small><b>${yieldOfBatch(b)}</b></div><div><small>${i.done ? 'Completed' : 'Last activity'}</small><b style="font-size:14px">${i.done ? dt(b.Done_At, false) : ago(b.Last_Activity)}</b></div></div>
@@ -4604,9 +4604,11 @@ function openBatchForm(batch, pre) {
       <div class="field"><label for="bfMfd">Winding element MFD<span class="af hidden" id="bfMfdTag">Product</span></label><input id="bfMfd" list="bfMfdL" data-new="Winding MFD" maxlength="40" value="${esc(edit ? batch.Winding_MFD || '' : '')}" placeholder="Select or type">${dl('bfMfdL', S.D.lists['Winding MFD'] || [])}</div>
       <div class="field"><label for="bfPer">Elements per capacitor${legacy ? '' : ' <span class="req">*</span>'}<span class="af hidden" id="bfPerTag">Product</span></label><input id="bfPer" type="number" inputmode="numeric" min="1" max="999" step="1" value="${esc(edit && hasPerCap(batch) ? perCap(batch) : '')}" placeholder="${legacy ? 'Not set for this batch' : 'e.g. 3'}"></div>
       <div class="field"><label for="bfConn">Connection<span class="af hidden" id="bfConnTag">Product</span></label><input id="bfConn" list="bfConnL" data-new="Connections" maxlength="60" value="${esc(edit ? batch.Connection || '' : '')}" placeholder="Select connection">${dl('bfConnL', S.D.lists.Connections || [])}</div>
-      <div class="field"><label for="bfCan">Final can size <span class="req">*</span><span class="af hidden" id="bfCanTag">Product</span></label><input id="bfCan" list="bfCanL" data-new="Can Sizes" maxlength="60" value="${esc(edit ? batch.Can_Size || '' : '')}" placeholder="Select or type, e.g. 85X278">${dl('bfCanL', S.D.lists['Can Sizes'] || [])}<div class="hint">The can the capacitor goes into.</div></div>
-      <div class="field"><label for="bfRmCan">RM can size</label><input id="bfRmCan" list="bfCanL" data-new="Can Sizes" maxlength="60" value="${esc(edit ? batch.RM_Can_Size || '' : '')}" placeholder="Same as the final can"><div class="hint">The can as bought, only when it isn’t the same size.</div></div>
-      <div class="field full"><label for="bfCanItem">Can from stock<span class="af hidden" id="bfCanItemTag">Matches the can size</span></label><select id="bfCanItem"><option value="">${edit && batch.RM_Can_Code ? esc(batch.RM_Can_Code) : 'Loading the cans in stock…'}</option></select><div class="hint" id="bfCanStock">The RM can code in Stock Management, so Stores can see what the batch needs.</div></div>
+      <div class="field"><label for="bfCan">Final can / box size <span class="req">*</span><span class="af hidden" id="bfCanTag">Product</span></label><input id="bfCan" list="bfCanL" data-new="Can Sizes" maxlength="60" value="${esc(edit ? batch.Can_Size || '' : '')}" placeholder="Select or type, e.g. 85X278">${dl('bfCanL', S.D.lists['Can Sizes'] || [])}<div class="hint">The can, MS box or SS box the capacitor goes into.</div></div>
+      <div class="field"><label for="bfRmCan">RM can / box size</label><input id="bfRmCan" list="bfCanL" data-new="Can Sizes" maxlength="60" value="${esc(edit ? batch.RM_Can_Size || '' : '')}" placeholder="Same as the final size"><div class="hint">As bought, only when it isn’t the same size.</div></div>
+      <div class="field full"><label for="bfCanItem">Can / box from stock<span class="af hidden" id="bfCanItemTag">Matches the size</span></label><select id="bfCanItem"><option value="">${edit && batch.RM_Can_Code ? esc(batch.RM_Can_Code) : 'Loading the cans and boxes in stock…'}</option></select><div class="hint" id="bfCanStock">The RM code in Stock Management, so Stores can see what the batch needs.</div></div>
+      <div class="field"><label for="bfFilm">Film <span class="req">*</span><span class="af hidden" id="bfFilmTag">Product</span></label><input id="bfFilm" class="mono" list="bfFilmL" data-new="Films" maxlength="60" autocapitalize="characters" value="${esc(edit ? batch.Film || '' : '')}" placeholder="Select or type, e.g. 7X75X2.5"><datalist id="bfFilmL">${S.D.films.map(x => `<option value="${esc(x.Film)}">${esc([x.Film_Type, x.Micron ? x.Micron + ' µ' : ''].filter(Boolean).join(' · '))}</option>`).join('')}</datalist><div class="hint">Micron × width × free margin. Winding is filled in with it.</div></div>
+      <div class="field"><label for="bfFilmItem">Film from stock<span class="af hidden" id="bfFilmItemTag">Matches the film</span></label><select id="bfFilmItem"><option value="">${edit && batch.RM_Film_Code ? esc(batch.RM_Film_Code) : 'Loading the films in stock…'}</option></select><div class="hint" id="bfFilmStock">The RM film code in Stock Management.</div></div>
       <div class="field full"><div class="plan-line" id="bfPlan"></div></div>
       ${can.backdate ? `<div class="field"><label>Batch date</label><input id="bfDate" type="datetime-local"><div class="hint">Leave empty for now. Only for paperwork entered late.</div></div>` : ''}
       <div class="field full"><label>Remarks</label><textarea id="bfRemarks" maxlength="1000">${esc(edit ? batch.Remarks : '')}</textarea></div>
@@ -4656,7 +4658,7 @@ function openBatchForm(batch, pre) {
   let custAuto = !edit;
   $m('#bfCust').addEventListener('input', () => { custAuto = false; $m('#bfCustTag').classList.add('hidden'); });
   // Winding MFD, elements per capacitor and connection come from the product until changed by hand.
-  const fromProd = { bfMfd: ['Winding_MFD', !edit], bfPer: ['Elements_Per_Cap', !edit], bfConn: ['Connection', !edit], bfCan: ['Can_Size', !edit || !batch.Can_Size] };
+  const fromProd = { bfMfd: ['Winding_MFD', !edit], bfPer: ['Elements_Per_Cap', !edit], bfConn: ['Connection', !edit], bfCan: ['Can_Size', !edit || !batch.Can_Size], bfFilm: ['Film', !edit || !batch.Film] };
   Object.keys(fromProd).forEach(id => $m('#' + id).addEventListener('input', () => { fromProd[id][1] = false; $m('#' + id + 'Tag').classList.add('hidden'); plan(); }));
   const fillFromProd = (p) => Object.keys(fromProd).forEach(id => {
     if (!fromProd[id][1]) return;
@@ -4664,22 +4666,31 @@ function openBatchForm(batch, pre) {
     const v = p && !blankV(p[fromProd[id][0]]) ? String(p[fromProd[id][0]]) : (id === 'bfPer' && p && !p._fromStock ? '1' : '');
     $m('#' + id).value = v;
     $m('#' + id + 'Tag').textContent = p && !blankV(p[fromProd[id][0]]) ? 'Product' : '';
-    $m('#' + id + 'Tag').classList.toggle('hidden', !(p && !blankV(p[fromProd[id][0]])));
+    // No film on the product: the one its last batch had.
+    if (id === 'bfFilm' && p && !v) {
+      const x = S.D.batches.filter(y => String(y.Part_Code).toUpperCase() === String(p.Part_Code).toUpperCase() && y.Status !== 'Void' && (!edit || y.Batch_No !== batch.Batch_No)).sort((a, z) => new Date(z.Created_At) - new Date(a.Created_At))
+        .map(y => [y.Batch_No, y.Film || (cardOf(y.Batch_No, 'WIN') || {}).Film]).find(y => y[1]);
+      const own = edit && (cardOf(batch.Batch_No, 'WIN') || {}).Film;
+      if (own || x) { $m('#bfFilm').value = own || x[1]; $m('#bfFilmTag').textContent = own ? 'Winding' : 'As ' + x[0]; }
+    }
+    $m('#' + id + 'Tag').classList.toggle('hidden', !$m('#' + id + 'Tag').textContent);
   });
   // The can from stock (1.10.0): picked by size until chosen by hand; its
   // balance is shown against the capacitors planned (one can each).
   let cans = S.canStock && Date.now() - S.canStock.at < 5 * 60000 ? S.canStock.items : null, canAuto = !(edit && batch.RM_Can_Code);
-  const sizeKey = (v) => String(v || '').toUpperCase().replace(/[×*]/g, 'X').replace(/\s+/g, '');
+  // The measures alone: “85X278-ALC-SF”, “85X278” and “SS BOX-195X180X490” are found by 85X278, 195X180X490.
+  const plainNos = (v) => String(v || '').toUpperCase().replace(/[×*]/g, 'X').replace(/\s+/g, '').replace(/(\d)\.0+(?!\d)/g, '$1');
+  const sizeKey = (v) => { const u = plainNos(v), m = u.match(/\d+(?:\.\d+)?(?:X\d+(?:\.\d+)?){1,2}/); return m ? m[0] : u; };
   const canByCode = (c) => (cans || []).find(x => x.code.toUpperCase() === String(c || '').toUpperCase());
   const wantSize = () => sizeKey($m('#bfRmCan').value) || sizeKey($m('#bfCan').value);
   const paintCans = () => {
     const sel = $m('#bfCanItem'); if (!cans) return;
     const want = wantSize(), keep = canAuto ? '' : sel.value || (edit ? batch.RM_Can_Code || '' : '');
     const match = cans.filter(x => want && sizeKey(x.size) === want);
-    const rest = cans.filter(x => match.indexOf(x) < 0);
+    const rest = cans.filter(x => match.indexOf(x) < 0), kinds = ['AL CAN', 'MS BOX', 'SS BOX'].map(k => [{ 'AL CAN': 'Cans', 'MS BOX': 'MS boxes', 'SS BOX': 'SS boxes' }[k], rest.filter(x => (x.kind || 'AL CAN') === k)]).filter(g => g[1].length);
     const opt = (x) => `<option value="${esc(x.code)}">${esc(x.code)} · ${esc(x.name)} · ${fmtNum(x.balance)} in stock</option>`;
-    sel.innerHTML = '<option value="">Not linked</option>' + (match.length ? `<optgroup label="${esc(want)}">${match.map(opt).join('')}</optgroup>` : '') + (rest.length ? `<optgroup label="${match.length ? 'Other cans' : 'Cans in stock'}">${rest.map(opt).join('')}</optgroup>` : '');
-    if (keep && !canByCode(keep)) sel.insertAdjacentHTML('beforeend', `<option value="${esc(keep)}">${esc(keep)} · not in Stock’s can list now</option>`);
+    sel.innerHTML = '<option value="">Not linked</option>' + (match.length ? `<optgroup label="${esc(want)}">${match.map(opt).join('')}</optgroup>` : '') + kinds.map(g => `<optgroup label="${(match.length ? 'Other ' : '') + (match.length ? g[0].replace(/^Cans/, 'cans') : g[0])}">${g[1].map(opt).join('')}</optgroup>`).join('');
+    if (keep && !canByCode(keep)) sel.insertAdjacentHTML('beforeend', `<option value="${esc(keep)}">${esc(keep)} · not in Stock’s list now</option>`);
     sel.value = canAuto ? (match.length === 1 ? match[0].code : '') : keep;
     $m('#bfCanItemTag').classList.toggle('hidden', !(canAuto && sel.value));
     canLine();
@@ -4688,16 +4699,58 @@ function openBatchForm(batch, pre) {
     const box = $m('#bfCanStock'), it = canByCode($m('#bfCanItem').value), q = num($m('#bfQty').value);
     box.classList.remove('warn');
     if (!cans) return;
-    if (!it) { box.textContent = cans.length ? (wantSize() && !cans.some(x => sizeKey(x.size) === wantSize()) ? 'No can of size ' + wantSize() + ' in Stock’s RM items. Pick another, or leave it not linked.' : 'The RM can code in Stock Management, so Stores can see what the batch needs.') : 'No can items in Stock Management.'; return; }
+    if (!it) { box.textContent = cans.length ? (wantSize() && !cans.some(x => sizeKey(x.size) === wantSize()) ? 'No can or box of size ' + wantSize() + ' in Stock’s RM items. Pick another, or leave it not linked.' : 'The RM code in Stock Management, so Stores can see what the batch needs.') : 'No can or box items in Stock Management.'; return; }
     const short = q > 0 && it.balance < q && !(edit && num(batch.Step) > 0);
     box.innerHTML = '<b>' + fmtNum(it.balance) + '</b> ' + esc((it.unit || 'NOS').toLowerCase()) + ' in stock' + (q > 0 ? ' · this batch needs ' + fmtNum(q) + ' (one per capacitor)' : '') + (short ? ' — <b>' + fmtNum(q - it.balance) + ' short</b>' : '') +
-      (it.size && sizeKey(it.size) !== sizeKey($m('#bfCan').value) && !$m('#bfRmCan').value.trim() ? '. Its size ' + esc(it.size) + ' is not the final can: it is saved as the RM can.' : '');
+      (it.size && sizeKey(it.size) !== sizeKey($m('#bfCan').value) && !$m('#bfRmCan').value.trim() ? '. Its size ' + esc(it.size) + ' is not the final size: it is saved as the RM can / box.' : '');
     box.classList.toggle('warn', short);
   };
+  // Sizes Stock has and Dropdowns doesn't are offered too, with what they are.
+  const addSizes = () => {
+    const have = {}; $$('#bfCanL option', m.el).forEach(o => { have[sizeKey(o.value)] = 1; });
+    cans.forEach(x => { if (x.size && !have[sizeKey(x.size)]) { have[sizeKey(x.size)] = 1; $m('#bfCanL').insertAdjacentHTML('beforeend', `<option value="${esc(x.size)}">${esc(({ 'MS BOX': 'MS box', 'SS BOX': 'SS box' }[x.kind] || 'Can') + ' in stock')}</option>`); } });
+  };
+  // The film from stock (web 1.16.0), like the can: matched by size and type
+  // until chosen by hand. How much a batch needs isn't known here, so only
+  // the balance is shown.
+  let films = null, filmAuto = !(edit && batch.RM_Film_Code);
+  const filmParts = (v) => { const u = String(v || '').toUpperCase().replace(/[×*]/g, 'X').trim(), mm = u.match(/^([\d.]+(?:\s*[X+]\s*[\d.]+)*)\s*(.*)$/), rec = S.D.films.find(x => String(x.Film).toUpperCase() === u);
+    return mm ? { size: plainNos(mm[1]), type: (mm[2] || (rec && rec.Film_Type) || '').toUpperCase().trim() } : { size: '', type: '' }; };
+  const paintFilms = () => {
+    const sel = $m('#bfFilmItem'); if (!films) return;
+    const w = filmParts($m('#bfFilm').value), keep = filmAuto ? '' : sel.value || (edit ? batch.RM_Film_Code || '' : '');
+    const size = films.filter(x => w.size && plainNos(x.size) === w.size), exact = w.type ? size.filter(x => x.type === w.type) : size, rest = films.filter(x => size.indexOf(x) < 0);
+    const opt = (x) => `<option value="${esc(x.code)}">${esc(x.code)} · ${esc(x.name)} · ${fmtNum(x.balance)} ${esc((x.unit || '').toLowerCase())} in stock</option>`;
+    sel.innerHTML = '<option value="">Not linked</option>' + (size.length ? `<optgroup label="${esc(w.size)}">${size.map(opt).join('')}</optgroup>` : '') + (rest.length ? `<optgroup label="${size.length ? 'Other films' : 'Films in stock'}">${rest.map(opt).join('')}</optgroup>` : '');
+    if (keep && !films.some(x => x.code === keep)) sel.insertAdjacentHTML('beforeend', `<option value="${esc(keep)}">${esc(keep)} · not in Stock’s list now</option>`);
+    sel.value = filmAuto ? (exact.length === 1 ? exact[0].code : '') : keep;
+    $m('#bfFilmItemTag').classList.toggle('hidden', !(filmAuto && sel.value));
+    filmLine();
+  };
+  const filmLine = () => {
+    const box = $m('#bfFilmStock'), it = (films || []).find(x => x.code === $m('#bfFilmItem').value), w = filmParts($m('#bfFilm').value);
+    box.classList.remove('warn'); if (!films) return;
+    if (!it) { box.textContent = !films.length ? 'No MPP film items in Stock Management.' : w.size && !films.some(x => plainNos(x.size) === w.size) ? 'No film ' + w.size + ' in Stock’s RM items. Pick another, or leave it not linked.' : 'The RM film code in Stock Management.'; return; }
+    const off = w.size && plainNos(it.size) !== w.size;
+    box.innerHTML = '<b>' + fmtNum(it.balance) + '</b> ' + esc((it.unit || '').toLowerCase()) + ' in stock' + (off ? '. Its size ' + esc(it.size) + ' is <b>not</b> the film above.' : it.balance > 0 ? '' : ' — <b>none left</b>');
+    box.classList.toggle('warn', !!off || !(it.balance > 0));
+  };
+  $m('#bfFilm').addEventListener('input', () => { if (filmAuto) paintFilms(); else filmLine(); });
+  $m('#bfFilmItem').addEventListener('change', () => {
+    filmAuto = false; $m('#bfFilmItemTag').classList.add('hidden');
+    const it = (films || []).find(x => x.code === $m('#bfFilmItem').value);
+    // Chosen from stock first: the film is named from it, as in Films when it is there.
+    if (it && !$m('#bfFilm').value.trim()) {
+      const known = S.D.films.find(x => { const w = filmParts(x.Film); return w.size === plainNos(it.size) && (w.type || 'STANDARD') === it.type; });
+      $m('#bfFilm').value = known ? known.Film : it.size + (it.type && it.type !== 'STANDARD' ? ' ' + it.type : ''); fromProd.bfFilm[1] = false;
+    }
+    filmLine();
+  });
   const loadCans = () => {
-    if (cans) { paintCans(); return; }
-    api('getCanStock', {}).then(d => { S.canStock = { at: Date.now(), items: d.items || [] }; cans = S.canStock.items; if (document.body.contains(m.el)) paintCans(); })
-      .catch(() => { if (document.body.contains(m.el)) { $m('#bfCanItem').innerHTML = `<option value="${esc(edit ? batch.RM_Can_Code || '' : '')}">${esc(edit && batch.RM_Can_Code ? batch.RM_Can_Code : 'Not linked')}</option>`; $m('#bfCanStock').textContent = 'Couldn’t read the cans in Stock Management. The batch can be saved without one.'; } });
+    if (cans) { addSizes(); paintCans(); films = S.canStock.films; paintFilms(); return; }
+    api('getCanStock', {}).then(d => { S.canStock = { at: Date.now(), items: d.items || [], films: d.films || [] }; cans = S.canStock.items; films = S.canStock.films; if (document.body.contains(m.el)) { addSizes(); paintCans(); paintFilms(); } })
+      .catch(() => { if (document.body.contains(m.el)) { $m('#bfCanItem').innerHTML = `<option value="${esc(edit ? batch.RM_Can_Code || '' : '')}">${esc(edit && batch.RM_Can_Code ? batch.RM_Can_Code : 'Not linked')}</option>`; $m('#bfCanStock').textContent = 'Couldn’t read the cans and boxes in Stock Management. The batch can be saved without one.';
+        $m('#bfFilmItem').innerHTML = `<option value="${esc(edit ? batch.RM_Film_Code || '' : '')}">${esc(edit && batch.RM_Film_Code ? batch.RM_Film_Code : 'Not linked')}</option>`; $m('#bfFilmStock').textContent = 'Couldn’t read the films in Stock Management. The batch can be saved without one.'; } });
   };
   $m('#bfCanItem').addEventListener('change', () => { canAuto = false; $m('#bfCanItemTag').classList.add('hidden'); canLine(); });
   ['#bfCan', '#bfRmCan'].forEach(q => $m(q).addEventListener('input', () => { if (canAuto) paintCans(); else canLine(); }));
@@ -4722,6 +4775,7 @@ function openBatchForm(batch, pre) {
     $m('#bfProd').classList.toggle('warn', !p && !!typed);
     fillFromProd(p);
     if (canAuto && cans) paintCans();
+    if (filmAuto && films) paintFilms();
     // The last batch of this product: its customer is filled in, its quantity shown.
     const last = p ? S.D.batches.filter(x => String(x.Part_Code).toUpperCase() === String(p.Part_Code).toUpperCase() && x.Status !== 'Void').sort((a, b) => new Date(b.Created_At) - new Date(a.Created_At))[0] : null;
     $m('#bfQtyHint').textContent = last ? 'Last batch of this product: ' + fmtNum(last.Total_Qty) + (hasPerCap(last) ? ' capacitors' : '') + ' (' + last.Batch_No + ')' : '';
@@ -4796,15 +4850,18 @@ function openBatchForm(batch, pre) {
     const qty = $m('#bfQty').value, perRaw = $m('#bfPer').value.trim();
     const p = { partCode: $m('#bfPart').value.trim(), customer: $m('#bfCust').value.trim(), remarks: $m('#bfRemarks').value, orderLine: $m('#bfOrder').value,
                 connection: $m('#bfConn').value.trim(), windingMfd: $m('#bfMfd').value.trim(),
-                canSize: $m('#bfCan').value.trim(), rmCanSize: $m('#bfRmCan').value.trim(), rmCanCode: $m('#bfCanItem').value };
+                canSize: $m('#bfCan').value.trim(), rmCanSize: $m('#bfRmCan').value.trim(), rmCanCode: $m('#bfCanItem').value, film: $m('#bfFilm').value.trim(), rmFilmCode: $m('#bfFilmItem').value };
     if (!cans && !p.rmCanCode) delete p.rmCanCode;     // the list didn't load: leave the link as it was
     if (edit && (p.rmCanCode || '') === (batch.RM_Can_Code || '')) delete p.rmCanCode;
+    if ((!films && !p.rmFilmCode) || (edit && (p.rmFilmCode || '') === (batch.RM_Film_Code || ''))) delete p.rmFilmCode;
     if (rc || (edit && (p.orderLine || '') === (batch.Order_Line || ''))) delete p.orderLine;
     const prod = findProd();
     if (!prod) { err.textContent = p.partCode ? p.partCode + ' isn’t in Products or the Stock FG list. Pick a part code from the list.' : 'Choose the part code.'; return; }
     p.partCode = prod.Part_Code;
     // Required for a new batch; a batch from before can sizes may stay without one.
-    if (!p.canSize && !(edit && !batch.Can_Size)) { err.textContent = 'Choose the final can size.'; $m('#bfCan').focus(); return; }
+    if (!p.canSize && !(edit && !batch.Can_Size)) { err.textContent = 'Choose the final can or box size.'; $m('#bfCan').focus(); return; }
+    if (!p.film && !(edit && !batch.Film)) { err.textContent = 'Choose the film.'; $m('#bfFilm').focus(); return; }
+    if (!p.film) delete p.film;
     if (!p.canSize) { delete p.canSize; if (!p.rmCanSize) delete p.rmCanSize; }
     if (p.rmCanSize && p.rmCanSize.replace(/\s+/g, '').toUpperCase() === p.canSize.replace(/\s+/g, '').toUpperCase()) p.rmCanSize = '';
     if (!(num(qty) > 0) || Math.round(num(qty)) !== num(qty)) { err.textContent = legacy ? 'Total quantity must be a whole number above 0.' : 'Quantity must be a whole number of capacitors above 0.'; return; }
@@ -4818,7 +4875,7 @@ function openBatchForm(batch, pre) {
     // Not enough cans in stock for the capacitors planned: asked, not refused.
     const ci = canByCode($m('#bfCanItem').value), cq = num(qty);
     if (ci && ci.balance < cq && !(edit && num(batch.Step) > 0) && !(edit && (batch.RM_Can_Code || '') === ci.code && num(batch.Total_Qty) === cq)) {
-      if (!await confirmBox('Only ' + fmtNum(ci.balance) + ' of ' + ci.code + ' in stock, and this batch needs ' + fmtNum(cq) + ' — ' + fmtNum(cq - ci.balance) + ' short. ' + (edit ? 'Save' : 'Create') + ' the batch anyway?', { title: 'Not enough cans', eyebrow: ci.code, ok: edit ? 'Save anyway' : 'Create anyway' })) return;
+      if (!await confirmBox('Only ' + fmtNum(ci.balance) + ' of ' + ci.code + ' in stock, and this batch needs ' + fmtNum(cq) + ' — ' + fmtNum(cq - ci.balance) + ' short. ' + (edit ? 'Save' : 'Create') + ' the batch anyway?', { title: 'Not enough in stock', eyebrow: ci.code, ok: edit ? 'Save anyway' : 'Create anyway' })) return;
     }
     const done = btnBusy(e.currentTarget);
     try {
@@ -4929,6 +4986,8 @@ async function openCardForm(batchNo, stageKey, editing, opts) {
     if (existing) return { v: existing[f.key] };
     if (draft && draft.fields && draft.fields[f.key] !== undefined) return { v: draft.fields[f.key] };
     if (f.key === 'Can_Size' && !blankV(b.Can_Size)) return { v: b.Can_Size, src: 'Batch' };
+    if (f.key === 'Film' && !blankV(b.Film)) return { v: b.Film, src: 'Batch' };
+    if (f.key === 'Can_Type' && /^CC(MS|SS)B/i.test(b.RM_Can_Code || '')) return { v: /^CCMS/i.test(b.RM_Can_Code) ? 'MS Box' : 'SS Box', src: 'Batch' };
     if (f.from === 'product' && !blankV(product[f.key])) return { v: product[f.key], src: 'Product' };
     if (f.from === 'winding' && !blankV(win[f.key])) return { v: win[f.key], src: 'Winding' };
     if (f.fill === 'device' && mine.fields && !blankV(mine.fields[f.key])) return { v: mine.fields[f.key], src: 'Your last' };
@@ -5389,7 +5448,7 @@ ACT.export = async (el) => {
     const list = filteredBatches();
     const nos = new Set(list.map(b => b.Batch_No));
     const sheets = [{ name: 'Batches', columns: [['Batch_No', 'Batch'], ['Part_Code', 'Part code'], ['Product_Name', 'Product'], ['Customer_Name', 'Customer'], ['Rating', 'Rating'], ['Voltage', 'Voltage'], ['Status', 'Status'], ['Where', 'Where'],
-        ['Total_Qty', 'Quantity (capacitors)'], ['Winding_MFD', 'Winding element MFD'], ['Elements_Per_Cap', 'Elements per capacitor'], ['Connection', 'Connection'], ['Can_Size', 'Final can'], ['RM_Can_Size', 'RM can'], ['RM_Can_Code', 'RM can code'], ['Element_Qty', 'Elements to wind'],
+        ['Total_Qty', 'Quantity (capacitors)'], ['Winding_MFD', 'Winding element MFD'], ['Elements_Per_Cap', 'Elements per capacitor'], ['Connection', 'Connection'], ['Can_Size', 'Final can'], ['RM_Can_Size', 'RM can'], ['RM_Can_Code', 'RM can code'], ['Film', 'Film'], ['RM_Film_Code', 'RM film code'], ['Element_Qty', 'Elements to wind'],
         ['Good_Qty', 'Good (capacitors)'], ['Reject_Elements', 'Rejected elements'], ['Reject_Caps', 'Rejected capacitors'], ['Yield', 'Yield %'], ['Created', 'Started'], ['Done', 'Completed'], ['FG_TxnID', 'FG entry']].map(c => ({ key: c[0], label: c[1] })),
       rows: list.map(b => Object.assign({}, b, { Where: info(b).label, Yield: yieldFrac(b) === '' ? '' : Math.round(yieldFrac(b) * 1000) / 10, Created: dt(b.Created_At), Done: dt(b.Done_At) })) }];
     stages().forEach(st => {
@@ -5523,211 +5582,7 @@ ACT.ddedit = async (el, e) => {
 })();
 
 /* =========================================================================
-   PRINT BATCH CARD (web 1.14.0) — the company's own form, CMPL/QA/F-07,
-   as it is on paper, with what has been filled in the app written in its
-   places. What the app doesn't record stays empty, to be filled by hand.
-
-   The blank form (every word and line, measured from the company's PDF)
-   comes from the server (getCardForm), as the app's code is public. When the
-   form changes: make its data again with batch-card-tracker/form/make_form.py
-   and check CF_TABLES, the columns of its stage tables.
-   ========================================================================= */
-let CARD_FORM = null;
-const cfTwo = (n) => String(n).padStart(2, '0');
-// Column edges (Date, Shift, M/C, Total, Good, Reject, Drums, Bins, Trays, Weight, Operator) and row lines, in points.
-const CF_TABLES = {
-  WIN: { p: 0, x: [42.6, 83.6, 116.9, 163.4, 210.5, 255.5, 294, 336.7, 376.7, 423.4, 469.9, 576.5], y: [382.2, 404, 426, 448] },
-  SPR: { p: 0, x: [42.6, 91.6, 127.6, 181.7, 247.7, 295.9, 336.7, 376.7, 410, 446, 490, 569.9], y: [640.1, 662, 683.9, 705.8] },
-  HST: { p: 1, x: [42.6, 90.2, 123.5, 170, 216.8, 270, 310.1, 356.6, 403.3, 436.6, 483.2, 556.6], y: [110.4, 132.4, 154.4, 176.2] },
-  SCL: { p: 1, x: [43.6, 96.8, 118, 176.9, 241.9, 283.4, 316.7, 350, 383.3, 423.4, 469.9, 570.5], y: [274.5, 298.2, 322, 345.7] },
-  WLD: { p: 1, x: [42.4, 90.5, 125.6, 178.6, 243.2, 290.1, 331.3, 372.5, 401.8, 437, 501.6, 566.3], y: [690.1, 706.8, 723.6, 740.3] },
-  POU: { p: 2, x: [42.6, 90.2, 123.5, 164.3, 222.2, 264.2, 301.2, 337.9, 376.6, 416.6, 456.6, 556.6], y: [80.8, 102.1, 123.4, 144.8] },
-  TPK: { p: 2, x: [42.6, 90.7, 126, 179.1, 244, 291.1, 332.4, 373.7, 403.1, 438.4, 503.3, 568.1], y: [433.9, 455.9, 477.8, 499.7] }
-};
-const CF_FONT = ['Calibri, Carlito, Arial, sans-serif', 'Calibri, Carlito, Arial, sans-serif', 'Arial, sans-serif'];
-let cfCanvas = null;
-function cfWidth(t, size) {
-  cfCanvas = cfCanvas || document.createElement('canvas').getContext('2d');
-  cfCanvas.font = '600 100px Arial'; return cfCanvas.measureText(t).width * size / 100;
-}
-const cfDay = (ms) => { const d = new Date(ms); return isNaN(d) || !ms ? '' : cfTwo(d.getDate()) + '/' + cfTwo(d.getMonth() + 1) + '/' + String(d.getFullYear()).slice(2); };
-const cfTime = (ms) => { const d = new Date(ms); return isNaN(d) || !ms ? '' : cfDay(ms) + ' ' + cfTwo(d.getHours()) + ':' + cfTwo(d.getMinutes()); };
-
-// The lines of a stage's table: its days, or the one card of the stage.
-function cfRows(b, key) {
-  const c = cardOf(b.Batch_No, key), days = daysOf(b.Batch_No, key).slice().sort((a, z) => String(a.Work_Date).localeCompare(String(z.Work_Date)));
-  const rows = days.length ? days.map(d => ({ date: cfDay(new Date(String(d.Work_Date) + 'T12:00:00').getTime()), total: d.Done_Qty, rej: d.Reject_Qty, good: d.Good_Qty, op: d.Operator }))
-    : c ? [{ date: cfDay(c.Recorded_At), total: c.Total_Qty, rej: c.Reject_Qty, good: c.Good_Qty, op: c.Operator }] : [];
-  if (!rows.length) return rows;
-  if (c) { rows[0].mc = c.Winding_MC || ''; rows[0].wt = num(c.Element_Weight) ? c.Element_Weight + ' g' : ''; }
-  // Three rows on paper, up to three lines in each; more days than that are added up in the last line.
-  if (rows.length > 9) {
-    const rest = rows.splice(8), sum = (k) => rest.reduce((n, r) => n + num(r[k]), 0);
-    rows.push({ date: '+' + rest.length + ' days', total: sum('total'), rej: sum('rej'), good: sum('good'), op: Array.from(new Set(rest.map(r => r.op).filter(Boolean))).join(', ') });
-  }
-  return rows;
-}
-
-// Writes the batch on the blank form. Returns one SVG a page, and the signatures to load.
-function cfPages(b, form, logo) {
-  const over = form.map(() => []), sigs = [];
-  const put = (p, x, y, t, o) => {
-    t = t === null || t === undefined ? '' : String(t).trim(); if (!t) return 0;
-    o = o || {}; let s = o.size || 9, w = cfWidth(t, s);
-    if (o.max && w > o.max) { const k = Math.max(0.62, o.max / w); s *= k; w = cfWidth(t, s); }
-    const tight = o.max && w > o.max ? ` textLength="${o.max.toFixed(1)}" lengthAdjust="spacingAndGlyphs"` : '';
-    over[p].push(`<text class="d" x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-size="${s.toFixed(1)}"${o.mid ? ' text-anchor="middle"' : o.end ? ' text-anchor="end"' : ''}${tight}>${esc(t)}</text>`);
-    return Math.min(w, o.max || w);
-  };
-  // A printed word's place: { x, y, e: where it ends }.
-  const at = (p, word, n) => { const hit = form[p].t.filter(t => t[5].indexOf(word) > -1)[n || 0]; if (!hit) return null;
-    const k = hit[5].indexOf(word), per = hit[2] / hit[5].length; return { x: hit[0] + k * per, y: hit[1], e: hit[0] + (k + word.length) * per, s: hit[3] }; };
-  const after = (p, word, t, o) => { o = o || {}; const a = at(p, word, o.n); if (a) put(p, a.e + (o.dx === undefined ? 4 : o.dx), a.y + (o.dy || 0), t, o); };
-  const ring = (p, word, n) => { const a = at(p, word, n); if (a) over[p].push(`<ellipse class="r" cx="${((a.x + a.e) / 2).toFixed(1)}" cy="${(a.y - a.s * 0.32).toFixed(1)}" rx="${((a.e - a.x) / 2 + 4).toFixed(1)}" ry="${(a.s * 0.72).toFixed(1)}"/>`); };
-
-  const card = (k) => cardOf(b.Batch_No, k) || {};
-  const win = card('WIN'), spr = card('SPR'), hst = card('HST'), scl = card('SCL'), wld = card('WLD'), pou = card('POU'), tpk = card('TPK'), fau = card('FAU');
-  const extra = {};   // what is recorded but has no place on the form goes to the stage's remarks
-
-  // ---------- heading ----------
-  put(0, 111, 91, cfDay(b.Created_At), { max: 46 });
-  put(0, 222, 91, b.Rating, { max: 48 });
-  const v = String(b.Voltage || '').toUpperCase().match(/^\s*([\d.\/ -]+)\s*V?\s*([AD])?C?\s*$/);
-  const volt = form[0].t.filter(t => /^V\b/.test(t[5]) && t[5].indexOf('C') > -1 || t[5] === 'V')[0];
-  if (volt) { put(0, volt[0] - 3, volt[1], v ? v[1].trim() : b.Voltage, { end: true, max: 34 }); if (v && v[2]) put(0, volt[0] + (volt[2] > 12 ? volt[2] / 2 : 13), volt[1] - 0.5, v[2], { mid: true }); }
-  after(0, 'Customer Name:', b.Customer_Name, { max: 118 });
-  put(0, 114, 113, b.Batch_No, { size: 11, max: 168 });
-  put(0, 488, 113, b.Total_Qty === '' ? '' : fmtNum(b.Total_Qty), { mid: true, max: 44 });
-  const mic = at(0, 'Thickness Micron'), wid = at(0, 'Width'), X = form[0].t.filter(t => t[5] === 'X')[0];
-  if (mic) put(0, mic.x - 4, mic.y, win.Micron, { end: true, max: 34 });
-  if (wid && X) put(0, (X[0] + X[2] + wid.x) / 2, wid.y, win.Width, { mid: true, max: wid.x - X[0] - X[2] - 6 });
-  const ft = String(win.Film_Type || '').toUpperCase(), fr = String(win.Film_Resistivity || '').toUpperCase(), fm = String(win.Free_Margin || '').replace(/\s/g, '');
-  const more = [];
-  if (/WC|WAVE/.test(ft)) ring(0, 'Wave cut');
-  if (/SLOPE/.test(ft)) ring(0, 'Slope');
-  if (/SERIES/.test(ft)) ring(0, 'Series');
-  if (ft && !/WC|WAVE|SLOPE|SERIES/.test(ft)) more.push('Film type ' + win.Film_Type);
-  if (fr === 'STD' || fr === 'HR') ring(0, fr); else if (fr) more.push('Resistivity ' + win.Film_Resistivity);
-  if (/^(1\.5|2|2\.0|2\.5)$/.test(fm)) ring(0, Number(fm).toFixed(1) + 'mm'); else if (fm) more.push('Free margin ' + win.Free_Margin + ' mm');
-  after(0, 'MPP Film turns:', win.MPP_Film_Turns, { max: 70 });
-  put(0, 389.5, 180, win.Cover_Film_Turns, { mid: true, max: 17 });
-  const act = at(0, 'Actual:_'); if (act) put(0, act.x + 62, act.y - 1, win.Element_Dia, { mid: true, max: 50 });
-  const can = b.Can_Size || win.Can_Size;
-  put(0, 116, 223.5, can, { mid: true, max: 56 });
-  if (/ALC|AL CAN/i.test(String(win.Can_Size || '') + ' ' + String(wld.Can_Type || ''))) ring(0, 'AL');
-  put(0, 313, 223.5, b.Winding_MFD || win.Winding_MFD, { mid: true, max: 48 });
-  const core = String(win.Core_Size || '').replace(/\s/g, '').match(/^(9|20)X([\d.]+)$/i);
-  if (core) after(0, core[1] + 'mm X', core[2], { dx: 3, max: 30 }); else if (win.Core_Size) more.push('Core ' + win.Core_Size);
-  after(0, 'Machine No.', win.Winding_MC); after(0, 'Product Code:', b.Part_Code, { max: 200 });
-  if (win.Film) more.unshift('Film ' + win.Film);
-  extra.WIN = more;
-
-  // ---------- stage readings ----------
-  after(0, 'Spray Layer Thickness:', num(spr.Spray_Layer_Thickness) ? spr.Spray_Layer_Thickness + ' mm' : '', { max: 36, size: 8 });
-  extra.SPR = spr.No_Of_Layers ? ['Layers ' + spr.No_Of_Layers] : [];
-  after(1, 'Time In:', cfTime(hst.Time_In), { max: 98 }); 
-  const tout = at(1, 'Timeout:'); if (tout) put(1, tout.e + 2, tout.y, cfTime(hst.Time_Out).slice(9), { max: 17, size: 8 });
-  extra.HST = [hst.Temperature_C ? 'Temperature ' + hst.Temperature_C + ' °C' : '', hst.Time_Out ? 'Time out ' + cfTime(hst.Time_Out) : ''].filter(Boolean);
-  after(1, 'Clearing Voltage: DC', scl.DC_Voltage, { max: 34 }); after(1, 'Vdc, AC', scl.AC_Voltage, { dx: 1, max: 20 });
-  after(1, 'Clearing Time:', scl.Clearing_Time_Sec, { max: 32 }); after(1, 'Tand@1Khz:', scl.Tan_Delta, { max: 80 });
-  const ct = String(wld.Can_Type || '');
-  if (/^compact$/i.test(ct)) ring(1, 'Compact'); else if (/^modular$/i.test(ct)) ring(1, 'Modular'); else if (/^al can$/i.test(ct)) ring(1, 'Al Can');
-  extra.WLD = ct && !/^(compact|modular|al can)$/i.test(ct) ? ['Can type ' + ct] : [];
-  after(1, 'Resistor:', wld.Resistor, { max: 110 }); after(1, 'Can Size/Type:', wld.Can_Size, { max: 70 });
-  if (wld.Row_ID) after(1, 'Rating:', b.Rating, { max: 110 });
-  after(1, 'Wire Color:', pou.Wire_Color, { max: 80 });
-  if (/^delta$/i.test(pou.Assembly_Type || '')) ring(1, 'Assembly Delta:'); else if (/^metal top/i.test(pou.Assembly_Type || '')) ring(1, 'Metal Top Connection');
-  else if (pou.Assembly_Type) extra.POU = ['Assembly ' + pou.Assembly_Type];
-  after(2, 'BDV :', tpk.BDV_kV, { max: 24 });
-  after(2, ',Cap Tolerance:', tpk.Capacitance_MFD, { max: 32 }); after(2, 'ESR :', tpk.ESR_mOhm, { dx: 2, max: 18 });
-  after(2, 'Tand @ 1 KHz :', tpk.Tan_Delta, { max: 48 }); after(2, 'HvAc :', tpk.HV_Test_Vac, { max: 30 });
-  after(2, 'No of capacitors/Box:', tpk.Caps_Per_Box, { max: 40 }); after(2, 'Total Boxes', tpk.Total_Boxes, { max: 40 });
-  extra.TPK = tpk.Serial_From ? ['Serial ' + tpk.Serial_From + (tpk.Serial_To && tpk.Serial_To !== tpk.Serial_From ? ' to ' + tpk.Serial_To : '')] : [];
-
-  // ---------- stage tables, remarks and signatures ----------
-  const FOOT = { WIN: [0, 0, 'Prod Supervisor:', 0, 'PQA', 0], SPR: [0, 1, 'Supervisor :', 0, 'PQA :', 0], HST: [1, 0, 'Supervisor:', 0, 'PQA :', 0], SCL: [1, 1, 'Superviso', 1, 'PQA', 1],
-    WLD: [1, 2, 'Prod Supervisor:', 0, 'PQA', 2], POU: [2, 0, 'Prod Supervisor:', 0, 'PQA', 0], TPK: [2, 2, 'Pro Supervisor:', 0, 'PQA', 2] };
-  Object.keys(CF_TABLES).forEach(key => {
-    const T = CF_TABLES[key], rows = cfRows(b, key), c = cardOf(b.Batch_No, key), per = Math.max(1, Math.ceil(rows.length / 3));
-    rows.forEach((r, i) => {
-      const row = Math.floor(i / per), y0 = T.y[row], hgt = T.y[row + 1] - y0, line = i % per, size = per === 1 ? 9 : per === 2 ? 7.6 : 5.6;
-      const y = y0 + hgt * (line + 0.5) / per + size * 0.35;
-      const cell = (n, t) => put(T.p, (T.x[n] + T.x[n + 1]) / 2, y, t, { mid: true, size, max: T.x[n + 1] - T.x[n] - 3 });
-      cell(0, r.date); cell(2, r.mc); cell(3, r.total === '' ? '' : fmtNum(r.total));
-      if (key !== 'WIN' || num(r.rej)) cell(5, r.rej === '' || r.rej === null || r.rej === undefined ? '0' : fmtNum(r.rej));
-      cell(4, r.good === '' ? '' : fmtNum(r.good)); cell(9, r.wt); cell(10, r.op);
-    });
-    if (!c) return;
-    const f = FOOT[key], p = f[0], say = [c.Reject_Reason ? 'Rejects: ' + c.Reject_Reason : '', c.Remarks, c.PQA_Remarks ? 'PQA: ' + c.PQA_Remarks : ''].concat(extra[key] || []).filter(Boolean).join(' · ');
-    const rem = form[p].t.filter(t => /^Rem(arks:|$)/.test(t[5]))[f[1]]; if (rem) put(p, rem[0] + 42, rem[1] - 1.5, say, { size: 8.5, max: 480 });
-    [[f[2], f[3], c.Sup_Signature, c.Sup_Signed_By, 150], [f[4], f[5], c.PQA_Signature, c.PQA_By, 0]].forEach(([w, n, id, who, room]) => {
-      const a = at(p, w, n); if (!a) return;
-      const x = a.e + 8, ok = id && String(id).indexOf('missing:') !== 0, left = (room || 590 - x);
-      if (ok) { over[p].push(`<image class="sg" data-sig="${sigs.length}" x="${x.toFixed(1)}" y="${(a.y - 14).toFixed(1)}" width="${room ? 52 : Math.min(42, left / 2)}" height="18" preserveAspectRatio="xMidYMid meet"/>`); sigs.push(id); }
-      const nx = ok ? (room ? 56 : Math.min(44, left / 2 + 2)) : 0;
-      put(p, x + nx, a.y, nameOf(who), { size: 7.5, max: left - nx });
-    });
-  });
-
-  // ---------- final audit ----------
-  if (fau.Row_ID) {
-    after(2, 'Visual Inspection sample Size:', fau.Sample_Size); after(2, 'Electrical Inspection Sample Size', fau.Sample_Size, { dx: 6 });
-    put(2, 180, 724.5, fau.Discharge_Test_IR, { mid: true }); put(2, 510, 724.5, fau.Operator, { mid: true, max: 100 });
-    after(2, 'FQA Visual inspection:', [fau.Visual_Inspection, 'Electrical ' + fau.Electrical_Inspection, 'Good ' + fmtNum(fau.Good_Qty) + (num(fau.Reject_Qty) ? ', rejected ' + fmtNum(fau.Reject_Qty) : ''), cfDay(fau.Recorded_At), fau.PQA_By ? 'PQA ' + nameOf(fau.PQA_By) : '', fau.Remarks].filter(Boolean).join(' · '), { size: 8.5, max: 420 });
-  }
-
-  // ---------- the paper itself ----------
-  const pages = form.map((g, p) => {
-    const L = g.h.map(a => `M${a[1]} ${a[0]}H${a[2]}`).concat(g.v.map(a => `M${a[0]} ${a[1]}V${a[2]}`), g.d.map(a => `M${a[0]} ${a[1]}L${a[2]} ${a[3]}`)).join('');
-    const box = g.i.map(i => { const w = i[2] - i[0], h = i[3] - i[1]; return `<rect x="${i[0]}" y="${i[1]}" width="${w}" height="${h}" fill="url(#g)" stroke="#666" stroke-width=".7"/><rect x="${i[0] + 5}" y="${i[1] + 3}" width="${w - 10.5}" height="${h - 7}" fill="#a6a6a6"/>`; }).join('');
-    const frame = g.b.map(i => `<rect x="${i[0]}" y="${i[1]}" width="${(i[2] - i[0]).toFixed(1)}" height="${(i[3] - i[1]).toFixed(1)}" fill="none" stroke="#000" stroke-width=".7"/>`).join('');
-    const words = g.t.map(t => `<text x="${t[0]}" y="${t[1]}" font-size="${t[3]}" font-family="${CF_FONT[t[4]]}"${t[4] ? ' font-weight="700"' : ''} textLength="${t[2]}" lengthAdjust="spacingAndGlyphs">${esc(t[5])}</text>`).join('');
-    const mark = g.logo ? `<image href="${esc(logo)}" x="${g.logo[0]}" y="${g.logo[1]}" width="${(g.logo[2] - g.logo[0]).toFixed(1)}" height="${(g.logo[3] - g.logo[1]).toFixed(1)}"/>` : '';
-    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 612 792" role="img" aria-label="Page ${p + 1}"><defs><linearGradient id="g" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#6b6b6b"/><stop offset=".5" stop-color="#c9c9c9"/><stop offset="1" stop-color="#6b6b6b"/></linearGradient></defs>${mark}${box}${frame}<path d="${L}" fill="none" stroke="#000" stroke-width=".5"/>${words}${over[p].join('')}</svg>`;
-  });
-  return { pages, sigs };
-}
-
-const CF_CSS = `@page{size:A4 portrait;margin:0}*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}body{margin:0;background:#d9d7d2;font-family:Arial,sans-serif;color:#1f2a37}
-.bar{position:sticky;top:0;z-index:2;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;padding:12px 16px;background:#1b1f25;color:#fff;font-size:14px}.bar b{font-size:16px}.bar label{display:flex;gap:7px;align-items:center}.bar .n{flex-basis:100%;color:#c3c8cf;font-size:13px}
-.bar button{font:600 15px Arial;padding:10px 18px;border:0;border-radius:9px;background:#b8662e;color:#fff;cursor:pointer}.bar button.o{background:#3a414b}.bar span{flex:1}
-.pg{width:210mm;height:297mm;margin:14px auto;background:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 14px rgba(0,0,0,.25);overflow:hidden}.pg svg{width:210mm;height:271.76mm;display:block}
-svg .d{font-family:Arial,sans-serif;font-weight:600;fill:#1c2f86;paint-order:stroke;stroke:#fff;stroke-width:1.6px;stroke-linejoin:round}svg .r{fill:none;stroke:#1c2f86;stroke-width:1.1}
-@media screen and (max-width:820px){.pg{width:auto;height:auto;margin:10px}.pg svg{width:100%;height:auto}}
-@media print{body{background:#fff}.bar{display:none}.pg{margin:0;box-shadow:none;break-after:page}.pg:last-child{break-after:auto}.turn .p2 svg{transform:rotate(180deg)}}`;
-
-ACT['print-card'] = async (el) => {
-  const b = S.batchBy[el.dataset.b]; if (!b) return;
-  const w = window.open('', '_blank');   // opened at once, or the browser blocks it
-  if (!w) { toast('The browser blocked the new tab. Allow pop-ups for this app and try again.', true); return; }
-  w.document.write('<!DOCTYPE html><title>' + esc(b.Batch_No) + ' batch card</title><body style="font:16px Arial;padding:24px">Preparing the batch card…</body>');
-  const done = btnBusy(el, 'Preparing…');
-  try {
-    if (!CARD_FORM) CARD_FORM = (await api('getCardForm', {})).pages;
-    const r = cfPages(b, CARD_FORM, new URL('brand/calgas-logo.png', location.href).href);
-    const days = stages().some(s => CF_TABLES[s.key] && cfRows(b, s.key).length);
-    if (w.closed) return;
-    w.document.open();
-    w.document.write(`<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(b.Batch_No)} batch card</title><style>${CF_CSS}</style></head><body class="turn">
-<div class="bar"><b>${esc(b.Batch_No)}</b><span></span><label><input type="checkbox" id="turn" checked> Page 2 upside down for two-sided printing, as in the form’s file</label><button class="o" onclick="window.close()">Close</button><button id="go">Print</button>
-${days ? '<div class="n">Rows A, B and C are filled in order of entry: the app does not record the shift.</div>' : ''}</div>${r.pages.map((p, k) => '<div class="pg p' + (k + 1) + '">' + p + '</div>').join('')}</body></html>`);
-    w.document.close();
-    const d = w.document, wait = [];
-    d.getElementById('turn').onchange = (e) => d.body.classList.toggle('turn', e.target.checked);
-    d.querySelectorAll('image[data-sig]').forEach(im => {
-      const id = r.sigs[Number(im.dataset.sig)];
-      const load = (u) => new Promise(ok => { if (!u) return ok(false); const t = new Image(); t.onload = () => { im.setAttribute('href', u); ok(true); }; t.onerror = () => ok(false); t.src = u; });
-      wait.push(load(mediaSrc(id, SIG_W)).then(ok => ok || proxyMedia(id, SIG_W).then(load)).catch(() => {}));
-    });
-    const go = d.getElementById('go');
-    go.disabled = true; go.textContent = 'Loading signatures…';
-    await Promise.race([Promise.all(wait), new Promise(z => setTimeout(z, 15000))]);
-    go.disabled = false; go.textContent = 'Print'; go.onclick = () => w.print();
-  } catch (e) { try { w.close(); } catch (x) {} if (e.code !== 'SESSION') toast(e.message, true); } finally { done(); }
-};
-
-/* =========================================================================
-   BATCH CARD PDF (web 1.15.0) — the batch as the app keeps it: its details,
+   BATCH CARD PDF (web 1.15.0, 1.16.0) — the batch as the app keeps it: its details,
    the element plan, the route, then the eight stages with every reading, day,
    remark and signature. A stage not recorded yet prints with empty boxes, to
    be filled by hand.
@@ -5736,7 +5591,6 @@ ${days ? '<div class="n">Rows A, B and C are filled in order of entry: the app d
    stage in the server prints without a change here. The fixed instructions of
    the paper form come from the server (getCardForm), as the app's code is public.
    ========================================================================= */
-let CARD_INFO = null;
 const BC_COLORS = ['#b5652e', '#a86f22', '#8a7820', '#557d31', '#2f8560', '#2f7f8a', '#3e6e97', '#6b5fa8'];   // the app's stage colours, dark enough for white figures
 const bcHas = (id) => !!id && String(id).indexOf('missing:') !== 0;
 const bcBlank = (v) => v === '' || v === null || v === undefined;
@@ -5753,12 +5607,13 @@ function bcSig(label, id, who, at) {
 const bcDays = (b, st) => daysOf(b.Batch_No, st.key).slice().sort((a, z) => String(a.Work_Date).localeCompare(String(z.Work_Date)));
 
 // The blocks of the card, in order; bcPaginate puts them on A4 pages.
-function bcBlocks(b, F) {
+function bcBlocks(b, F, ord) {
   const i = info(b), per = hasPerCap(b), rc = receiptOf(b.Batch_No), out = [];
   out.push(`<section><h3>Batch details</h3><div class="g g4">
-    ${bcCell('Order no.', b.Order_No, { c: 'mono' })}${bcCell('Customer', b.Customer_Name)}${bcCell('Batch opened', dt(b.Created_At))}${bcCell('Opened by', nameOf(b.Created_By))}
+    ${bcCell('Order no.', b.Order_No, { c: 'mono' })}${bcCell('Order quantity', ord && !bcBlank(ord.qty) ? fmtNum(ord.qty) + ' ' + String(ord.unit || 'nos').toLowerCase() : '')}${bcCell('Customer', b.Customer_Name)}${bcCell('Batch opened', dt(b.Created_At) + ' by ' + nameOf(b.Created_By))}
     ${bcCell('Part code', b.Part_Code, { c: 'mono' })}${bcCell('Product', b.Product_Name, { w: 2 })}${bcCell('FG code in stock', b.FG_Code, { c: 'mono' })}
-    ${bcCell('Rating', b.Rating)}${bcCell('Voltage', b.Voltage)}${bcCell('Final can size', b.Can_Size)}${bcCell('RM can', [b.RM_Can_Size || (b.Can_Size ? 'Same as final can' : ''), b.RM_Can_Code].filter(Boolean).join(' · '))}
+    ${bcCell('Rating', b.Rating)}${bcCell('Voltage', b.Voltage)}${bcCell('Final can / box size', b.Can_Size)}${bcCell('RM can / box', [b.RM_Can_Size || (b.Can_Size ? 'Same as final size' : ''), b.RM_Can_Code].filter(Boolean).join(' · '))}
+    ${bcCell('Film', b.Film || (cardOf(b.Batch_No, 'WIN') || {}).Film, { w: 2 })}${bcCell('RM film code', b.RM_Film_Code, { w: 2, c: 'mono' })}
     ${b.Remarks ? bcCell('Batch remarks', b.Remarks, { w: 4, c: 'txt' }) : ''}</div></section>`);
   out.push(per ? `<section><h3>Element plan</h3><div class="plan"><div class="p"><b>${fmtNum(b.Total_Qty)}</b><small>Capacitors planned</small></div><em>×</em><div class="p"><b>${perCap(b)}</b><small>Elements per capacitor</small></div><em>=</em><div class="p k"><b>${fmtNum(elementsToWind(b))}</b><small>Elements to wind</small></div>
       <div class="p l"><b>${esc(b.Connection || '–')}</b><small>Connection</small></div><div class="p l"><b>${bcBlank(b.Winding_MFD) ? '–' : esc(b.Winding_MFD) + ' <u>MFD</u>'}</b><small>Winding element</small></div></div></section>`
@@ -5837,63 +5692,138 @@ figure{margin:0}figure div{border:.2mm solid #c9c4ba;border-radius:1mm;display:f
 body:not(.pics-on) .sp{display:none}
 @media screen{.pg{zoom:var(--z,1)}}@media print{body{background:#fff}.bar{display:none}.pg{margin:0;box-shadow:none;break-after:page}.pg:last-child{break-after:auto}}`;
 
-function bcPaginate(d, blocks, head, foot) {
+// fitted (the floor's form): blocks name their page (data-pg) and --k scales the
+// rows to write in, from 0.8 up to what fills the page.
+function bcPaginate(d, blocks, head, foot, fitted) {
   const root = d.getElementById('pages'); root.innerHTML = '';
   const pages = [];
-  const page = () => { const p = d.createElement('div'); p.className = 'pg'; p.innerHTML = head + '<div class="bd"></div>' + foot; root.appendChild(p); pages.push(p); return p.querySelector('.bd'); };
-  let body = page();
+  const page = () => { const p = d.createElement('div'); p.className = 'pg'; p.innerHTML = head + '<div class="bd"></div>' + foot; if (fitted) p.style.setProperty('--k', 0.8); root.appendChild(p); pages.push(p); return p.querySelector('.bd'); };
+  const full = (x) => x.scrollHeight > x.clientHeight + 1;
+  let body = page(), at = '1';
   blocks.forEach(html => {
     const t = d.createElement('template'); t.innerHTML = html.trim(); const el = t.content.firstElementChild;
     if (el.classList.contains('ph') && !d.body.classList.contains('pics-on')) return;
+    if (el.dataset.pg && el.dataset.pg !== at) { at = el.dataset.pg; body = page(); }
     body.appendChild(el);
-    if (body.scrollHeight > body.clientHeight + 1 && body.children.length > 1) {
+    if (full(body) && body.children.length > 1) {
       el.remove(); body = page(); body.appendChild(el);
       if (el.dataset.h && !el.querySelector('h3')) { const h = d.createElement('h3'); h.textContent = el.dataset.h; el.prepend(h); }
     }
   });
+  if (fitted) pages.forEach(p => { for (let k = 1.3; k > 0.8; k -= 0.01) { p.style.setProperty('--k', k.toFixed(2)); if (!full(p.querySelector('.bd'))) return; } p.style.setProperty('--k', 0.8); });
   pages.forEach((p, k) => { p.querySelector('.pn').textContent = 'Page ' + (k + 1) + ' of ' + pages.length; });
   return pages.length;
 }
 
-ACT.pdf = async (el) => {
+// Opens a card in a new tab: make(d, api's answer) gives { blocks, title, sub, foot, bar, css, cls }.
+// Used by the batch card PDF here and the floor's hardcopy (cardform.js).
+async function bcOpen(el, make) {
   const b = S.batchBy[el.dataset.b]; if (!b) return;
   const w = window.open('', '_blank');   // opened at once, or the browser blocks it
   if (!w) { toast('The browser blocked the new tab. Allow pop-ups for this app and try again.', true); return; }
   w.document.write('<!DOCTYPE html><title>' + esc(b.Batch_No) + ' batch card</title><body style="font:16px Arial;padding:24px">Preparing the batch card…</body>');
   const done = btnBusy(el, 'Preparing…');
   try {
-    if (!CARD_INFO) CARD_INFO = (await api('getCardForm', {})).form || {};
+    const X = make(b, await api('getCardForm', { batchNo: b.Batch_No }));
     if (w.closed) return;
-    const F = CARD_INFO, base = new URL('./', location.href.split('#')[0]).href, i = info(b);
+    const base = new URL('./', location.href.split('#')[0]).href, i = info(b);
     const face = (n) => `@font-face{font-family:Montserrat;font-weight:${n};src:url(${base}brand/fonts/montserrat-${n}.woff2) format("woff2")}`;
     const qr = 'https://api.qrserver.com/v1/create-qr-code/?size=300x300&margin=0&data=' + encodeURIComponent(APP_URL + '#/batch/' + encodeURIComponent(b.Batch_No));
-    const head = `<header class="hd"><img class="lg" src="${esc(base)}brand/calgas-logo.png" alt="CALGAS"><div><h1>BATCH CARD</h1><p>CALGAS Mobility Pvt. Ltd. · Winding to Final Audit</p></div><div class="no"><small>Batch no.</small><b>${esc(b.Batch_No)}</b><span>${i.void ? 'Deleted' : i.done ? 'Completed' : i.hold ? 'On PQA hold' : 'In progress'}</span></div><img class="qr" src="${esc(qr)}" alt="" onerror="this.removeAttribute('src')"></header>`;
-    const foot = `<footer class="ft"><span>${esc('Batch record')}</span><span>Printed ${dt(Date.now())} by ${esc(nameOf(S.D.me.username))} from Batch Card Tracker</span><span class="pn"></span></footer>`;
+    const head = `<header class="hd"><img class="lg" src="${esc(base)}brand/calgas-logo.png" alt="CALGAS"><div><h1>${esc(X.title)}</h1><p>${esc(X.sub)}</p></div><div class="no"><small>Batch no.</small><b>${esc(b.Batch_No)}</b><span>${X.under !== undefined ? esc(X.under) : i.void ? 'Deleted' : i.done ? 'Completed' : i.hold ? 'On PQA hold' : 'In progress'}</span></div><img class="qr" src="${esc(qr)}" alt="" onerror="this.removeAttribute('src')"></header>`;
+    const foot = `<footer class="ft"><span>${esc(X.foot)}</span><span>Printed ${dt(Date.now())} by ${esc(nameOf(S.D.me.username))} from Batch Card Tracker</span><span class="pn"></span></footer>`;
     w.document.open();
-    w.document.write(`<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(b.Batch_No)} batch card</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@600&display=swap"><style>${face(700)}${face(800)}${BC_CSS}</style></head><body class="pics-on">
-<div class="bar"><b>${esc(b.Batch_No)}</b><label><input type="checkbox" id="pics" checked> Print the photos</label><span></span><button class="o" onclick="window.close()">Close</button><button id="go" disabled>Preparing…</button></div><div id="pages"></div></body></html>`);
+    w.document.write(`<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(b.Batch_No)} ${esc(X.file)}</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@600&display=swap"><style>${face(700)}${face(800)}${BC_CSS}${X.css || ''}</style></head><body class="${X.cls || ''}">
+<div class="bar"><b>${esc(b.Batch_No)}</b>${X.bar || ''}<span></span><button class="o" onclick="window.close()">Close</button><button id="go" disabled>Preparing…</button></div><div id="pages"></div></body></html>`);
     w.document.close();
-    const d = w.document, blocks = bcBlocks(b, F), go = d.getElementById('go'), within = (p, ms) => Promise.race([p, new Promise(z => setTimeout(z, ms))]);
+    const d = w.document, go = d.getElementById('go'), within = (p, ms) => Promise.race([p, new Promise(z => setTimeout(z, ms))]);
     const fill = (im, id, wide) => new Promise(ok => { const t = new Image(), set = (u, next) => { if (!u) return next(); t.onload = () => { im.src = u; ok(); }; t.onerror = next; t.src = u; };
       set(mediaSrc(id, wide), () => proxyMedia(id, wide).then(u => set(u, ok)).catch(ok)); });
     const fit = () => d.documentElement.style.setProperty('--z', Math.min(1, (w.innerWidth - 16) / 794).toFixed(3));
     let turn = 0;
     const draw = async () => {
       const mine = ++turn; go.disabled = true; go.textContent = 'Loading…';
-      bcPaginate(d, blocks, head, foot); fit();
+      bcPaginate(d, X.blocks, head, foot, X.fit); fit();
       await within(Promise.all([...d.querySelectorAll('[data-sig]')].map(im => fill(im, im.dataset.sig, SIG_W)).concat([...d.querySelectorAll('[data-pic]')].map(im => fill(im, im.dataset.pic, 520)))), 20000);
       if (mine === turn) { go.disabled = false; go.textContent = 'Print or save as PDF'; }
     };
     w.addEventListener('resize', fit);
-    d.getElementById('pics').onchange = (e) => { d.body.classList.toggle('pics-on', e.target.checked); draw(); };
+    d.querySelectorAll('.bar input[data-cls]').forEach(c => { c.onchange = () => { d.body.classList.toggle(c.dataset.cls, c.checked); if (c.dataset.redraw) draw(); }; });
     go.onclick = () => w.print();
     // Measured with the real letters, or lines break elsewhere on paper.
     await within(new Promise(z => { if (d.readyState === 'complete') z(); else w.addEventListener('load', z); }), 6000);
     await within(Promise.all(['600 12px "IBM Plex Sans"', '400 12px "IBM Plex Sans"', '600 12px "IBM Plex Mono"', '700 12px Montserrat', '800 12px Montserrat'].map(f => d.fonts.load(f).catch(() => {}))), 4000);
     if (!w.closed) await draw();
   } catch (e) { try { w.close(); } catch (x) {} if (e.code !== 'SESSION') toast(e.message, true); } finally { done(); }
-};
+}
+ACT.pdf = (el) => bcOpen(el, (b, a) => ({ blocks: bcBlocks(b, a.form || {}, a.order), title: 'BATCH CARD', sub: 'CALGAS Mobility Pvt. Ltd. · Winding to Final Audit', foot: 'Batch record', file: 'batch card', cls: 'pics-on',
+  bar: '<label><input type="checkbox" id="pics" data-cls="pics-on" data-redraw="1" checked> Print the photos</label>' }));
+
+/* =========================================================================
+   PRINT BATCH CARD (web 1.16.0) — the hardcopy given to the production team:
+   the company's form CMPL/QA/F-07 in the app's look. The batch's own details
+   (order, element plan, film, can) are filled in; everything the floor writes
+   is an empty box, whatever has been recorded in the app so far.
+
+   What is on it comes from the server (CARD_SHEET in Code.gs), as the app's
+   code is public; this file only draws it. The page, its letters and the
+   paging are shared with the batch card PDF (cardpdf.js).
+   ========================================================================= */
+function cfValues(b, a) {
+  const o = a.order || {}, prod = S.D.products.find(p => String(p.Part_Code).toUpperCase() === String(b.Part_Code).toUpperCase()) || {}, win = cardOf(b.Batch_No, 'WIN') || {};
+  const name = b.Film || win.Film || '', film = S.D.films.find(f => String(f.Film).toUpperCase() === String(name).toUpperCase()) || {};
+  const mm = String(name).toUpperCase().replace(/\s+/g, '').match(/^([\d.]+)X([\d.]+(?:\+[\d.]+)?)X([\d.]+(?:\+[\d.]+)?)/) || [];
+  const pick = (v, alt) => bcBlank(v) ? alt || '' : String(v);
+  const ftype = (String(film.Film_Type || '') + ' ' + String(name)).toUpperCase(), res = String(film.Film_Resistivity || '').toUpperCase().trim(), margin = pick(film.Free_Margin, mm[3]);
+  const core = String(prod.Core_Size || '').replace(/\s/g, '').match(/^(9|20)X([\d.]+)$/i) || [], kind = a.canKind || (/^CCMSB/i.test(b.RM_Can_Code || '') ? 'MS BOX' : /^CCSSB/i.test(b.RM_Can_Code || '') ? 'SS BOX' : '');
+  const day = (v) => v ? dt(v, false) : '';
+  return {
+    orderNo: b.Order_No, orderQty: bcBlank(o.qty) ? '' : fmtNum(o.qty) + ' ' + String(o.unit || 'nos').toLowerCase(), requiredBy: day(o.requiredBy) + (o.priority === 'Urgent' ? ' · URGENT' : ''), po: o.po,
+    customer: b.Customer_Name, planned: day(b.Created_At), product: b.Product_Name, part: b.Part_Code, qty: bcNum(b.Total_Qty) + ' nos', rating: b.Rating, voltage: b.Voltage,
+    film: name, filmCode: b.RM_Film_Code, micron: pick(film.Micron, mm[1]), width: pick(film.Width, mm[2]), mfd: b.Winding_MFD, core9: core[1] === '9' ? core[2] : '', core20: core[1] === '20' ? core[2] : '',
+    can: b.Can_Size, rmCan: [b.RM_Can_Size, b.RM_Can_Code].filter(Boolean).join(' · ') || (b.Can_Size ? 'Same as final size' : ''), connection: b.Connection, remarks: b.Remarks,
+    on: { margin: margin ? [(isNaN(margin) ? String(margin).replace(/\s+/g, '') : Number(margin).toFixed(1)) + ' mm'] : [], filmType: /WAVE|\bWC\b/.test(ftype) ? ['Wave cut'] : [], canKind: kind ? [kind] : [],
+      resistivity: [/\b(STD|STANDARD)\b/.test(res) ? 'STD' : '', /\bHR\b/.test(res) ? 'HR' : '', /SLOPE/.test(ftype) ? 'Slope' : '', /SERIES/.test(ftype) ? 'Series' : ''].filter(Boolean) }
+  };
+}
+function cfBox(x, V) {
+  const o = x[2] || {}, on = (o.on && V.on[o.on] || []).map(v => v.toUpperCase()), v = o.d || (o.v ? V[o.v] : '');
+  // A margin the form has no box for (4, 4+2) is printed ticked after them.
+  const extra = o.on === 'margin' ? (V.on.margin || []).filter(v => o.t.indexOf(v) < 0) : [];
+  const inside = o.t ? `<div class="tk">${o.t.concat(extra).map(t => `<span class="${on.indexOf(t.toUpperCase()) > -1 ? 'y' : ''}"><i></i>${esc(t)}</span>`).join('')}</div>` : `<b>${bcBlank(v) ? '' : esc(v)}</b>${o.u ? `<u>${esc(o.u)}</u>` : ''}`;
+  return `<div class="w${!o.t && !bcBlank(v) ? ' has' : ''}" style="grid-column:span ${x[1]}"><small>${esc(x[0])}</small>${inside}</div>`;
+}
+const cfBoxes = (list, V) => `<div class="wg">${list.map(x => cfBox(x, V)).join('')}</div>`;
+function cfGrid(g) {
+  const cols = g.w ? `<colgroup>${g.w.map(w => `<col style="width:${w}%">`).join('')}</colgroup>` : '';
+  const top = g.top ? `<tr>${g.top.map(t => `<th colspan="${t[1]}">${esc(t[0])}</th>`).join('')}</tr>` : '';
+  return `<table class="h${g.w ? ' fx' : ''}">${cols}<thead>${top}<tr>${g.cols.map(c => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${g.rows.map(r => { const whole = r[0][0] === '|'; return `<tr>${r.map((c, k) => k ? `<td class="${g.split && !whole && k < r.length - 1 ? 'dg' : c ? 'set' : ''}">${esc(c)}</td>` : `<th class="l">${esc(c.replace('|', ''))}</th>`).join('')}</tr>`; }).join('')}</tbody></table>`;
+}
+function cfBlocks(b, a) {
+  const F = a.sheet, V = cfValues(b, a), per = hasPerCap(b), out = [], nCap = num(b.Total_Qty), sign = (l) => `<div class="w sgw" style="grid-column:span 6"><small>${esc(l)}</small></div>`;
+  F.head.forEach(h => {
+    if (!h.plan) { out.push(`<section><h3>${esc(h.t)}</h3>${cfBoxes(h.b, V)}</section>`); return; }
+    out.push(`<section><h3>Element plan</h3><div class="plan"><div class="p"><b>${fmtNum(nCap)}</b><small>Capacitors in this batch</small></div><em>×</em><div class="p"><b>${per ? perCap(b) : '&nbsp;'}</b><small>Elements per capacitor</small></div><em>=</em><div class="p k"><b>${per ? fmtNum(elementsToWind(b)) : '&nbsp;'}</b><small>Elements to wind</small></div>
+      <div class="p l"><b>${esc(b.Connection || '') || '&nbsp;'}</b><small>Connection</small></div><div class="p l"><b>${bcBlank(b.Winding_MFD) ? '&nbsp;' : esc(b.Winding_MFD) + ' <u>MFD</u>'}</b><small>Winding element</small></div></div></section>`);
+  });
+  out.push(`<section>${`<div class="wg"><div class="w has" style="grid-column:span 5"><small>Approved by</small><b>${esc(F.approve)}</b></div><div class="w sgw" style="grid-column:span 4"><small>Signature</small></div><div class="w sgw" style="grid-column:span 3"><small>Date</small></div></div>`}</section>`);
+  F.stages.forEach(st => {
+    const goal = st.plan === 'el' ? (per ? fmtNum(elementsToWind(b)) + ' elements' : fmtNum(nCap) + ' nos') : fmtNum(nCap) + ' capacitors';
+    const abc = st.abc ? `<table class="h fx abc"><colgroup>${F.abc.map(c => `<col style="width:${c[1]}%">`).join('')}</colgroup><thead><tr>${F.abc.map(c => `<th>${esc(c[0])}</th>`).join('')}</tr></thead><tbody>${['A', 'B', 'C'].map(s => `<tr>${F.abc.map((c, k) => k === 1 ? `<th>${s}</th>` : '<td></td>').join('')}</tr>`).join('')}</tbody></table>` : '';
+    const rem = st.abc || st.rem ? '<div class="wg"><div class="w rem" style="grid-column:span 12"><small>Remarks, reject reason</small></div></div>' : '';
+    out.push(`<section class="s fs" data-pg="${st.pg || 1}"><div class="sh"><span class="sn" style="background:${BC_COLORS[st.c]}">${st.n}</span><b>${esc(st.t)}</b><span class="sr">Plan <strong>${goal}</strong> · in the app: ${esc(st.a)}</span></div>${st.b ? cfBoxes(st.b, V) : ''}${st.n === 2 || st.n === 9 ? cfGrid(st.grid) + abc : abc + (st.grid ? cfGrid(st.grid) : '')}${st.b2 ? cfBoxes(st.b2, V) : ''}${rem}<div class="wg">${sign('Production supervisor: name, signature')}${sign(st.n === 9 ? 'FQA / PQA: name, signature, date' : 'PQA: name, signature, date')}</div>${st.note ? `<div class="n fx">${esc(st.note)}</div>` : ''}</section>`);
+  });
+  return out;
+}
+const CF_CSS = `.wg{display:grid;grid-template-columns:repeat(12,1fr);border-left:.2mm solid #8f97a3}section>.wg:first-of-type{border-top:.2mm solid #8f97a3}.fs>.wg:first-of-type{border-top:0}
+.w{border-right:.2mm solid #8f97a3;border-bottom:.2mm solid #8f97a3;padding:.6mm 1.4mm .8mm;min-height:calc(9mm*var(--k,1));min-width:0;position:relative}.w small{display:block;font-size:6.6pt;color:#3b4450;line-height:1.2}.w b{display:block;font-size:9.2pt;font-weight:600;line-height:1.2;overflow-wrap:anywhere}.w u{position:absolute;right:1.2mm;bottom:.8mm;text-decoration:none;font-size:7pt;color:#4b5563}.w.has{background:#f4f2ee}
+.w.sgw{min-height:calc(10mm*var(--k,1))}.w.rem{min-height:calc(8.4mm*var(--k,1))}.tk{display:flex;flex-wrap:wrap;gap:.6mm 3mm;padding-top:.9mm;font-size:8.2pt}.tk span{display:inline-flex;align-items:center;gap:1mm;white-space:nowrap}.tk i{width:3mm;height:3mm;border:.3mm solid #1a1f24;border-radius:.5mm;position:relative;flex:none}.tk .y{font-weight:700}.tk .y i::after{content:"";position:absolute;left:.75mm;top:-.35mm;width:.9mm;height:2mm;border:solid #1a1f24;border-width:0 .55mm .55mm 0;transform:rotate(42deg)}
+.h{width:100%;border-collapse:collapse;font-size:8pt}.h th,.h td{border:.2mm solid #8f97a3;padding:.5mm .8mm;text-align:center}.h thead th{background:#e9e5dc;font-size:6.9pt;font-weight:600;line-height:1.15}.h tbody th{font-weight:700;background:#f4f2ee}.h tbody th.l{text-align:left;font-weight:600;font-size:7.6pt}.h td{height:calc(6.8mm*var(--k,1))}.h td.set{height:5mm;color:#3b4450}.fx{table-layout:fixed}.n.fx{table-layout:auto}
+.h td.dg{background:linear-gradient(to bottom right,transparent calc(50% - .1mm),#8f97a3 calc(50% - .1mm),#8f97a3 calc(50% + .1mm),transparent calc(50% + .1mm))}.wg+.h th,.wg+.h td{border-top:0}
+.fs{padding-bottom:calc(3.2mm*var(--k,1))}.fs .sr strong{color:#fff;font-size:8.4pt}.fs .n{border-color:#8f97a3}.hd .no span{color:#8f4410}.hd h1{font-size:11.5pt;letter-spacing:.25mm;white-space:nowrap}.hd{gap:3mm}
+@media print{.turn .pg:nth-child(even)>*{transform:none}.turn .pg:nth-child(even){transform:rotate(180deg)}}`;
+ACT['print-card'] = (el) => bcOpen(el, (b, a) => { if (!a.sheet) throw new Error('The server is being updated. Try again in a minute.'); return { blocks: cfBlocks(b, a), title: a.sheet.title.toUpperCase(), sub: 'CALGAS Mobility Pvt. Ltd. · ' + a.sheet.sub, under: 'Production copy', foot: a.sheet.no + ' · ' + a.sheet.rev, file: 'production copy', css: CF_CSS, cls: 'turn', fit: true,
+  bar: '<label><input type="checkbox" id="turn" data-cls="turn" checked> Turn every second page upside down, for two-sided printing as in the old form</label>' }; });
 
 /* =========================================================================
    DAY BY DAY (1.8.0)
