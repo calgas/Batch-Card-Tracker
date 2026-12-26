@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-<meta name="app-version" content="1.13.0">
+<meta name="app-version" content="1.14.0">
 <meta name="theme-color" content="#15181d">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1042,7 +1042,7 @@ body.has-me-chip .rail-collapse { margin-bottom: 16px; }
   <symbol id="i-cam" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></symbol>
   <symbol id="i-pen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></symbol>
   <symbol id="i-qr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM18 18h3v3h-3zM14 20h2M20 14v2"/></symbol>
-  <symbol id="i-pdf" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 14h8M8 17h5"/></symbol>
+  <symbol id="i-pdf" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 14h8M8 17h5"/></symbol><symbol id="i-print" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 9V3.5h10V9M7 17H4.5v-6.5A1.5 1.5 0 0 1 6 9h12a1.5 1.5 0 0 1 1.5 1.5V17H17M7 14h10v6.5H7z"/></symbol>
   <symbol id="i-hold" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M10 9v6M14 9v6"/></symbol>
   <symbol id="i-box" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5z"/><path d="M3 7.5 12 12l9-4.5M12 12v9"/></symbol>
   <symbol id="i-fwd" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></symbol>
@@ -2157,11 +2157,15 @@ const CalgasShell = (function () {
    - Search (Ctrl K, or /): pages, things to do, and every batch, order, item,
      indent, dispatch and customer — of all three apps, from the copies kept
      on this device, so it answers as you type.
+   - 24 Dec 2026: Product Library, Tasks and CapHub too. These give their own
+     records (records()); Tasks and CapHub have their own sign-in, so they
+     look only in themselves (alone).
    ========================================================================= */
 const CalgasNav = (function () {
   'use strict';
-  const SITE = { stock: 'https://calgas.github.io/Stock-Management/', od: 'https://calgas.github.io/Orders-Dispatch/', bct: 'https://calgas.github.io/Batch-Card-Tracker/' };
-  const NAMES = { stock: 'Stock Management', od: 'Orders & Dispatch', bct: 'Batch Card Tracker' };
+  const SITE = { stock: 'https://calgas.github.io/Stock-Management/', od: 'https://calgas.github.io/Orders-Dispatch/', bct: 'https://calgas.github.io/Batch-Card-Tracker/',
+    pl: 'https://calgas.github.io/Product-Library/', tasks: 'https://calgas.github.io/Tasks/', caphub: 'https://calgas.github.io/CapHub/' };
+  const NAMES = { stock: 'Stock Management', od: 'Orders & Dispatch', bct: 'Batch Card Tracker', pl: 'Product Library', tasks: 'Calgas Tasks', caphub: 'CapHub' };
   let C = null, pal = null, list = [], idx = 0, others = {}, lastFocus = null;
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const svg = (d, w) => '<svg viewBox="0 0 24 24" width="' + (w || 18) + '" height="' + (w || 18) + '" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
@@ -2225,13 +2229,14 @@ const CalgasNav = (function () {
         (P.customers || []).map((c) => rec('od', 'people', c.Name, [c.Bill_City, c.GSTIN].filter(Boolean).join(' · '), 'Customer', '#/customers'))
         // A product: every order that has it.
         , products(P)),
-    stock: (P) => [['fgMaster', 'FG', 'fg'], ['rmMaster', 'RM', 'rm'], ['tradeMaster', 'Trade', 'trade']].reduce((a, k) => a.concat((P[k[0]] || []).filter((r) => !/^(false|no|0)$/i.test(String(r.Active))).map((r) => {
-      const code = r[k[1] + '_Code'] || r.Trade_Code || r.Code; return code ? rec('stock', 'box', code, r[k[1] + '_Name'] || r.Trade_Name || '', k[1] + ' item', '#item=' + k[2] + ':' + encodeURIComponent(code)) : null; }).filter(Boolean)), [])
+    stock: (P) => [['fgMaster', 'FG', 'fg'], ['rmMaster', 'RM', 'rm'], ['tradeMaster', 'Trade', 'trade'],
+        ['rdMaster', 'R&D', 'rd'], ['elecMaster', 'Electrical', 'elec'], ['maintMaster', 'Maintenance', 'maint'], ['hrMaster', 'HR & Canteen', 'hr']].reduce((a, k) => a.concat((P[k[0]] || []).filter((r) => !/^(false|no|0)$/i.test(String(r.Active))).map((r) => {
+      const code = r[k[1] + '_Code'] || r.Trade_Code || r.Item_Code || r.Code; return code ? rec('stock', 'box', code, r[k[1] + '_Name'] || r.Trade_Name || r.Item_Name || '', k[1] + ' item', '#item=' + k[2] + ':' + encodeURIComponent(code)) : null; }).filter(Boolean)), [])
       .concat(((P.indents && P.indents.indents) || []).map((i) => rec('stock', 'slip', i.Indent_No, [i.Department, i.Batch_No, i.Status].filter(Boolean).join(' · '), 'Indent', '#notif=' + encodeURIComponent('indent:' + i.Indent_No))).reverse())
   };
   function prep(l) { l.forEach((x) => { if (x.k === undefined) { x.t = norm(x.title); x.k = x.t + ' ' + norm(x.sub) + ' ' + norm(x.more); } }); return l; }
   async function readOthers() {
-    const u = String(C.user() || '').toLowerCase(); if (!u) return;
+    const u = String(C.user() || '').toLowerCase(); if (!u || C.alone) return;
     for (const app of Object.keys(READ)) {
       if (app === C.app) continue;
       try { const kept = await CalgasSync.get('data:' + app + ':' + u); if (kept && kept.parts) others[app] = prep(READ[app](kept.parts)); } catch (e) {}
@@ -2247,7 +2252,9 @@ const CalgasNav = (function () {
     }
     return out.sort((a, b) => b[0] - a[0]).slice(0, n).map((y) => y[1]);
   }
-  const RECENT = () => 'calgas_recent:' + String(C.user() || '').toLowerCase();
+  // An app that gives its own records keeps its own recent list: the other
+  // apps' pages don't know where to open them.
+  const RECENT = () => 'calgas_recent:' + (C.records ? C.app + ':' : '') + String(C.user() || '').toLowerCase();
   const recent = () => { try { return JSON.parse(localStorage.getItem(RECENT()) || '[]'); } catch (e) { return []; } };
   function remember(x) { if (!x.hash) return; try { localStorage.setItem(RECENT(), JSON.stringify([{ app: x.app, icon: x.icon, title: x.title, sub: x.sub, tag: x.tag, hash: x.hash }].concat(recent().filter((r) => !(r.app === x.app && r.hash === x.hash))).slice(0, 7))); } catch (e) {} }
 
@@ -2256,7 +2263,7 @@ const CalgasNav = (function () {
     const q = norm(raw), words = String(raw).split(/\s+/).map(norm).filter(Boolean);
     const pages = C.pages().map((p) => Object.assign({ icon: 'page', kind: 'page' }, p)), acts = C.actions().map((a) => Object.assign({ icon: 'plus', kind: 'act' }, a));
     if (!q) return [['Recent', recent().map((r) => Object.assign({}, r, { icon: r.icon || 'clock' }))], ['Do', acts], ['Go to', pages]].filter((g) => g[1].length);
-    const own = found(prep(READ[C.app](C.parts() || {})), q, words, 7), out = [];
+    const own = found(prep(C.records ? C.records() : READ[C.app](C.parts() || {})), q, words, 7), out = [];
     prep(pages); prep(acts);
     const a = found(acts, q, words, 4), p = found(pages, q, words, 5);
     const own1 = C.app === 'od' && ((C.parts() || {}).batches || []).some((b) => norm(b.Batch_No) === q);
@@ -2268,13 +2275,14 @@ const CalgasNav = (function () {
     const top = (a.concat(p)).some((x) => x.t.indexOf(q) === 0) && !own.some((x) => x.t.indexOf(q) === 0);
     return top ? out.filter((g) => g[0] === 'Do' || g[0] === 'Go to').concat(out.filter((g) => g[0] !== 'Do' && g[0] !== 'Go to')) : out;
   }
+  const HINT = () => C.hint || 'Try a batch or order number, a part code, or a customer’s name.';
   function draw() {
     const box = pal.querySelector('.cn-list'), raw = pal.querySelector('input').value, gs = groups(raw);
     list = []; gs.forEach((g) => g[1].forEach((x) => list.push(x))); idx = Math.min(idx, Math.max(0, list.length - 1));
     let n = -1;
     box.innerHTML = list.length ? gs.map((g) => '<div class="cn-g">' + esc(g[0]) + '</div>' + g[1].map((x) => { n++; return '<div class="cn-it' + (n === idx ? ' on' : '') + '" role="option" id="cnIt' + n + '" data-i="' + n + '" aria-selected="' + (n === idx) + '"><span class="cn-ic">' + svg(I[x.icon] || I.page) + '</span><span class="cn-tx"><b>' + esc(x.title) + '</b>' + (x.sub ? '<small>' + esc(x.sub) + '</small>' : '') + '</span>' +
       (x.tag ? '<em>' + esc(x.tag) + '</em>' : '') + '</div>'; }).join('')).join('')
-      : '<div class="cn-none"><b>Nothing matches “' + esc(raw.trim()) + '”</b><span>Try a batch or order number, a part code, or a customer’s name.</span></div>';
+      : '<div class="cn-none"><b>Nothing matches “' + esc(raw.trim()) + '”</b><span>' + esc(HINT()) + '</span></div>';
     pal.querySelector('input').setAttribute('aria-activedescendant', list.length ? 'cnIt' + idx : '');
   }
   function move(d) { if (!list.length) return; idx = (idx + d + list.length) % list.length; pal.querySelectorAll('.cn-it').forEach((el, i) => { el.classList.toggle('on', i === idx); el.setAttribute('aria-selected', i === idx); if (i === idx) el.scrollIntoView({ block: 'nearest' }); }); pal.querySelector('input').setAttribute('aria-activedescendant', 'cnIt' + idx); }
@@ -2308,7 +2316,7 @@ const CalgasNav = (function () {
   }
   function close(quiet) { if (!pal) return; pal.remove(); pal = null; if (!quiet && lastFocus && lastFocus.isConnected) try { lastFocus.focus(); } catch (e) {} }
   function button() {
-    const host = document.querySelector(C.searchHost); if (!host || document.getElementById('cnSearch')) return;
+    const host = C.searchHost && document.querySelector(C.searchHost); if (!host || document.getElementById('cnSearch')) return;
     const b = document.createElement('button'); b.type = 'button'; b.id = 'cnSearch'; b.className = 'cn-search'; b.setAttribute('aria-label', 'Search or jump to'); b.setAttribute('aria-keyshortcuts', 'Control+K');
     b.innerHTML = svg(I.find) + '<span>' + esc(C.placeholder) + '</span><kbd>' + KEY + '</kbd>';
     b.addEventListener('click', () => open());
@@ -2401,7 +2409,7 @@ const CalgasCodes = (function () {
    behind the figures already on screen.
    ========================================================================= */
 
-const APP_VERSION = '1.13.0';
+const APP_VERSION = '1.14.0';
 const BCT_API_URL = 'https://script.google.com/macros/s/AKfycbxdCU4dK92I_Q5mlzhp9cEw_efeX5bVfkfLfqbNf_5eDpyj1RljUh0WqO-Y5-t3RhNZ/exec';
 const STOCK_API_URL = 'https://script.google.com/macros/s/AKfycbzs_aW0G-NvVvs-_Yk41d4esq1lkKVBTzQEQTrbbIKe7kQfoYdXD3cuhd6Wt2UQ6MU0/exec';
 const APP_URL = 'https://calgas.github.io/Batch-Card-Tracker/';
@@ -4140,6 +4148,7 @@ function renderBatch(r) {
   if (i.open) acts.push(`<a class="btn btn-ghost" href="https://calgas.github.io/Stock-Management/#indent?batch=${encodeURIComponent(b.Batch_No)}" target="_blank" rel="noopener">${ico('box')}Request material</a>`);
   // The batch's BOM, and what to issue against stock, in Product Library (web 1.6.3).
   acts.push(`<a class="btn btn-ghost" href="${PL_URL}#/batch/${encodeURIComponent(b.Batch_No)}" target="_blank" rel="noopener" title="The BOM for this batch, and what is in stock">${ico('list')}BOM &amp; material</a>`);
+  acts.push(`<button class="btn btn-ghost" data-act="print-card" data-b="${esc(b.Batch_No)}" title="The company’s form, CMPL/QA/F-07, with what is filled in here">${ico('print')}Print batch card</button>`);
   acts.push(`<button class="btn btn-ghost" data-act="pdf" data-b="${esc(b.Batch_No)}">${ico('pdf')}Batch card PDF</button>`);
   acts.push(`<button class="btn btn-ghost" data-act="qr" data-b="${esc(b.Batch_No)}" title="QR label">${ico('qr')}</button>`);
   if ((can.edit || (b.Created_By === S.D.me.username && i.step === 0)) && !i.void) acts.push(`<button class="btn btn-ghost" data-act="edit-batch" data-b="${esc(b.Batch_No)}" title="Edit batch">${ico('edit')}</button>`);
@@ -5672,6 +5681,210 @@ ACT.ddedit = async (el, e) => {
   showSplash();
   start();
 })();
+
+/* =========================================================================
+   PRINT BATCH CARD (web 1.14.0) — the company's own form, CMPL/QA/F-07,
+   as it is on paper, with what has been filled in the app written in its
+   places. What the app doesn't record stays empty, to be filled by hand.
+
+   The blank form (every word and line, measured from the company's PDF)
+   comes from the server (getCardForm), as the app's code is public. When the
+   form changes: make its data again with batch-card-tracker/form/make_form.py
+   and check CF_TABLES, the columns of its stage tables.
+   ========================================================================= */
+let CARD_FORM = null;
+const cfTwo = (n) => String(n).padStart(2, '0');
+// Column edges (Date, Shift, M/C, Total, Good, Reject, Drums, Bins, Trays, Weight, Operator) and row lines, in points.
+const CF_TABLES = {
+  WIN: { p: 0, x: [42.6, 83.6, 116.9, 163.4, 210.5, 255.5, 294, 336.7, 376.7, 423.4, 469.9, 576.5], y: [382.2, 404, 426, 448] },
+  SPR: { p: 0, x: [42.6, 91.6, 127.6, 181.7, 247.7, 295.9, 336.7, 376.7, 410, 446, 490, 569.9], y: [640.1, 662, 683.9, 705.8] },
+  HST: { p: 1, x: [42.6, 90.2, 123.5, 170, 216.8, 270, 310.1, 356.6, 403.3, 436.6, 483.2, 556.6], y: [110.4, 132.4, 154.4, 176.2] },
+  SCL: { p: 1, x: [43.6, 96.8, 118, 176.9, 241.9, 283.4, 316.7, 350, 383.3, 423.4, 469.9, 570.5], y: [274.5, 298.2, 322, 345.7] },
+  WLD: { p: 1, x: [42.4, 90.5, 125.6, 178.6, 243.2, 290.1, 331.3, 372.5, 401.8, 437, 501.6, 566.3], y: [690.1, 706.8, 723.6, 740.3] },
+  POU: { p: 2, x: [42.6, 90.2, 123.5, 164.3, 222.2, 264.2, 301.2, 337.9, 376.6, 416.6, 456.6, 556.6], y: [80.8, 102.1, 123.4, 144.8] },
+  TPK: { p: 2, x: [42.6, 90.7, 126, 179.1, 244, 291.1, 332.4, 373.7, 403.1, 438.4, 503.3, 568.1], y: [433.9, 455.9, 477.8, 499.7] }
+};
+const CF_FONT = ['Calibri, Carlito, Arial, sans-serif', 'Calibri, Carlito, Arial, sans-serif', 'Arial, sans-serif'];
+let cfCanvas = null;
+function cfWidth(t, size) {
+  cfCanvas = cfCanvas || document.createElement('canvas').getContext('2d');
+  cfCanvas.font = '600 100px Arial'; return cfCanvas.measureText(t).width * size / 100;
+}
+const cfDay = (ms) => { const d = new Date(ms); return isNaN(d) || !ms ? '' : cfTwo(d.getDate()) + '/' + cfTwo(d.getMonth() + 1) + '/' + String(d.getFullYear()).slice(2); };
+const cfTime = (ms) => { const d = new Date(ms); return isNaN(d) || !ms ? '' : cfDay(ms) + ' ' + cfTwo(d.getHours()) + ':' + cfTwo(d.getMinutes()); };
+
+// The lines of a stage's table: its days, or the one card of the stage.
+function cfRows(b, key) {
+  const c = cardOf(b.Batch_No, key), days = daysOf(b.Batch_No, key).slice().sort((a, z) => String(a.Work_Date).localeCompare(String(z.Work_Date)));
+  const rows = days.length ? days.map(d => ({ date: cfDay(new Date(String(d.Work_Date) + 'T12:00:00').getTime()), total: d.Done_Qty, rej: d.Reject_Qty, good: d.Good_Qty, op: d.Operator }))
+    : c ? [{ date: cfDay(c.Recorded_At), total: c.Total_Qty, rej: c.Reject_Qty, good: c.Good_Qty, op: c.Operator }] : [];
+  if (!rows.length) return rows;
+  if (c) { rows[0].mc = c.Winding_MC || ''; rows[0].wt = num(c.Element_Weight) ? c.Element_Weight + ' g' : ''; }
+  // Three rows on paper, up to three lines in each; more days than that are added up in the last line.
+  if (rows.length > 9) {
+    const rest = rows.splice(8), sum = (k) => rest.reduce((n, r) => n + num(r[k]), 0);
+    rows.push({ date: '+' + rest.length + ' days', total: sum('total'), rej: sum('rej'), good: sum('good'), op: Array.from(new Set(rest.map(r => r.op).filter(Boolean))).join(', ') });
+  }
+  return rows;
+}
+
+// Writes the batch on the blank form. Returns one SVG a page, and the signatures to load.
+function cfPages(b, form, logo) {
+  const over = form.map(() => []), sigs = [];
+  const put = (p, x, y, t, o) => {
+    t = t === null || t === undefined ? '' : String(t).trim(); if (!t) return 0;
+    o = o || {}; let s = o.size || 9, w = cfWidth(t, s);
+    if (o.max && w > o.max) { const k = Math.max(0.62, o.max / w); s *= k; w = cfWidth(t, s); }
+    const tight = o.max && w > o.max ? ` textLength="${o.max.toFixed(1)}" lengthAdjust="spacingAndGlyphs"` : '';
+    over[p].push(`<text class="d" x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-size="${s.toFixed(1)}"${o.mid ? ' text-anchor="middle"' : o.end ? ' text-anchor="end"' : ''}${tight}>${esc(t)}</text>`);
+    return Math.min(w, o.max || w);
+  };
+  // A printed word's place: { x, y, e: where it ends }.
+  const at = (p, word, n) => { const hit = form[p].t.filter(t => t[5].indexOf(word) > -1)[n || 0]; if (!hit) return null;
+    const k = hit[5].indexOf(word), per = hit[2] / hit[5].length; return { x: hit[0] + k * per, y: hit[1], e: hit[0] + (k + word.length) * per, s: hit[3] }; };
+  const after = (p, word, t, o) => { o = o || {}; const a = at(p, word, o.n); if (a) put(p, a.e + (o.dx === undefined ? 4 : o.dx), a.y + (o.dy || 0), t, o); };
+  const ring = (p, word, n) => { const a = at(p, word, n); if (a) over[p].push(`<ellipse class="r" cx="${((a.x + a.e) / 2).toFixed(1)}" cy="${(a.y - a.s * 0.32).toFixed(1)}" rx="${((a.e - a.x) / 2 + 4).toFixed(1)}" ry="${(a.s * 0.72).toFixed(1)}"/>`); };
+
+  const card = (k) => cardOf(b.Batch_No, k) || {};
+  const win = card('WIN'), spr = card('SPR'), hst = card('HST'), scl = card('SCL'), wld = card('WLD'), pou = card('POU'), tpk = card('TPK'), fau = card('FAU');
+  const extra = {};   // what is recorded but has no place on the form goes to the stage's remarks
+
+  // ---------- heading ----------
+  put(0, 111, 91, cfDay(b.Created_At), { max: 46 });
+  put(0, 222, 91, b.Rating, { max: 48 });
+  const v = String(b.Voltage || '').toUpperCase().match(/^\s*([\d.\/ -]+)\s*V?\s*([AD])?C?\s*$/);
+  const volt = form[0].t.filter(t => /^V\b/.test(t[5]) && t[5].indexOf('C') > -1 || t[5] === 'V')[0];
+  if (volt) { put(0, volt[0] - 3, volt[1], v ? v[1].trim() : b.Voltage, { end: true, max: 34 }); if (v && v[2]) put(0, volt[0] + (volt[2] > 12 ? volt[2] / 2 : 13), volt[1] - 0.5, v[2], { mid: true }); }
+  after(0, 'Customer Name:', b.Customer_Name, { max: 118 });
+  put(0, 114, 113, b.Batch_No, { size: 11, max: 168 });
+  put(0, 488, 113, b.Total_Qty === '' ? '' : fmtNum(b.Total_Qty), { mid: true, max: 44 });
+  const mic = at(0, 'Thickness Micron'), wid = at(0, 'Width'), X = form[0].t.filter(t => t[5] === 'X')[0];
+  if (mic) put(0, mic.x - 4, mic.y, win.Micron, { end: true, max: 34 });
+  if (wid && X) put(0, (X[0] + X[2] + wid.x) / 2, wid.y, win.Width, { mid: true, max: wid.x - X[0] - X[2] - 6 });
+  const ft = String(win.Film_Type || '').toUpperCase(), fr = String(win.Film_Resistivity || '').toUpperCase(), fm = String(win.Free_Margin || '').replace(/\s/g, '');
+  const more = [];
+  if (/WC|WAVE/.test(ft)) ring(0, 'Wave cut');
+  if (/SLOPE/.test(ft)) ring(0, 'Slope');
+  if (/SERIES/.test(ft)) ring(0, 'Series');
+  if (ft && !/WC|WAVE|SLOPE|SERIES/.test(ft)) more.push('Film type ' + win.Film_Type);
+  if (fr === 'STD' || fr === 'HR') ring(0, fr); else if (fr) more.push('Resistivity ' + win.Film_Resistivity);
+  if (/^(1\.5|2|2\.0|2\.5)$/.test(fm)) ring(0, Number(fm).toFixed(1) + 'mm'); else if (fm) more.push('Free margin ' + win.Free_Margin + ' mm');
+  after(0, 'MPP Film turns:', win.MPP_Film_Turns, { max: 70 });
+  put(0, 389.5, 180, win.Cover_Film_Turns, { mid: true, max: 17 });
+  const act = at(0, 'Actual:_'); if (act) put(0, act.x + 62, act.y - 1, win.Element_Dia, { mid: true, max: 50 });
+  const can = b.Can_Size || win.Can_Size;
+  put(0, 116, 223.5, can, { mid: true, max: 56 });
+  if (/ALC|AL CAN/i.test(String(win.Can_Size || '') + ' ' + String(wld.Can_Type || ''))) ring(0, 'AL');
+  put(0, 313, 223.5, b.Winding_MFD || win.Winding_MFD, { mid: true, max: 48 });
+  const core = String(win.Core_Size || '').replace(/\s/g, '').match(/^(9|20)X([\d.]+)$/i);
+  if (core) after(0, core[1] + 'mm X', core[2], { dx: 3, max: 30 }); else if (win.Core_Size) more.push('Core ' + win.Core_Size);
+  after(0, 'Machine No.', win.Winding_MC); after(0, 'Product Code:', b.Part_Code, { max: 200 });
+  if (win.Film) more.unshift('Film ' + win.Film);
+  extra.WIN = more;
+
+  // ---------- stage readings ----------
+  after(0, 'Spray Layer Thickness:', num(spr.Spray_Layer_Thickness) ? spr.Spray_Layer_Thickness + ' mm' : '', { max: 36, size: 8 });
+  extra.SPR = spr.No_Of_Layers ? ['Layers ' + spr.No_Of_Layers] : [];
+  after(1, 'Time In:', cfTime(hst.Time_In), { max: 98 }); 
+  const tout = at(1, 'Timeout:'); if (tout) put(1, tout.e + 2, tout.y, cfTime(hst.Time_Out).slice(9), { max: 17, size: 8 });
+  extra.HST = [hst.Temperature_C ? 'Temperature ' + hst.Temperature_C + ' °C' : '', hst.Time_Out ? 'Time out ' + cfTime(hst.Time_Out) : ''].filter(Boolean);
+  after(1, 'Clearing Voltage: DC', scl.DC_Voltage, { max: 34 }); after(1, 'Vdc, AC', scl.AC_Voltage, { dx: 1, max: 20 });
+  after(1, 'Clearing Time:', scl.Clearing_Time_Sec, { max: 32 }); after(1, 'Tand@1Khz:', scl.Tan_Delta, { max: 80 });
+  const ct = String(wld.Can_Type || '');
+  if (/^compact$/i.test(ct)) ring(1, 'Compact'); else if (/^modular$/i.test(ct)) ring(1, 'Modular'); else if (/^al can$/i.test(ct)) ring(1, 'Al Can');
+  extra.WLD = ct && !/^(compact|modular|al can)$/i.test(ct) ? ['Can type ' + ct] : [];
+  after(1, 'Resistor:', wld.Resistor, { max: 110 }); after(1, 'Can Size/Type:', wld.Can_Size, { max: 70 });
+  if (wld.Row_ID) after(1, 'Rating:', b.Rating, { max: 110 });
+  after(1, 'Wire Color:', pou.Wire_Color, { max: 80 });
+  if (/^delta$/i.test(pou.Assembly_Type || '')) ring(1, 'Assembly Delta:'); else if (/^metal top/i.test(pou.Assembly_Type || '')) ring(1, 'Metal Top Connection');
+  else if (pou.Assembly_Type) extra.POU = ['Assembly ' + pou.Assembly_Type];
+  after(2, 'BDV :', tpk.BDV_kV, { max: 24 });
+  after(2, ',Cap Tolerance:', tpk.Capacitance_MFD, { max: 32 }); after(2, 'ESR :', tpk.ESR_mOhm, { dx: 2, max: 18 });
+  after(2, 'Tand @ 1 KHz :', tpk.Tan_Delta, { max: 48 }); after(2, 'HvAc :', tpk.HV_Test_Vac, { max: 30 });
+  after(2, 'No of capacitors/Box:', tpk.Caps_Per_Box, { max: 40 }); after(2, 'Total Boxes', tpk.Total_Boxes, { max: 40 });
+  extra.TPK = tpk.Serial_From ? ['Serial ' + tpk.Serial_From + (tpk.Serial_To && tpk.Serial_To !== tpk.Serial_From ? ' to ' + tpk.Serial_To : '')] : [];
+
+  // ---------- stage tables, remarks and signatures ----------
+  const FOOT = { WIN: [0, 0, 'Prod Supervisor:', 0, 'PQA', 0], SPR: [0, 1, 'Supervisor :', 0, 'PQA :', 0], HST: [1, 0, 'Supervisor:', 0, 'PQA :', 0], SCL: [1, 1, 'Superviso', 1, 'PQA', 1],
+    WLD: [1, 2, 'Prod Supervisor:', 0, 'PQA', 2], POU: [2, 0, 'Prod Supervisor:', 0, 'PQA', 0], TPK: [2, 2, 'Pro Supervisor:', 0, 'PQA', 2] };
+  Object.keys(CF_TABLES).forEach(key => {
+    const T = CF_TABLES[key], rows = cfRows(b, key), c = cardOf(b.Batch_No, key), per = Math.max(1, Math.ceil(rows.length / 3));
+    rows.forEach((r, i) => {
+      const row = Math.floor(i / per), y0 = T.y[row], hgt = T.y[row + 1] - y0, line = i % per, size = per === 1 ? 9 : per === 2 ? 7.6 : 5.6;
+      const y = y0 + hgt * (line + 0.5) / per + size * 0.35;
+      const cell = (n, t) => put(T.p, (T.x[n] + T.x[n + 1]) / 2, y, t, { mid: true, size, max: T.x[n + 1] - T.x[n] - 3 });
+      cell(0, r.date); cell(2, r.mc); cell(3, r.total === '' ? '' : fmtNum(r.total));
+      if (key !== 'WIN' || num(r.rej)) cell(5, r.rej === '' || r.rej === null || r.rej === undefined ? '0' : fmtNum(r.rej));
+      cell(4, r.good === '' ? '' : fmtNum(r.good)); cell(9, r.wt); cell(10, r.op);
+    });
+    if (!c) return;
+    const f = FOOT[key], p = f[0], say = [c.Reject_Reason ? 'Rejects: ' + c.Reject_Reason : '', c.Remarks, c.PQA_Remarks ? 'PQA: ' + c.PQA_Remarks : ''].concat(extra[key] || []).filter(Boolean).join(' · ');
+    const rem = form[p].t.filter(t => /^Rem(arks:|$)/.test(t[5]))[f[1]]; if (rem) put(p, rem[0] + 42, rem[1] - 1.5, say, { size: 8.5, max: 480 });
+    [[f[2], f[3], c.Sup_Signature, c.Sup_Signed_By, 150], [f[4], f[5], c.PQA_Signature, c.PQA_By, 0]].forEach(([w, n, id, who, room]) => {
+      const a = at(p, w, n); if (!a) return;
+      const x = a.e + 8, ok = id && String(id).indexOf('missing:') !== 0, left = (room || 590 - x);
+      if (ok) { over[p].push(`<image class="sg" data-sig="${sigs.length}" x="${x.toFixed(1)}" y="${(a.y - 14).toFixed(1)}" width="${room ? 52 : Math.min(42, left / 2)}" height="18" preserveAspectRatio="xMidYMid meet"/>`); sigs.push(id); }
+      const nx = ok ? (room ? 56 : Math.min(44, left / 2 + 2)) : 0;
+      put(p, x + nx, a.y, nameOf(who), { size: 7.5, max: left - nx });
+    });
+  });
+
+  // ---------- final audit ----------
+  if (fau.Row_ID) {
+    after(2, 'Visual Inspection sample Size:', fau.Sample_Size); after(2, 'Electrical Inspection Sample Size', fau.Sample_Size, { dx: 6 });
+    put(2, 180, 724.5, fau.Discharge_Test_IR, { mid: true }); put(2, 510, 724.5, fau.Operator, { mid: true, max: 100 });
+    after(2, 'FQA Visual inspection:', [fau.Visual_Inspection, 'Electrical ' + fau.Electrical_Inspection, 'Good ' + fmtNum(fau.Good_Qty) + (num(fau.Reject_Qty) ? ', rejected ' + fmtNum(fau.Reject_Qty) : ''), cfDay(fau.Recorded_At), fau.PQA_By ? 'PQA ' + nameOf(fau.PQA_By) : '', fau.Remarks].filter(Boolean).join(' · '), { size: 8.5, max: 420 });
+  }
+
+  // ---------- the paper itself ----------
+  const pages = form.map((g, p) => {
+    const L = g.h.map(a => `M${a[1]} ${a[0]}H${a[2]}`).concat(g.v.map(a => `M${a[0]} ${a[1]}V${a[2]}`), g.d.map(a => `M${a[0]} ${a[1]}L${a[2]} ${a[3]}`)).join('');
+    const box = g.i.map(i => { const w = i[2] - i[0], h = i[3] - i[1]; return `<rect x="${i[0]}" y="${i[1]}" width="${w}" height="${h}" fill="url(#g)" stroke="#666" stroke-width=".7"/><rect x="${i[0] + 5}" y="${i[1] + 3}" width="${w - 10.5}" height="${h - 7}" fill="#a6a6a6"/>`; }).join('');
+    const frame = g.b.map(i => `<rect x="${i[0]}" y="${i[1]}" width="${(i[2] - i[0]).toFixed(1)}" height="${(i[3] - i[1]).toFixed(1)}" fill="none" stroke="#000" stroke-width=".7"/>`).join('');
+    const words = g.t.map(t => `<text x="${t[0]}" y="${t[1]}" font-size="${t[3]}" font-family="${CF_FONT[t[4]]}"${t[4] ? ' font-weight="700"' : ''} textLength="${t[2]}" lengthAdjust="spacingAndGlyphs">${esc(t[5])}</text>`).join('');
+    const mark = g.logo ? `<image href="${esc(logo)}" x="${g.logo[0]}" y="${g.logo[1]}" width="${(g.logo[2] - g.logo[0]).toFixed(1)}" height="${(g.logo[3] - g.logo[1]).toFixed(1)}"/>` : '';
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 612 792" role="img" aria-label="Page ${p + 1}"><defs><linearGradient id="g" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#6b6b6b"/><stop offset=".5" stop-color="#c9c9c9"/><stop offset="1" stop-color="#6b6b6b"/></linearGradient></defs>${mark}${box}${frame}<path d="${L}" fill="none" stroke="#000" stroke-width=".5"/>${words}${over[p].join('')}</svg>`;
+  });
+  return { pages, sigs };
+}
+
+const CF_CSS = `@page{size:A4 portrait;margin:0}*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}body{margin:0;background:#d9d7d2;font-family:Arial,sans-serif;color:#1f2a37}
+.bar{position:sticky;top:0;z-index:2;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;padding:12px 16px;background:#1b1f25;color:#fff;font-size:14px}.bar b{font-size:16px}.bar label{display:flex;gap:7px;align-items:center}.bar .n{flex-basis:100%;color:#c3c8cf;font-size:13px}
+.bar button{font:600 15px Arial;padding:10px 18px;border:0;border-radius:9px;background:#b8662e;color:#fff;cursor:pointer}.bar button.o{background:#3a414b}.bar span{flex:1}
+.pg{width:210mm;height:297mm;margin:14px auto;background:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 14px rgba(0,0,0,.25);overflow:hidden}.pg svg{width:210mm;height:271.76mm;display:block}
+svg .d{font-family:Arial,sans-serif;font-weight:600;fill:#1c2f86;paint-order:stroke;stroke:#fff;stroke-width:1.6px;stroke-linejoin:round}svg .r{fill:none;stroke:#1c2f86;stroke-width:1.1}
+@media screen and (max-width:820px){.pg{width:auto;height:auto;margin:10px}.pg svg{width:100%;height:auto}}
+@media print{body{background:#fff}.bar{display:none}.pg{margin:0;box-shadow:none;break-after:page}.pg:last-child{break-after:auto}.turn .p2 svg{transform:rotate(180deg)}}`;
+
+ACT['print-card'] = async (el) => {
+  const b = S.batchBy[el.dataset.b]; if (!b) return;
+  const w = window.open('', '_blank');   // opened at once, or the browser blocks it
+  if (!w) { toast('The browser blocked the new tab. Allow pop-ups for this app and try again.', true); return; }
+  w.document.write('<!DOCTYPE html><title>' + esc(b.Batch_No) + ' batch card</title><body style="font:16px Arial;padding:24px">Preparing the batch card…</body>');
+  const done = btnBusy(el, 'Preparing…');
+  try {
+    if (!CARD_FORM) CARD_FORM = (await api('getCardForm', {})).pages;
+    const r = cfPages(b, CARD_FORM, new URL('brand/calgas-logo.png', location.href).href);
+    const days = stages().some(s => CF_TABLES[s.key] && cfRows(b, s.key).length);
+    if (w.closed) return;
+    w.document.open();
+    w.document.write(`<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(b.Batch_No)} batch card</title><style>${CF_CSS}</style></head><body class="turn">
+<div class="bar"><b>${esc(b.Batch_No)}</b><span></span><label><input type="checkbox" id="turn" checked> Page 2 upside down for two-sided printing, as in the form’s file</label><button class="o" onclick="window.close()">Close</button><button id="go">Print</button>
+${days ? '<div class="n">Rows A, B and C are filled in order of entry: the app does not record the shift.</div>' : ''}</div>${r.pages.map((p, k) => '<div class="pg p' + (k + 1) + '">' + p + '</div>').join('')}</body></html>`);
+    w.document.close();
+    const d = w.document, wait = [];
+    d.getElementById('turn').onchange = (e) => d.body.classList.toggle('turn', e.target.checked);
+    d.querySelectorAll('image[data-sig]').forEach(im => {
+      const id = r.sigs[Number(im.dataset.sig)];
+      const load = (u) => new Promise(ok => { if (!u) return ok(false); const t = new Image(); t.onload = () => { im.setAttribute('href', u); ok(true); }; t.onerror = () => ok(false); t.src = u; });
+      wait.push(load(mediaSrc(id, SIG_W)).then(ok => ok || proxyMedia(id, SIG_W).then(load)).catch(() => {}));
+    });
+    const go = d.getElementById('go');
+    go.disabled = true; go.textContent = 'Loading signatures…';
+    await Promise.race([Promise.all(wait), new Promise(z => setTimeout(z, 15000))]);
+    go.disabled = false; go.textContent = 'Print'; go.onclick = () => w.print();
+  } catch (e) { try { w.close(); } catch (x) {} if (e.code !== 'SESSION') toast(e.message, true); } finally { done(); }
+};
 
 /* =========================================================================
    DAY BY DAY (1.8.0)
